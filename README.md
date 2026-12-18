@@ -135,13 +135,13 @@ export-opencode.js         CLI-экспорт сессий в OpenCode / JSON-ф
 src/store.js               сканирование архивов, парсинг .jsonl, поиск
 src/opencode-format.js     конвертер транскрипта Claude Code → формат OpenCode V2
 src/opencode-cli.js        поиск CLI OpenCode, проектов и запуск session import
-client/index.html          HTML-оболочка Vite
-client/src/App.vue         корневой компонент и hash-роутинг
-client/src/components/     компоненты Vue: ui/, layout/, home/, memory/, session/, search/, export/
-client/src/composables/    общие composables (навигация, данные, выбор, поиск, экспорт…)
-client/src/utils/          форматирование, утилиты инструментов, буфер обмена, ссылки памяти
-client/src/markdown.ts     безопасный рендер Markdown
-client/src/styles.css      стили (тёмная/светлая темы, адаптив)
+src/client/index.html          HTML-оболочка Vite
+src/client/src/App.vue         корневой компонент и hash-роутинг
+src/client/src/components/     компоненты Vue: ui/, layout/, home/, memory/, session/, search/, export/
+src/client/src/composables/    общие composables (навигация, данные, выбор, поиск, экспорт…)
+src/client/src/utils/          форматирование, утилиты инструментов, буфер обмена, ссылки памяти
+src/client/src/markdown.ts     безопасный рендер Markdown
+src/client/src/styles.css      стили (тёмная/светлая темы, адаптив)
 public/                    собранный клиент (генерируется vite build)
 test/                      тесты Vitest (парсер, поиск, API, Markdown, клиент, экспорт)
 ```

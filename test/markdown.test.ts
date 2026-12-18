@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 
-import { escapeHtml, renderMarkdown, renderPlainText } from '../client/src/markdown';
+import { escapeHtml, renderMarkdown, renderPlainText } from '../src/client/src/markdown';
 
 test('escapeHtml escapes special characters', () => {
   expect(escapeHtml('<script a="1">&\'</script>')).toBe('&lt;script a=&quot;1&quot;&gt;&amp;&#39;&lt;/script&gt;');

@@ -7,7 +7,7 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const apiPort = process.env.PORT || '4173';
 
 export default defineConfig({
-  root: path.resolve(rootDir, 'client'),
+  root: path.resolve(rootDir, 'src', 'client'),
   publicDir: false,
   plugins: [vue()],
   server: {

@@ -2,17 +2,17 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { nextTick } from 'vue';
 
-import App from '../client/src/App.vue';
-import { resetArchives } from '../client/src/composables/useArchives';
-import { resetExport } from '../client/src/composables/useExport';
-import { resetLightbox } from '../client/src/composables/useLightbox';
-import { resetRouter } from '../client/src/composables/useRouter';
-import { resetSelection } from '../client/src/composables/useSelection';
-import { resetSessionFilter } from '../client/src/composables/useSessionFilter';
-import { resetSessions } from '../client/src/composables/useSessions';
-import { resetSidebar } from '../client/src/composables/useSidebar';
-import { resetToast } from '../client/src/composables/useToast';
-import type { RootData, SessionData, SessionMeta } from '../client/src/types';
+import App from '../src/client/src/App.vue';
+import { resetArchives } from '../src/client/src/composables/useArchives';
+import { resetExport } from '../src/client/src/composables/useExport';
+import { resetLightbox } from '../src/client/src/composables/useLightbox';
+import { resetRouter } from '../src/client/src/composables/useRouter';
+import { resetSelection } from '../src/client/src/composables/useSelection';
+import { resetSessionFilter } from '../src/client/src/composables/useSessionFilter';
+import { resetSessions } from '../src/client/src/composables/useSessions';
+import { resetSidebar } from '../src/client/src/composables/useSidebar';
+import { resetToast } from '../src/client/src/composables/useToast';
+import type { RootData, SessionData, SessionMeta } from '../src/client/src/types';
 
 const meta: SessionMeta = {
   id: 'sess-1',

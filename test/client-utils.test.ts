@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 
-import { parseRoute } from '../client/src/router';
+import { parseRoute } from '../src/client/src/router';
 import {
   cleanUserText,
   fmtBytes,
@@ -9,9 +9,9 @@ import {
   plural,
   previewText,
   shortPath,
-} from '../client/src/utils/format';
-import { toolIconName, toolSummary } from '../client/src/utils/tool';
-import type { ToolItem } from '../client/src/types';
+} from '../src/client/src/utils/format';
+import { toolIconName, toolSummary } from '../src/client/src/utils/tool';
+import type { ToolItem } from '../src/client/src/types';
 
 test('parseRoute parses search, root, session and memory hashes', () => {
   expect(parseRoute('#/search?q=%D1%81%D0%BB%D0%BE%D0%BD&scope=all')).toEqual({
