@@ -74,11 +74,11 @@ With no arguments, the server uses `TRANSCRIPT_ROOTS`; if it is not set, it uses
 
 | | |
 |---|---|
-| ![Archive overview](docs/overview.png) Overview | ![Session](docs/session.png) Session |
-| ![Search](docs/search.png) Search | ![Memory](docs/memory.png) Memory |
-| ![Export to OpenCode](docs/export.png) Export to OpenCode | ![Export result](docs/export-result-all.png) Import all sessions |
-| ![Session selection](docs/selection.png) Select sessions for export | ![Export selected](docs/export-selected.png) Export selected sessions |
-| ![Mobile version](docs/mobile.png) Mobile version | |
+| ![Archive overview](.docs/screenshots/overview.png) Overview | ![Session](.docs/screenshots/session.png) Session |
+| ![Search](.docs/screenshots/search.png) Search | ![Memory](.docs/screenshots/memory.png) Memory |
+| ![Export to OpenCode](.docs/screenshots/export.png) Export to OpenCode | ![Export result](.docs/screenshots/export-result-all.png) Import all sessions |
+| ![Session selection](.docs/screenshots/selection.png) Select sessions for export | ![Export selected](.docs/screenshots/export-selected.png) Export selected sessions |
+| ![Mobile version](.docs/screenshots/mobile.png) Mobile version | |
 
 ## Export to OpenCode
 

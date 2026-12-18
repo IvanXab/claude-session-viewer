@@ -74,11 +74,11 @@ node server.js --host 0.0.0.0 --port 4173 ~/backups/crm
 
 | | |
 |---|---|
-| ![Обзор хранилища](docs/overview.png) Обзор | ![Сессия](docs/session.png) Сессия |
-| ![Поиск](docs/search.png) Поиск | ![Память](docs/memory.png) Память |
-| ![Экспорт в OpenCode](docs/export.png) Экспорт в OpenCode | ![Результат экспорта](docs/export-result-all.png) Импорт всех сессий |
-| ![Выбор сессий](docs/selection.png) Выбор сессий для экспорта | ![Экспорт выбранных](docs/export-selected.png) Экспорт выбранных сессий |
-| ![Мобильная версия](docs/mobile.png) Мобильная версия | |
+| ![Обзор хранилища](.docs/screenshots/overview.png) Обзор | ![Сессия](.docs/screenshots/session.png) Сессия |
+| ![Поиск](.docs/screenshots/search.png) Поиск | ![Память](.docs/screenshots/memory.png) Память |
+| ![Экспорт в OpenCode](.docs/screenshots/export.png) Экспорт в OpenCode | ![Результат экспорта](.docs/screenshots/export-result-all.png) Импорт всех сессий |
+| ![Выбор сессий](.docs/screenshots/selection.png) Выбор сессий для экспорта | ![Экспорт выбранных](.docs/screenshots/export-selected.png) Экспорт выбранных сессий |
+| ![Мобильная версия](.docs/screenshots/mobile.png) Мобильная версия | |
 
 ## Экспорт в OpenCode
 
