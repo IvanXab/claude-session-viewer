@@ -57,7 +57,6 @@ const stats = computed(() => {
 <template>
 	<div class="page home-page">
 		<header class="home-head">
-			<div class="eyebrow">Хранилище</div>
 			<h1>{{ data.root.name }}</h1>
 			<div class="path">{{ data.root.path }}</div>
 			<div v-if="period" class="home-period">
@@ -104,7 +103,6 @@ const stats = computed(() => {
 				v-else
 				icon="message"
 				title="В этом хранилище пока нет сессий"
-				text="Положите .jsonl-файлы сессий Claude Code в каталог хранилища и нажмите кнопку обновления в списке сессий."
 			/>
 		</section>
 		<section v-if="memory.length">

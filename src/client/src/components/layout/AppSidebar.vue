@@ -172,7 +172,7 @@ watch(
 					type="search"
 					autocomplete="off"
 					spellcheck="false"
-					placeholder="Фильтр · Enter — поиск по тексту"
+					placeholder="Поиск"
 					aria-label="Поиск по сессиям"
 					:value="filter"
 					@input="onFilterInput"

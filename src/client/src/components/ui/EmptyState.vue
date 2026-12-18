@@ -13,7 +13,7 @@ defineProps<{
 	<div class="empty">
 		<div class="empty-icon"><AppIcon :name="icon" /></div>
 		<div class="empty-title">{{ title }}</div>
-		<div class="empty-text">{{ text }}</div>
+		<div v-if="text" class="empty-text">{{ text }}</div>
 		<slot />
 	</div>
 </template>
