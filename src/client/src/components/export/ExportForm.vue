@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import type { ExportDialogState, OpenCodeStatus } from '../../types';
-import { plural, shortPath } from '../../utils/format';
-import { useExport } from '../../composables/useExport';
+import { computed, ref, watch } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import type { ExportDialogState, OpenCodeStatus } from '../../types'
+import { plural, shortPath } from '../../utils/format'
+import { useExport } from '../../composables/useExport'
 
 const props = defineProps<{
-	dialog: ExportDialogState;
-	status: OpenCodeStatus;
-}>();
+	dialog: ExportDialogState
+	status: OpenCodeStatus
+}>()
 
 const {
 	closeExportDialog,
@@ -17,45 +17,45 @@ const {
 	downloadOpenCodeJson,
 	setDirectory,
 	setModel,
-} = useExport();
+} = useExport()
 
-const advancedOpen = ref(false);
+const advancedOpen = ref(false)
 
-const projects = computed(() => props.status.projects || []);
+const projects = computed(() => props.status.projects || [])
 const note = computed(() => {
-	const dlg = props.dialog;
-	if (dlg.kind === 'session') return 'Сессия добавится в выбранный проект OpenCode.';
+	const dlg = props.dialog
+	if (dlg.kind === 'session') return 'Сессия добавится в выбранный проект OpenCode.'
 	if (dlg.kind === 'all') {
-		return `Все ${dlg.count} ${plural(dlg.count, 'сессия', 'сессии', 'сессий')} добавятся в выбранный проект OpenCode.`;
+		return `Все ${dlg.count} ${plural(dlg.count, 'сессия', 'сессии', 'сессий')} добавятся в выбранный проект OpenCode.`
 	}
-	return `Выбранные сессии (${dlg.count}) добавятся в выбранный проект OpenCode.`;
-});
-const canStart = computed(() => Boolean(String(props.dialog.directory || '').trim()));
+	return `Выбранные сессии (${dlg.count}) добавятся в выбранный проект OpenCode.`
+})
+const canStart = computed(() => Boolean(String(props.dialog.directory || '').trim()))
 const startLabel = computed(() => {
-	if (props.dialog.kind === 'session') return 'Импортировать сессию';
-	return `Импортировать ${props.dialog.count} ${plural(props.dialog.count, 'сессию', 'сессии', 'сессий')}`;
-});
+	if (props.dialog.kind === 'session') return 'Импортировать сессию'
+	return `Импортировать ${props.dialog.count} ${plural(props.dialog.count, 'сессию', 'сессии', 'сессий')}`
+})
 
 watch(
 	() => props.status,
 	(status) => {
 		advancedOpen.value = Boolean(
 			props.dialog.model && props.dialog.model !== status.defaultModel,
-		);
+		)
 	},
 	{ immediate: true },
-);
+)
 
 function onDirectoryInput(event: Event): void {
-	if (event.target instanceof HTMLInputElement) setDirectory(event.target.value);
+	if (event.target instanceof HTMLInputElement) setDirectory(event.target.value)
 }
 
 function onModelInput(event: Event): void {
-	if (event.target instanceof HTMLInputElement) setModel(event.target.value);
+	if (event.target instanceof HTMLInputElement) setModel(event.target.value)
 }
 
 function onDetailsToggle(event: Event): void {
-	if (event.target instanceof HTMLDetailsElement) advancedOpen.value = event.target.open;
+	if (event.target instanceof HTMLDetailsElement) advancedOpen.value = event.target.open
 }
 </script>
 
@@ -75,7 +75,7 @@ function onDetailsToggle(event: Event): void {
 		:value="dialog.directory"
 		placeholder="/путь/к/проекту"
 		@input="onDirectoryInput"
-	>
+	/>
 	<datalist id="export-directory-list">
 		<option v-for="p in projects" :key="p.directory" :value="p.directory"></option>
 	</datalist>
@@ -110,10 +110,10 @@ function onDetailsToggle(event: Event): void {
 			:value="dialog.model || status.defaultModel || ''"
 			placeholder="provider/model#variant"
 			@input="onModelInput"
-		>
+		/>
 		<div class="export-hint">
-			Формат <code>provider/model#variant</code>. Нужна для продолжения диалога в OpenCode;
-			на просмотр истории не влияет.
+			Формат <code>provider/model#variant</code>. Нужна для продолжения диалога в
+			OpenCode; на просмотр истории не влияет.
 		</div>
 	</details>
 	<div v-if="dialog.error" class="export-warning">{{ dialog.error }}</div>

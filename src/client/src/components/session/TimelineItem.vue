@@ -1,27 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import AssistantMessageItem from './AssistantMessageItem.vue';
-import CompactItem from './CompactItem.vue';
-import OrphanResultItem from './OrphanResultItem.vue';
-import SystemItem from './SystemItem.vue';
-import ThinkingItem from './ThinkingItem.vue';
-import ToolItem from './ToolItem.vue';
-import UserMessageItem from './UserMessageItem.vue';
-import type { TimelineItem } from '../../types';
+import { computed } from 'vue'
+import AssistantMessageItem from './AssistantMessageItem.vue'
+import CompactItem from './CompactItem.vue'
+import OrphanResultItem from './OrphanResultItem.vue'
+import SystemItem from './SystemItem.vue'
+import ThinkingItem from './ThinkingItem.vue'
+import ToolItem from './ToolItem.vue'
+import UserMessageItem from './UserMessageItem.vue'
+import type { TimelineItem } from '../../types'
 
 const props = defineProps<{
-	item: TimelineItem;
-	rootId: string;
-	sessionId: string;
-}>();
+	item: TimelineItem
+	rootId: string
+	sessionId: string
+}>()
 
-const userItem = computed(() => (props.item.kind === 'user' ? props.item : null));
-const assistantItem = computed(() => (props.item.kind === 'assistant' ? props.item : null));
-const thinkingItem = computed(() => (props.item.kind === 'thinking' ? props.item : null));
-const toolItem = computed(() => (props.item.kind === 'tool' ? props.item : null));
-const compactItem = computed(() => (props.item.kind === 'compact' ? props.item : null));
-const systemItem = computed(() => (props.item.kind === 'system' ? props.item : null));
-const orphanItem = computed(() => (props.item.kind === 'orphan_result' ? props.item : null));
+const userItem = computed(() => (props.item.kind === 'user' ? props.item : null))
+const assistantItem = computed(() =>
+	props.item.kind === 'assistant' ? props.item : null,
+)
+const thinkingItem = computed(() => (props.item.kind === 'thinking' ? props.item : null))
+const toolItem = computed(() => (props.item.kind === 'tool' ? props.item : null))
+const compactItem = computed(() => (props.item.kind === 'compact' ? props.item : null))
+const systemItem = computed(() => (props.item.kind === 'system' ? props.item : null))
+const orphanItem = computed(() =>
+	props.item.kind === 'orphan_result' ? props.item : null,
+)
 </script>
 
 <template>

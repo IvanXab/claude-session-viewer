@@ -1,43 +1,45 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import CodeBlock from '../ui/CodeBlock.vue';
-import DiffBlock from '../ui/DiffBlock.vue';
-import MarkdownBlock from '../ui/MarkdownBlock.vue';
-import ResultSection from './ResultSection.vue';
-import type { ToolItem } from '../../types';
-import { fmtBytes, isHttpUrl, plural } from '../../utils/format';
-import { asQuestions } from '../../utils/tool';
+import { computed } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import CodeBlock from '../ui/CodeBlock.vue'
+import DiffBlock from '../ui/DiffBlock.vue'
+import MarkdownBlock from '../ui/MarkdownBlock.vue'
+import ResultSection from './ResultSection.vue'
+import type { ToolItem } from '../../types'
+import { fmtBytes, isHttpUrl, plural } from '../../utils/format'
+import { asQuestions } from '../../utils/tool'
 
 const props = defineProps<{
-	item: ToolItem;
-	rootId: string;
-	sessionId: string;
-}>();
+	item: ToolItem
+	rootId: string
+	sessionId: string
+}>()
 
-const name = computed(() => props.item.name);
-const inp = computed(() => props.item.input);
+const name = computed(() => props.item.name)
+const inp = computed(() => props.item.input)
 
-const questions = computed(() => asQuestions(inp.value.questions));
+const questions = computed(() => asQuestions(inp.value.questions))
 const planText = computed(() =>
 	typeof inp.value.plan === 'string' && inp.value.plan.trim() ? inp.value.plan : '',
-);
+)
 const planRest = computed(() => {
-	const rest = { ...inp.value };
-	delete rest.plan;
-	return rest;
-});
-const planRestJson = computed(() => JSON.stringify(planRest.value, null, 2));
-const hasPlanRest = computed(() => Object.keys(planRest.value).length > 0);
-const inputJson = computed(() => JSON.stringify(inp.value, null, 2));
-const hasInput = computed(() => Object.keys(inp.value).length > 0);
-const writeContent = computed(() => String(inp.value.content ?? ''));
-const writeLines = computed(() => (writeContent.value ? writeContent.value.split('\n').length : 0));
+	const rest = { ...inp.value }
+	delete rest.plan
+	return rest
+})
+const planRestJson = computed(() => JSON.stringify(planRest.value, null, 2))
+const hasPlanRest = computed(() => Object.keys(planRest.value).length > 0)
+const inputJson = computed(() => JSON.stringify(inp.value, null, 2))
+const hasInput = computed(() => Object.keys(inp.value).length > 0)
+const writeContent = computed(() => String(inp.value.content ?? ''))
+const writeLines = computed(() =>
+	writeContent.value ? writeContent.value.split('\n').length : 0,
+)
 const timeoutSeconds = computed(() =>
 	inp.value.timeout ? Math.round(Number(inp.value.timeout) / 1000) : 0,
-);
-const webFetchUrl = computed(() => String(inp.value.url ?? ''));
-const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value));
+)
+const webFetchUrl = computed(() => String(inp.value.url ?? ''))
+const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 </script>
 
 <template>
@@ -59,18 +61,29 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value));
 		</div>
 		<DiffBlock label="Было" :text="inp.old_string ?? ''" sign="−" cls="del" />
 		<DiffBlock label="Стало" :text="inp.new_string ?? ''" sign="+" cls="add" />
-		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
+		<ResultSection
+			:item="item"
+			label="Результат"
+			:root-id="rootId"
+			:session-id="sessionId"
+		/>
 	</template>
 
 	<template v-else-if="name === 'Write'">
 		<div class="path-row">
 			<AppIcon name="filePlus" /><span class="file-path">{{ inp.file_path || '' }}</span>
 			<span class="badge">
-				{{ writeLines }} {{ plural(writeLines, 'строка', 'строки', 'строк') }} · {{ fmtBytes(writeContent.length) }}
+				{{ writeLines }} {{ plural(writeLines, 'строка', 'строки', 'строк') }} ·
+				{{ fmtBytes(writeContent.length) }}
 			</span>
 		</div>
 		<CodeBlock label="Содержимое файла" :text="writeContent" />
-		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
+		<ResultSection
+			:item="item"
+			label="Результат"
+			:root-id="rootId"
+			:session-id="sessionId"
+		/>
 	</template>
 
 	<template v-else-if="name === 'Read'">
@@ -79,7 +92,12 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value));
 			<span v-if="inp.offset" class="badge">с строки {{ inp.offset }}</span>
 			<span v-if="inp.limit" class="badge">лимит {{ inp.limit }}</span>
 		</div>
-		<ResultSection :item="item" label="Содержимое" :root-id="rootId" :session-id="sessionId" />
+		<ResultSection
+			:item="item"
+			label="Содержимое"
+			:root-id="rootId"
+			:session-id="sessionId"
+		/>
 	</template>
 
 	<template v-else-if="name === 'AskUserQuestion'">
@@ -107,7 +125,12 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value));
 			<CodeBlock v-if="hasPlanRest" label="Параметры" :text="planRestJson" />
 		</template>
 		<CodeBlock v-else label="Входные данные" :text="inputJson" />
-		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
+		<ResultSection
+			:item="item"
+			label="Результат"
+			:root-id="rootId"
+			:session-id="sessionId"
+		/>
 	</template>
 
 	<template v-else>
@@ -120,18 +143,28 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value));
 					:href="webFetchUrl"
 					target="_blank"
 					rel="noopener noreferrer"
-				>{{ webFetchUrl }}</a>
+					>{{ webFetchUrl }}</a
+				>
 				<span v-else class="ext-link">{{ webFetchUrl }}</span>
 			</div>
 			<div v-if="inp.prompt" class="tool-desc">{{ inp.prompt }}</div>
 		</template>
 		<template v-else-if="name === 'WebSearch' && inp.query">
-			<div class="path-row"><AppIcon name="search" /><span>{{ inp.query }}</span></div>
+			<div class="path-row">
+				<AppIcon name="search" /><span>{{ inp.query }}</span>
+			</div>
 		</template>
 		<template v-else-if="name === 'ToolSearch' && inp.query">
-			<div class="path-row"><AppIcon name="wrench" /><span>{{ inp.query }}</span></div>
+			<div class="path-row">
+				<AppIcon name="wrench" /><span>{{ inp.query }}</span>
+			</div>
 		</template>
 		<CodeBlock v-else-if="hasInput" label="Входные данные" :text="inputJson" />
-		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
+		<ResultSection
+			:item="item"
+			label="Результат"
+			:root-id="rootId"
+			:session-id="sessionId"
+		/>
 	</template>
 </template>

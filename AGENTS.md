@@ -10,6 +10,8 @@
 - `npm run dev:api` — API-сервер на `http://127.0.0.1:4173` для разработки с `npm run dev`
 - `npm run build` — проверка типов (`vue-tsc --noEmit`) и сборка клиента в `public/`
 - `npm run typecheck` — только проверка типов TypeScript/Vue
+- `npm run format` — форматирование кода Prettier (правила в `.prettierrc.json`)
+- `npm run format:check` — проверка форматирования без изменений
 - `npm test` — сборка клиента (`pretest`) и весь набор тестов через `vitest run`
 - `npx vitest run test/store.test.ts` — один файл тестов
 - `npx vitest run test/store.test.ts -t "search finds"` — один тест

@@ -1,28 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import type { CompactItem } from '../../types';
-import { fmtNum } from '../../utils/format';
+import { computed } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import type { CompactItem } from '../../types'
+import { fmtNum } from '../../utils/format'
 
 const props = defineProps<{
-	item: CompactItem;
-}>();
+	item: CompactItem
+}>()
 
 const label = computed(() => {
-	const bits = ['Контекст сжат'];
+	const bits = ['Контекст сжат']
 	if (props.item.preTokens != null || props.item.postTokens != null) {
-		const pre = props.item.preTokens != null ? fmtNum(props.item.preTokens) : '?';
-		const post = props.item.postTokens != null ? fmtNum(props.item.postTokens) : '?';
-		bits.push(`${pre} → ${post} токенов`);
+		const pre = props.item.preTokens != null ? fmtNum(props.item.preTokens) : '?'
+		const post = props.item.postTokens != null ? fmtNum(props.item.postTokens) : '?'
+		bits.push(`${pre} → ${post} токенов`)
 	}
-	if (props.item.trigger === 'auto') bits.push('автоматически');
-	else if (props.item.trigger === 'manual') bits.push('вручную');
-	return bits.join(' · ');
-});
+	if (props.item.trigger === 'auto') bits.push('автоматически')
+	else if (props.item.trigger === 'manual') bits.push('вручную')
+	return bits.join(' · ')
+})
 </script>
 
 <template>
 	<div class="item divider" :data-uuid="item.uuid ?? undefined">
-		<div class="divider-pill"><AppIcon name="layers" /><span>{{ label }}</span></div>
+		<div class="divider-pill">
+			<AppIcon name="layers" /><span>{{ label }}</span>
+		</div>
 	</div>
 </template>

@@ -1,34 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import AppIcon from './components/ui/AppIcon.vue';
-import AppSidebar from './components/layout/AppSidebar.vue';
-import ErrorView from './components/layout/ErrorView.vue';
-import ExportModal from './components/export/ExportModal.vue';
-import HomeView from './components/home/HomeView.vue';
-import LightboxOverlay from './components/layout/LightboxOverlay.vue';
-import LoadingView from './components/layout/LoadingView.vue';
-import MemoryView from './components/memory/MemoryView.vue';
-import MobileHeader from './components/layout/MobileHeader.vue';
-import SearchView from './components/search/SearchView.vue';
-import SelectionBar from './components/layout/SelectionBar.vue';
-import SessionView from './components/session/SessionView.vue';
-import ToastMessage from './components/layout/ToastMessage.vue';
-import { useAppNavigation } from './composables/useAppNavigation';
-import { useGlobalHotkeys } from './composables/useGlobalHotkeys';
-import { useSidebar } from './composables/useSidebar';
+import { ref } from 'vue'
+import AppIcon from './components/ui/AppIcon.vue'
+import AppSidebar from './components/layout/AppSidebar.vue'
+import ErrorView from './components/layout/ErrorView.vue'
+import ExportModal from './components/export/ExportModal.vue'
+import HomeView from './components/home/HomeView.vue'
+import LightboxOverlay from './components/layout/LightboxOverlay.vue'
+import LoadingView from './components/layout/LoadingView.vue'
+import MemoryView from './components/memory/MemoryView.vue'
+import MobileHeader from './components/layout/MobileHeader.vue'
+import SearchView from './components/search/SearchView.vue'
+import SelectionBar from './components/layout/SelectionBar.vue'
+import SessionView from './components/session/SessionView.vue'
+import ToastMessage from './components/layout/ToastMessage.vue'
+import { useAppNavigation } from './composables/useAppNavigation'
+import { useGlobalHotkeys } from './composables/useGlobalHotkeys'
+import { useSidebar } from './composables/useSidebar'
 
-const mainRef = ref<HTMLElement | null>(null);
-const {
-	view,
-	viewNonce,
-	showToTop,
-	onMainScroll,
-	scrollToTop,
-	refreshCurrentRoot,
-} = useAppNavigation(mainRef);
-const { mobileOpen, closeMobileSidebar } = useSidebar();
+const mainRef = ref<HTMLElement | null>(null)
+const { view, viewNonce, showToTop, onMainScroll, scrollToTop, refreshCurrentRoot } =
+	useAppNavigation(mainRef)
+const { mobileOpen, closeMobileSidebar } = useSidebar()
 
-useGlobalHotkeys();
+useGlobalHotkeys()
 </script>
 
 <template>

@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import ExportForm from './ExportForm.vue';
-import ExportProgress from './ExportProgress.vue';
-import ExportResult from './ExportResult.vue';
-import type { OpenCodeImportSummary } from '../../types';
-import { plural } from '../../utils/format';
-import { useExport } from '../../composables/useExport';
+import { computed } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import ExportForm from './ExportForm.vue'
+import ExportProgress from './ExportProgress.vue'
+import ExportResult from './ExportResult.vue'
+import type { OpenCodeImportSummary } from '../../types'
+import { plural } from '../../utils/format'
+import { useExport } from '../../composables/useExport'
 
-const { dialog, closeExportDialog, downloadOpenCodeJson } = useExport();
+const { dialog, closeExportDialog, downloadOpenCodeJson } = useExport()
 
-const status = computed(() => dialog.value?.status ?? null);
-const busyDisabled = computed(() => Boolean(dialog.value?.busy));
-const summary = computed<OpenCodeImportSummary | null>(() => dialog.value?.result ?? null);
+const status = computed(() => dialog.value?.status ?? null)
+const busyDisabled = computed(() => Boolean(dialog.value?.busy))
+const summary = computed<OpenCodeImportSummary | null>(() => dialog.value?.result ?? null)
 </script>
 
 <template>
@@ -32,7 +32,8 @@ const summary = computed<OpenCodeImportSummary | null>(() => dialog.value?.resul
 					<div class="modal-sub">
 						{{ dialog.title
 						}}<template v-if="dialog.kind !== 'session'">
-							· {{ dialog.count }} {{ plural(dialog.count, 'сессия', 'сессии', 'сессий') }}
+							· {{ dialog.count }}
+							{{ plural(dialog.count, 'сессия', 'сессии', 'сессий') }}
 						</template>
 					</div>
 				</div>
@@ -91,11 +92,7 @@ const summary = computed<OpenCodeImportSummary | null>(() => dialog.value?.resul
 				</div>
 			</template>
 
-			<ExportResult
-				v-else-if="summary"
-				:dialog="dialog"
-				:summary="summary"
-			/>
+			<ExportResult v-else-if="summary" :dialog="dialog" :summary="summary" />
 
 			<ExportForm v-else :dialog="dialog" :status="status" />
 		</div>

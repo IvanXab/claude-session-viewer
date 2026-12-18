@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import EmptyState from '../ui/EmptyState.vue';
-import { enc } from '../../utils/format';
-import { useArchives } from '../../composables/useArchives';
+import { computed } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import EmptyState from '../ui/EmptyState.vue'
+import { enc } from '../../utils/format'
+import { useArchives } from '../../composables/useArchives'
 
 defineProps<{
-	title: string;
-	message: string;
-}>();
+	title: string
+	message: string
+}>()
 
-const { currentRoot } = useArchives();
-const backHref = computed(() => (currentRoot.value ? `#/root/${enc(currentRoot.value)}` : ''));
+const { currentRoot } = useArchives()
+const backHref = computed(() =>
+	currentRoot.value ? `#/root/${enc(currentRoot.value)}` : '',
+)
 </script>
 
 <template>

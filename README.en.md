@@ -27,6 +27,7 @@ npm run dev:api   # API server on http://127.0.0.1:4173
 npm run dev       # Vite dev server on http://127.0.0.1:5173 (proxies /api to 127.0.0.1:4173 or $PORT)
 npm run build     # type-check (client + tests) and build the client into public/
 npm run typecheck # type-check only (vue-tsc)
+npm run format    # format code with Prettier
 ```
 
 ### Custom directories and port

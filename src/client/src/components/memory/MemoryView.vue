@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import AppIcon from '../ui/AppIcon.vue';
-import MarkdownBlock from '../ui/MarkdownBlock.vue';
-import type { MemoryFile } from '../../types';
-import { enc, fmtBytes } from '../../utils/format';
+import AppIcon from '../ui/AppIcon.vue'
+import MarkdownBlock from '../ui/MarkdownBlock.vue'
+import type { MemoryFile } from '../../types'
+import { enc, fmtBytes } from '../../utils/format'
 
 defineProps<{
-	file: MemoryFile;
-	rootId: string;
-	rootName: string;
-	rootPath: string;
-}>();
+	file: MemoryFile
+	rootId: string
+	rootName: string
+	rootPath: string
+}>()
 </script>
 
 <template>

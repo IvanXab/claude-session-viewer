@@ -1,54 +1,54 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import AppIcon from './AppIcon.vue';
-import type { MediaItem } from '../../types';
-import { useLightbox } from '../../composables/useLightbox';
-import { enc, fmtBytes, isHttpUrl } from '../../utils/format';
+import { computed } from 'vue'
+import AppIcon from './AppIcon.vue'
+import type { MediaItem } from '../../types'
+import { useLightbox } from '../../composables/useLightbox'
+import { enc, fmtBytes, isHttpUrl } from '../../utils/format'
 
 interface MediaEntry {
-	type: 'link' | 'image' | 'document';
-	url: string;
-	name: string;
-	size?: number;
+	type: 'link' | 'image' | 'document'
+	url: string
+	name: string
+	size?: number
 }
 
 const props = defineProps<{
-	media?: MediaItem[];
-	rootId: string;
-	sessionId: string;
-}>();
+	media?: MediaItem[]
+	rootId: string
+	sessionId: string
+}>()
 
-const { openLightbox } = useLightbox();
+const { openLightbox } = useLightbox()
 
 function mediaUrl(rootId: string, sessionId: string, mediaId: string): string {
-	return `/api/roots/${enc(rootId)}/sessions/${enc(sessionId)}/media/${enc(mediaId)}`;
+	return `/api/roots/${enc(rootId)}/sessions/${enc(sessionId)}/media/${enc(mediaId)}`
 }
 
 const entries = computed<MediaEntry[]>(() => {
-	if (!props.media || !props.media.length) return [];
-	const out: MediaEntry[] = [];
+	if (!props.media || !props.media.length) return []
+	const out: MediaEntry[] = []
 	for (const m of props.media) {
 		if (m.type === 'link') {
-			const url = String(m.url || '');
-			if (!isHttpUrl(url)) continue;
-			out.push({ type: 'link', url, name: m.name || url });
+			const url = String(m.url || '')
+			if (!isHttpUrl(url)) continue
+			out.push({ type: 'link', url, name: m.name || url })
 		} else if (m.type === 'image') {
 			out.push({
 				type: 'image',
 				url: mediaUrl(props.rootId, props.sessionId, m.id),
 				name: m.name || 'Изображение',
-			});
+			})
 		} else {
 			out.push({
 				type: 'document',
 				url: mediaUrl(props.rootId, props.sessionId, m.id),
 				name: m.name || 'Документ',
 				size: m.size,
-			});
+			})
 		}
 	}
-	return out;
-});
+	return out
+})
 </script>
 
 <template>
@@ -72,7 +72,7 @@ const entries = computed<MediaEntry[]>(() => {
 				data-action="zoom"
 				title="Нажмите, чтобы увеличить"
 				@click="openLightbox(entry.url, entry.name)"
-			>
+			/>
 			<a v-else class="media-doc" :href="entry.url" target="_blank" rel="noopener">
 				<AppIcon name="fileText" /><span>{{ entry.name }}</span>
 				<span v-if="entry.size" class="dim">{{ fmtBytes(entry.size) }}</span>

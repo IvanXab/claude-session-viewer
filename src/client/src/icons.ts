@@ -1,7 +1,7 @@
 export interface IconDefinition {
-	body: string;
-	size: number;
-	stroke: number;
+	body: string
+	size: number
+	stroke: number
 }
 
 export const ICONS = {
@@ -200,6 +200,6 @@ export const ICONS = {
 		size: 13,
 		stroke: 2,
 	},
-} satisfies Record<string, IconDefinition>;
+} satisfies Record<string, IconDefinition>
 
-export type IconName = keyof typeof ICONS;
+export type IconName = keyof typeof ICONS

@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import CodeBlock from './CodeBlock.vue';
+import { computed } from 'vue'
+import CodeBlock from './CodeBlock.vue'
 
 const props = defineProps<{
-	label: string;
-	text?: string;
-	sign: string;
-	cls: string;
-}>();
+	label: string
+	text?: string
+	sign: string
+	cls: string
+}>()
 
-const lines = computed(() => String(props.text ?? '').split('\n'));
-const copyText = computed(() => lines.value.map((line) => `${props.sign}${line || ' '}`).join('\n'));
+const lines = computed(() => String(props.text ?? '').split('\n'))
+const copyText = computed(() =>
+	lines.value.map((line) => `${props.sign}${line || ' '}`).join('\n'),
+)
 </script>
 
 <template>

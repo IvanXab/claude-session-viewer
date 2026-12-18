@@ -27,6 +27,7 @@ npm run dev:api   # API-сервер на http://127.0.0.1:4173
 npm run dev       # Vite dev-сервер на http://127.0.0.1:5173 (проксирует /api на 127.0.0.1:4173 или $PORT)
 npm run build     # проверка типов (клиент + тесты) и сборка клиента в public/
 npm run typecheck # только проверка типов (vue-tsc)
+npm run format    # форматирование кода Prettier
 ```
 
 ### Свои каталоги и порт

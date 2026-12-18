@@ -1,0 +1,7 @@
+node_modules/
+public/
+package-lock.json
+.docs/
+.openidea/
+README.md
+README.en.md

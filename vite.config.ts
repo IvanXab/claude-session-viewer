@@ -1,10 +1,10 @@
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const apiPort = process.env.PORT || '4173';
+const rootDir = path.dirname(fileURLToPath(import.meta.url))
+const apiPort = process.env.PORT || '4173'
 
 export default defineConfig({
 	root: path.resolve(rootDir, 'src', 'client'),
@@ -21,4 +21,4 @@ export default defineConfig({
 		emptyOutDir: true,
 		target: 'es2022',
 	},
-});
+})

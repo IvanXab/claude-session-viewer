@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import AppIcon from './AppIcon.vue';
-import type { IconName } from '../../icons';
+import AppIcon from './AppIcon.vue'
+import type { IconName } from '../../icons'
 
 defineProps<{
-	icon: IconName;
-	title: string;
-	text?: string;
-}>();
+	icon: IconName
+	title: string
+	text?: string
+}>()
 </script>
 
 <template>

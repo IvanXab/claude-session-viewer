@@ -1,28 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import CodeBlock from '../ui/CodeBlock.vue';
-import MediaGrid from '../ui/MediaGrid.vue';
-import ResultBadges from './ResultBadges.vue';
-import type { ToolItem, ToolResult } from '../../types';
+import { computed } from 'vue'
+import CodeBlock from '../ui/CodeBlock.vue'
+import MediaGrid from '../ui/MediaGrid.vue'
+import ResultBadges from './ResultBadges.vue'
+import type { ToolItem, ToolResult } from '../../types'
 
 const props = withDefaults(
 	defineProps<{
-		item: ToolItem;
-		rootId: string;
-		sessionId: string;
-		label?: string;
+		item: ToolItem
+		rootId: string
+		sessionId: string
+		label?: string
 	}>(),
 	{ label: 'Результат' },
-);
+)
 
-const res = computed<ToolResult | null>(() => props.item.result);
-const hasResult = computed(() => Boolean(res.value));
-const hasMedia = computed(() => Boolean(res.value?.media && res.value.media.length));
-const hasText = computed(() => Boolean(res.value?.text));
-const text = computed(() => res.value?.text ?? '');
-const isError = computed(() => Boolean(res.value?.isError));
-const hasBadges = computed(() => Boolean(res.value && (res.value.isError || res.value.persisted)));
-const media = computed(() => res.value?.media ?? []);
+const res = computed<ToolResult | null>(() => props.item.result)
+const hasResult = computed(() => Boolean(res.value))
+const hasMedia = computed(() => Boolean(res.value?.media && res.value.media.length))
+const hasText = computed(() => Boolean(res.value?.text))
+const text = computed(() => res.value?.text ?? '')
+const isError = computed(() => Boolean(res.value?.isError))
+const hasBadges = computed(() =>
+	Boolean(res.value && (res.value.isError || res.value.persisted)),
+)
+const media = computed(() => res.value?.media ?? [])
 </script>
 
 <template>

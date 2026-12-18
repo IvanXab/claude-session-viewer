@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import type { ThinkingItem } from '../../types';
-import { fmtNum } from '../../utils/format';
+import { computed, ref } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import type { ThinkingItem } from '../../types'
+import { fmtNum } from '../../utils/format'
 
 const props = defineProps<{
-	item: ThinkingItem;
-}>();
+	item: ThinkingItem
+}>()
 
-const open = ref(false);
-const chars = computed(() => fmtNum((props.item.text || '').length));
+const open = ref(false)
+const chars = computed(() => fmtNum((props.item.text || '').length))
 </script>
 
 <template>

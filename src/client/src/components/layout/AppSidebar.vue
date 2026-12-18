@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
-import AppIcon from '../ui/AppIcon.vue';
-import { enc, fmtCost, fmtDayShort, plural } from '../../utils/format';
-import { useArchives } from '../../composables/useArchives';
-import { useRouter } from '../../composables/useRouter';
-import { useSelection } from '../../composables/useSelection';
-import { useSessionFilter } from '../../composables/useSessionFilter';
-import { useSidebar } from '../../composables/useSidebar';
-import { useTheme } from '../../composables/useTheme';
-import { useToast } from '../../composables/useToast';
+import { computed, nextTick, ref, watch } from 'vue'
+import AppIcon from '../ui/AppIcon.vue'
+import { enc, fmtCost, fmtDayShort, plural } from '../../utils/format'
+import { useArchives } from '../../composables/useArchives'
+import { useRouter } from '../../composables/useRouter'
+import { useSelection } from '../../composables/useSelection'
+import { useSessionFilter } from '../../composables/useSessionFilter'
+import { useSidebar } from '../../composables/useSidebar'
+import { useTheme } from '../../composables/useTheme'
+import { useToast } from '../../composables/useToast'
 
 const emit = defineEmits<{
-	(e: 'refresh'): void;
-}>();
+	(e: 'refresh'): void
+}>()
 
 const {
 	roots,
@@ -21,123 +21,125 @@ const {
 	currentRootMemory,
 	currentRootSessions,
 	refreshing,
-} = useArchives();
-const { route, navigate } = useRouter();
-const {
-	isSessionSelected,
-	toggleSessionSelection,
-	selectionSelectAll,
-	allSelected,
-} = useSelection();
-const { filter } = useSessionFilter();
-const { mobileOpen, closeMobileSidebar } = useSidebar();
-const { isDark, toggleTheme } = useTheme();
-const { showToast } = useToast();
+} = useArchives()
+const { route, navigate } = useRouter()
+const { isSessionSelected, toggleSessionSelection, selectionSelectAll, allSelected } =
+	useSelection()
+const { filter } = useSessionFilter()
+const { mobileOpen, closeMobileSidebar } = useSidebar()
+const { isDark, toggleTheme } = useTheme()
+const { showToast } = useToast()
 
-const searchInputRef = ref<HTMLInputElement | null>(null);
-const scrollRef = ref<HTMLElement | null>(null);
+const searchInputRef = ref<HTMLInputElement | null>(null)
+const scrollRef = ref<HTMLElement | null>(null)
 
 const activeSessionId = computed(() =>
 	route.value.name === 'session' ? route.value.sessionId : null,
-);
+)
 const activeMemoryFile = computed(() =>
 	route.value.name === 'memory' ? route.value.file : null,
-);
+)
 const normalizedFilter = computed(() =>
 	route.value.name === 'search' ? '' : filter.value.trim().toLowerCase(),
-);
+)
 const filteredSessions = computed(() => {
-	const all = currentRootSessions.value;
-	const f = normalizedFilter.value;
-	if (!f) return all;
+	const all = currentRootSessions.value
+	const f = normalizedFilter.value
+	if (!f) return all
 	return all.filter((s) => {
-		const hay = `${s.title} ${s.firstPrompt || ''} ${s.lastPrompt || ''} ${s.id} ${s.gitBranch || ''} ${Object.keys(s.toolCounts || {}).join(' ')}`.toLowerCase();
-		return hay.includes(f);
-	});
-});
+		const hay =
+			`${s.title} ${s.firstPrompt || ''} ${s.lastPrompt || ''} ${s.id} ${s.gitBranch || ''} ${Object.keys(s.toolCounts || {}).join(' ')}`.toLowerCase()
+		return hay.includes(f)
+	})
+})
 const sessionCountLabel = computed(() => {
-	if (!currentRootData.value) return '';
-	const all = currentRootSessions.value;
-	const shown = filteredSessions.value;
+	if (!currentRootData.value) return ''
+	const all = currentRootSessions.value
+	const shown = filteredSessions.value
 	return normalizedFilter.value && shown.length !== all.length
 		? `${shown.length} из ${all.length}`
-		: String(all.length);
-});
+		: String(all.length)
+})
 
 function sessionHref(id: string): string {
-	return `#/root/${enc(currentRoot.value ?? '')}/session/${enc(id)}`;
+	return `#/root/${enc(currentRoot.value ?? '')}/session/${enc(id)}`
 }
 
 function memoryHref(name: string): string {
-	return `#/root/${enc(currentRoot.value ?? '')}/memory/${enc(name)}`;
+	return `#/root/${enc(currentRoot.value ?? '')}/memory/${enc(name)}`
 }
 
 function onFilterInput(event: Event): void {
-	const target = event.target;
-	if (target instanceof HTMLInputElement) filter.value = target.value;
+	const target = event.target
+	if (target instanceof HTMLInputElement) filter.value = target.value
 }
 
 function startSearchFromInput(): void {
-	const q = filter.value.trim();
+	const q = filter.value.trim()
 	if (q.length < 2) {
-		showToast('Введите минимум 2 символа для поиска');
-		return;
+		showToast('Введите минимум 2 символа для поиска')
+		return
 	}
-	const scope = currentRoot.value || 'all';
-	closeMobileSidebar();
-	navigate(`#/search?q=${enc(q)}&scope=${enc(scope)}`);
+	const scope = currentRoot.value || 'all'
+	closeMobileSidebar()
+	navigate(`#/search?q=${enc(q)}&scope=${enc(scope)}`)
 }
 
 function onSearchKeydown(event: KeyboardEvent): void {
 	if (event.key === 'Enter') {
-		event.preventDefault();
-		startSearchFromInput();
+		event.preventDefault()
+		startSearchFromInput()
 	} else if (event.key === 'Escape') {
-		filter.value = '';
+		filter.value = ''
 		if (event.target instanceof HTMLInputElement) {
-			event.target.value = '';
-			event.target.blur();
+			event.target.value = ''
+			event.target.blur()
 		}
 	}
 }
 
 async function clearSearch(): Promise<void> {
-	filter.value = '';
+	filter.value = ''
 	if (route.value.name === 'search' && currentRoot.value) {
-		navigate(`#/root/${enc(currentRoot.value)}`);
+		navigate(`#/root/${enc(currentRoot.value)}`)
 	}
-	await nextTick();
-	searchInputRef.value?.focus();
+	await nextTick()
+	searchInputRef.value?.focus()
 }
 
 function onSelectChange(id: string, event: Event): void {
-	const checked = event.target instanceof HTMLInputElement ? event.target.checked : false;
-	toggleSessionSelection(id, checked);
+	const checked = event.target instanceof HTMLInputElement ? event.target.checked : false
+	toggleSessionSelection(id, checked)
 }
 
 function ensureActiveSidebarVisible(): void {
-	const scroll = scrollRef.value;
-	if (!scroll) return;
-	const active = scroll.querySelector<HTMLElement>('.session-link.active');
-	if (!active) return;
-	const sr = scroll.getBoundingClientRect();
-	const ar = active.getBoundingClientRect();
-	if (ar.top < sr.top + 8) scroll.scrollTop -= sr.top + 8 - ar.top;
-	else if (ar.bottom > sr.bottom - 8) scroll.scrollTop += ar.bottom - sr.bottom + 8;
+	const scroll = scrollRef.value
+	if (!scroll) return
+	const active = scroll.querySelector<HTMLElement>('.session-link.active')
+	if (!active) return
+	const sr = scroll.getBoundingClientRect()
+	const ar = active.getBoundingClientRect()
+	if (ar.top < sr.top + 8) scroll.scrollTop -= sr.top + 8 - ar.top
+	else if (ar.bottom > sr.bottom - 8) scroll.scrollTop += ar.bottom - sr.bottom + 8
 }
 
 watch(
 	[activeSessionId, () => currentRoot.value, () => currentRootSessions.value.length],
 	async () => {
-		await nextTick();
-		ensureActiveSidebarVisible();
+		await nextTick()
+		ensureActiveSidebarVisible()
 	},
 	{ flush: 'post' },
-);
+)
 </script>
 
 <template>
-	<aside id="sidebar" class="sidebar" :class="{ open: mobileOpen }" aria-label="Навигация">
+	<aside
+		id="sidebar"
+		class="sidebar"
+		:class="{ open: mobileOpen }"
+		aria-label="Навигация"
+	>
 		<div class="brand">
 			<div class="brand-logo"><AppIcon name="logo" /></div>
 			<div>
@@ -156,7 +158,9 @@ watch(
 					:href="`#/root/${enc(r.id)}`"
 					:data-root-id="r.id"
 				>
-					<AppIcon name="folder" /><span class="root-name" :title="r.path">{{ r.name }}</span>
+					<AppIcon name="folder" /><span class="root-name" :title="r.path">{{
+						r.name
+					}}</span>
 					<span class="root-count">{{ r.sessionCount }}</span>
 				</a>
 			</div>
@@ -173,7 +177,7 @@ watch(
 					:value="filter"
 					@input="onFilterInput"
 					@keydown="onSearchKeydown"
-				>
+				/>
 				<button
 					id="search-clear"
 					class="search-clear"
@@ -202,7 +206,9 @@ watch(
 			</div>
 			<div class="side-label">
 				<span>Сессии</span>
-				<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 2px">
+				<span
+					style="margin-left: auto; display: inline-flex; align-items: center; gap: 2px"
+				>
 					<span id="session-count" class="count">{{ sessionCountLabel }}</span>
 					<button
 						id="select-all-btn"
@@ -255,7 +261,8 @@ watch(
 								<span>{{ fmtDayShort(s.endedAt || s.startedAt || s.mtimeMs) }}</span>
 								<span class="dot">·</span>
 								<span>
-									{{ s.userTurns }} {{ plural(s.userTurns, 'сообщение', 'сообщения', 'сообщений') }}
+									{{ s.userTurns }}
+									{{ plural(s.userTurns, 'сообщение', 'сообщения', 'сообщений') }}
 								</span>
 								<template v-if="typeof s.costUSD === 'number' && s.costUSD > 0">
 									<span class="dot">·</span><span>{{ fmtCost(s.costUSD) }}</span>
@@ -269,7 +276,7 @@ watch(
 								:checked="isSessionSelected(s.id)"
 								:aria-label="`Выбрать сессию ${s.title}`"
 								@change="onSelectChange(s.id, $event)"
-							>
+							/>
 						</label>
 					</div>
 				</template>
@@ -283,7 +290,8 @@ watch(
 			<span
 				class="local-note"
 				title="Сервер слушает только этот компьютер — данные никуда не отправляются"
-			>local</span>
+				>local</span
+			>
 		</div>
 	</aside>
 </template>
