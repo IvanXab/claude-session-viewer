@@ -1,5 +1,9 @@
 # Просмотр сессий Claude Code
 
+<p align="center">
+  <kbd>🇷🇺 Русский</kbd> &nbsp;·&nbsp; <a href="README.en.md"><kbd>🇬🇧 English</kbd></a>
+</p>
+
 Локальный веб-интерфейс для чтения архивов сессий Claude Code: `.jsonl`-транскриптов, вложенных файлов `tool-results/` и заметок `memory/*.md`. По умолчанию открывает архивы `~/Downloads/legalcrm-backup-1` и `~/Downloads/legalcrm-backup-2` (если их нет — можно передать любые свои каталоги).
 
 Написано на Node.js без внешних зависимостей: сервер на встроенном `node:http`, клиент — чистые HTML/CSS/JS. Никаких CDN и внешних запросов, все данные читаются с диска в режиме только для чтения.
