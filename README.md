@@ -142,7 +142,7 @@ src/client/src/components/     компоненты Vue: ui/, layout/, home/, me
 src/client/src/composables/    общие composables (навигация, данные, выбор, поиск, экспорт…)
 src/client/src/utils/          форматирование, утилиты инструментов, буфер обмена, ссылки памяти
 src/client/src/markdown.ts     безопасный рендер Markdown
-src/client/src/styles.css      стили (тёмная/светлая темы, адаптив)
+src/client/src/styles.css      глобальные стили (темы, база, общие примитивы; стили компонентов — в их <style scoped>)
 public/                    собранный клиент (генерируется vite build)
 test/                      тесты Vitest (парсер, поиск, API, Markdown, клиент, экспорт)
 ```

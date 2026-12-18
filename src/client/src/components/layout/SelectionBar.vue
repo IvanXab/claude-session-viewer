@@ -41,3 +41,82 @@ const { openExportDialog } = useExport()
 		</div>
 	</div>
 </template>
+
+<style scoped>
+.selection-bar {
+	position: fixed;
+	left: 50%;
+	bottom: 20px;
+	transform: translateX(-50%);
+	z-index: 45;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: calc(100vw - 28px);
+	padding: 9px 11px 9px 15px;
+	background: var(--bg-elev);
+	border: 1px solid var(--accent-border);
+	border-radius: 13px;
+	box-shadow: var(--shadow);
+}
+
+.selection-info {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	min-width: 0;
+}
+
+.selection-count {
+	font-size: 12.5px;
+	font-weight: 650;
+	line-height: 1.3;
+	color: var(--text);
+	white-space: nowrap;
+}
+
+.selection-hint {
+	font-size: 11px;
+	line-height: 1.3;
+	color: var(--muted);
+	max-width: 210px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.selection-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+	.selection-bar {
+		left: 10px;
+		right: 10px;
+		bottom: 10px;
+		transform: none;
+		max-width: none;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+		padding: 10px 11px;
+	}
+
+	.selection-hint {
+		max-width: 100%;
+	}
+
+	.selection-actions {
+		justify-content: flex-start;
+	}
+
+	.selection-actions .btn-accent {
+		flex: 1;
+		justify-content: center;
+	}
+}
+</style>

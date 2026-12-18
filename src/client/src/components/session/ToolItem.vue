@@ -83,3 +83,147 @@ function toggle(): void {
 		</div>
 	</div>
 </template>
+
+<style scoped>
+.item.tool {
+	margin: 7px 0 7px 42px;
+}
+
+.tool-card {
+	background: var(--bg-elev);
+	border: 1px solid var(--border);
+	border-radius: 11px;
+	overflow: hidden;
+	transition: border-color 0.15s;
+}
+
+.tool-card.open {
+	border-color: var(--border-strong, var(--border));
+}
+
+.tool-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 7px 11px 7px 8px;
+	border: 0;
+	background: transparent;
+	color: var(--text);
+	font-size: 13px;
+	text-align: left;
+	cursor: pointer;
+	min-width: 0;
+	border-radius: 11px;
+}
+
+.tool-head:hover {
+	background: var(--hover);
+}
+
+.tool-head:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: -2px;
+}
+
+.tool-head .chev {
+	display: inline-flex;
+	color: var(--muted);
+	transition: transform 0.15s;
+}
+
+.tool-card.open .tool-head .chev {
+	transform: rotate(90deg);
+}
+
+.tool-icon {
+	display: inline-flex;
+	color: var(--text-dim);
+}
+
+.tool-name {
+	flex: none;
+	font-family: var(--mono);
+	font-size: 11.5px;
+	font-weight: 650;
+	padding: 2px 7px;
+	border-radius: 6px;
+	background: var(--chip-bg);
+	color: var(--text);
+	line-height: 1.4;
+}
+
+.tool-summary {
+	flex: 1;
+	min-width: 0;
+	color: var(--text-dim);
+	font-size: 12.5px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.tool-status {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.tool-status.ok {
+	color: var(--ok);
+	opacity: 0.75;
+}
+
+.tool-status.err {
+	color: var(--err);
+}
+
+.tool-status.pending {
+	color: var(--muted);
+	font-weight: 700;
+}
+
+.tool-media {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 1px 6px;
+	border-radius: 6px;
+	background: var(--accent-soft);
+	color: var(--accent-text);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.tool-body {
+	display: none;
+	padding: 12px 14px 14px;
+	border-top: 1px solid var(--border-soft);
+	background: var(--tool-body-bg);
+}
+
+.tool-card.open .tool-body {
+	display: block;
+}
+
+.tool-body::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+.tool-body > :deep(.tblock:first-child),
+.tool-body > :deep(.path-row:first-child) {
+	margin-top: 0;
+}
+
+@media (max-width: 900px) {
+	.item.tool {
+		margin-left: 0;
+	}
+}
+</style>

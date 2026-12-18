@@ -58,3 +58,47 @@ const media = computed(() => res.value?.media ?? [])
 		</div>
 	</template>
 </template>
+
+<style scoped>
+.tblock {
+	margin-top: 10px;
+}
+
+.tblock:first-child {
+	margin-top: 0;
+}
+
+.tblock-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+.tblock-label {
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.code-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.muted-line {
+	color: var(--muted);
+	font-size: 12.5px;
+	padding: 3px 0;
+}
+
+.muted-line :deep(.badge) {
+	margin-right: 4px;
+}
+</style>

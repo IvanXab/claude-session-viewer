@@ -80,3 +80,52 @@ const entries = computed<MediaEntry[]>(() => {
 		</template>
 	</div>
 </template>
+
+<style scoped>
+.media-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 9px;
+}
+
+.media-thumb {
+	max-height: 220px;
+	max-width: 100%;
+	border-radius: 9px;
+	border: 1px solid var(--border);
+	cursor: zoom-in;
+	display: block;
+	background: var(--bg);
+}
+
+.media-doc {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 11px;
+	border: 1px solid var(--border);
+	border-radius: 9px;
+	background: var(--bg-elev);
+	color: var(--text);
+	text-decoration: none;
+	font-size: 12.5px;
+	max-width: 100%;
+}
+
+.media-doc:hover {
+	border-color: var(--accent-border);
+}
+
+.media-doc span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.media-doc .dim {
+	color: var(--muted);
+	font-size: 11px;
+	flex: none;
+}
+</style>

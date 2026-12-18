@@ -89,3 +89,100 @@ const elapsedLabel = computed(() => {
 		</button>
 	</div>
 </template>
+
+<style scoped>
+.export-result {
+	margin-top: 14px;
+	padding: 12px 13px;
+	border: 1px solid var(--border-soft);
+	border-radius: 11px;
+	background: var(--bg-elev-2);
+	font-size: 13px;
+	color: var(--text-dim);
+	line-height: 1.5;
+}
+
+.export-result-title {
+	font-size: 13.5px;
+	font-weight: 680;
+	color: var(--text);
+	margin-bottom: 7px;
+}
+
+.export-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.export-stat {
+	padding: 4px 9px;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: var(--bg-elev);
+	font-size: 12px;
+	color: var(--text-dim);
+}
+
+.export-stat b {
+	color: var(--text);
+	font-size: 13px;
+}
+
+.export-stat.ok b {
+	color: var(--ok);
+}
+
+.export-stat.warn b {
+	color: var(--warn);
+}
+
+.export-stat.err b {
+	color: var(--err);
+}
+
+.export-errors {
+	list-style: none;
+	margin: 10px 0 0;
+	padding: 0;
+	max-height: 170px;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.export-errors li {
+	font-size: 12px;
+	color: var(--err);
+	overflow-wrap: anywhere;
+}
+
+.export-hint {
+	margin-top: 6px;
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--muted);
+}
+
+.export-hint code,
+.export-result code {
+	font-family: var(--mono);
+	font-size: 11.5px;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.modal-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.modal-actions .spacer {
+	flex: 1;
+}
+</style>

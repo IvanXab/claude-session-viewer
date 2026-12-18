@@ -185,3 +185,179 @@ watch(
 		<div class="timeline-end">Конец сессии</div>
 	</div>
 </template>
+
+<style scoped>
+.page.session-page {
+	max-width: 980px;
+}
+
+.session-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12.5px;
+	color: var(--muted);
+	margin-bottom: 10px;
+}
+
+.crumb {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--text-dim);
+	text-decoration: none;
+	font-weight: 550;
+}
+
+.crumb:hover {
+	color: var(--accent-text);
+}
+
+.crumb-sep {
+	opacity: 0.5;
+}
+
+.session-head h1 {
+	margin: 0 0 2px;
+	font-size: 25px;
+}
+
+.alt-title {
+	font-size: 13px;
+	color: var(--muted);
+	margin-top: 3px;
+}
+
+.meta-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 7px;
+	margin: 13px 0 4px;
+}
+
+.mchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 9px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--bg-elev);
+	color: var(--text-dim);
+	font-size: 12px;
+	line-height: 1.4;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.mchip svg {
+	color: var(--muted);
+}
+
+.mchip-mono {
+	font-family: var(--mono);
+	font-size: 11.5px;
+}
+
+.mchip-path span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 300px;
+}
+
+.mchip-cost {
+	color: var(--ok);
+	border-color: transparent;
+	background: var(--ok-soft);
+}
+
+.toolbar {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 7px;
+	margin: 16px -10px 8px;
+	padding: 10px 10px;
+	background: color-mix(in srgb, var(--bg) 86%, transparent);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-bottom: 1px solid var(--border-soft);
+}
+
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+	.toolbar {
+		background: var(--bg);
+	}
+}
+
+.toolbar .spacer {
+	flex: 1;
+}
+
+.timeline {
+	padding-top: 6px;
+}
+
+.timeline.hide-thinking :deep(.item.thinking) {
+	display: none;
+}
+
+.day-sep {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 26px 0 10px;
+	color: var(--muted);
+	font-size: 11.5px;
+	font-weight: 650;
+	letter-spacing: 0.02em;
+}
+
+.day-sep::before,
+.day-sep::after {
+	content: '';
+	height: 1px;
+	flex: 1;
+	background: var(--border-soft);
+}
+
+.timeline-end {
+	text-align: center;
+	color: var(--muted);
+	font-size: 11.5px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	margin-top: 34px;
+	opacity: 0.7;
+}
+
+@media (max-width: 900px) {
+	.page.session-page {
+		padding-top: 14px;
+	}
+
+	.session-head h1 {
+		font-size: 21px;
+	}
+
+	.toolbar {
+		position: static;
+		margin-left: -6px;
+		margin-right: -6px;
+		padding-left: 6px;
+		padding-right: 6px;
+		background: transparent;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		border-bottom: 0;
+	}
+
+	.mchip-path span {
+		max-width: 190px;
+	}
+}
+</style>

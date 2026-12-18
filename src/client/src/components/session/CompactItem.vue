@@ -28,3 +28,29 @@ const label = computed(() => {
 		</div>
 	</div>
 </template>
+
+<style scoped>
+.item.divider {
+	display: flex;
+	justify-content: center;
+	margin: 20px 0;
+}
+
+.divider-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 13px;
+	border-radius: 999px;
+	background: var(--bg-elev);
+	border: 1px solid var(--border);
+	color: var(--text-dim);
+	font-size: 12px;
+	line-height: 1.45;
+	text-align: center;
+}
+
+.divider-pill svg {
+	color: var(--muted);
+}
+</style>

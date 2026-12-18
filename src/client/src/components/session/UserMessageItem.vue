@@ -85,3 +85,151 @@ const stdoutHtml = computed(() => renderPlainText(stdoutBody.value))
 		</div>
 	</div>
 </template>
+
+<style scoped>
+.item.user {
+	display: flex;
+	gap: 12px;
+	margin: 18px 0 10px;
+	align-items: flex-start;
+}
+
+.avatar {
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+	flex: none;
+	display: grid;
+	place-items: center;
+	font-size: 10.5px;
+	font-weight: 750;
+	user-select: none;
+}
+
+.avatar-user {
+	background: var(--accent);
+	color: #fff;
+	margin-top: 2px;
+}
+
+.msg-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11.5px;
+	color: var(--muted);
+	min-height: 18px;
+}
+
+.msg-head .who {
+	font-size: 12.5px;
+	font-weight: 680;
+	color: var(--text);
+}
+
+.user-card {
+	flex: 1;
+	min-width: 0;
+	background: var(--user-bg);
+	border: 1px solid var(--user-border);
+	border-radius: 4px 16px 16px 16px;
+	padding: 10px 15px 12px;
+}
+
+.user-card .msg-head {
+	margin-bottom: 4px;
+}
+
+.user-text {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	font-size: 14.5px;
+	line-height: 1.58;
+	color: var(--text);
+}
+
+.user-text a {
+	color: var(--accent-text);
+}
+
+.item.interrupt-line {
+	text-align: center;
+	margin: 14px 0;
+}
+
+.interrupt {
+	display: inline-block;
+	font-size: 12px;
+	color: var(--muted);
+	border: 1px dashed var(--border);
+	padding: 3px 12px;
+	border-radius: 999px;
+}
+
+.item.sysline {
+	margin: 12px 0;
+}
+
+.sys-note {
+	border: 1px solid var(--border);
+	border-radius: 11px;
+	background: var(--bg-elev);
+	padding: 9px 12px;
+	font-size: 12.5px;
+	color: var(--text-dim);
+	max-width: 100%;
+}
+
+.sys-note-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 650;
+	color: var(--text-dim);
+	font-size: 12px;
+	margin-bottom: 3px;
+}
+
+.sys-note-title code {
+	font-family: var(--mono);
+	background: var(--chip-bg);
+	padding: 1px 6px;
+	border-radius: 5px;
+	color: var(--text);
+	font-size: 11.5px;
+}
+
+.sys-note-title .cmd-args {
+	font-family: var(--mono);
+	font-weight: 500;
+	color: var(--text-dim);
+	overflow-wrap: anywhere;
+}
+
+.sys-note-body {
+	font-family: var(--mono);
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	max-height: 240px;
+	overflow: auto;
+}
+
+@media (max-width: 900px) {
+	.item.user {
+		gap: 8px;
+	}
+
+	.avatar {
+		width: 25px;
+		height: 25px;
+		border-radius: 8px;
+		font-size: 9px;
+	}
+
+	.user-card {
+		padding: 9px 12px 11px;
+	}
+}
+</style>

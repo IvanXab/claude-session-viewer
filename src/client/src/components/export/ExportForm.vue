@@ -140,3 +140,134 @@ function onDetailsToggle(event: Event): void {
 		<button class="btn" type="button" @click="closeExportDialog()">Отмена</button>
 	</div>
 </template>
+
+<style scoped>
+.export-note {
+	margin: 12px 0 2px;
+	padding: 9px 12px;
+	border: 1px solid var(--border-soft);
+	border-radius: 10px;
+	background: var(--bg-elev-2);
+	color: var(--text-dim);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.field-label {
+	display: block;
+	margin: 14px 0 5px;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.text-input {
+	width: 100%;
+	padding: 9px 11px;
+	border: 1px solid var(--border);
+	border-radius: 9px;
+	background: var(--input-bg);
+	color: var(--text);
+	font-family: var(--mono);
+	font-size: 12.5px;
+	outline: none;
+	transition:
+		border-color 0.15s,
+		box-shadow 0.15s;
+}
+
+.text-input:focus {
+	border-color: var(--accent-border);
+	box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.export-hint {
+	margin-top: 6px;
+	font-size: 11.5px;
+	line-height: 1.45;
+	color: var(--muted);
+}
+
+.export-projects {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 8px;
+}
+
+.chip-btn {
+	max-width: 100%;
+	padding: 3px 9px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--bg-elev-2);
+	color: var(--text-dim);
+	font-family: var(--mono);
+	font-size: 11px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		border-color 0.15s,
+		color 0.15s,
+		background 0.15s;
+}
+
+.chip-btn:hover {
+	color: var(--text);
+	border-color: var(--accent-border);
+}
+
+.chip-btn.active {
+	color: var(--accent-text);
+	border-color: var(--accent-border);
+	background: var(--accent-soft);
+}
+
+.export-advanced {
+	margin-top: 12px;
+	font-size: 12.5px;
+	color: var(--text-dim);
+}
+
+.export-advanced summary {
+	cursor: pointer;
+	color: var(--muted);
+	font-size: 12px;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.modal-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.modal-actions .spacer {
+	flex: 1;
+}
+
+.export-warning {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border: 1px solid rgba(232, 180, 90, 0.45);
+	border-radius: 10px;
+	background: rgba(232, 180, 90, 0.09);
+	color: var(--text-dim);
+	font-size: 12.5px;
+	line-height: 1.5;
+}
+
+.export-warning code,
+.export-hint code {
+	font-family: var(--mono);
+	font-size: 11.5px;
+	color: var(--text);
+}
+</style>

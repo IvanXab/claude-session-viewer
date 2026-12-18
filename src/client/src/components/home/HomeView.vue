@@ -118,3 +118,119 @@ const stats = computed(() => {
 		</section>
 	</div>
 </template>
+
+<style scoped>
+.home-head {
+	margin-bottom: 6px;
+}
+
+.home-period {
+	margin-top: 11px;
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+	gap: 11px;
+	margin: 22px 0 6px;
+}
+
+.stat {
+	background: var(--bg-elev);
+	border: 1px solid var(--border);
+	border-radius: 13px;
+	padding: 13px 15px 12px;
+	min-width: 0;
+}
+
+.stat-val {
+	font-size: 21px;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	line-height: 1.25;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+}
+
+.stat-val.stat-text {
+	font-size: 14.5px;
+	font-weight: 650;
+	letter-spacing: 0;
+	line-height: 1.35;
+	padding: 3px 0 2px;
+}
+
+.stat-label {
+	margin-top: 3px;
+	font-size: 10.5px;
+	font-weight: 650;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.section-head {
+	display: flex;
+	align-items: baseline;
+	gap: 9px;
+	margin: 30px 0 12px;
+}
+
+.section-head h2 {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 680;
+	letter-spacing: -0.01em;
+}
+
+.section-head .dim {
+	font-size: 12.5px;
+	color: var(--muted);
+}
+
+.section-head .spacer {
+	flex: 1;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+	gap: 12px;
+}
+
+.meta-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 7px;
+	margin: 13px 0 4px;
+}
+
+.mchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 9px;
+	border-radius: 999px;
+	border: 1px solid var(--border);
+	background: var(--bg-elev);
+	color: var(--text-dim);
+	font-size: 12px;
+	line-height: 1.4;
+	max-width: 100%;
+	min-width: 0;
+}
+
+.mchip svg {
+	color: var(--muted);
+}
+
+@media (max-width: 900px) {
+	.cards {
+		grid-template-columns: 1fr;
+	}
+
+	.stats-grid {
+		grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+	}
+}
+</style>

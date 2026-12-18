@@ -22,3 +22,29 @@ const copyText = computed(() =>
 		</span>
 	</CodeBlock>
 </template>
+
+<style scoped>
+.diff-line {
+	display: block;
+	padding: 0 4px;
+	margin: 0 -4px;
+	border-radius: 3px;
+}
+
+.diff-line.del {
+	background: var(--del-bg);
+	color: var(--del-text);
+}
+
+.diff-line.add {
+	background: var(--add-bg);
+	color: var(--add-text);
+}
+
+.diff-sign {
+	display: inline-block;
+	width: 16px;
+	user-select: none;
+	opacity: 0.75;
+}
+</style>

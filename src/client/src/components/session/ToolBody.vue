@@ -168,3 +168,110 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 		/>
 	</template>
 </template>
+
+<style scoped>
+.tool-desc {
+	font-size: 13px;
+	color: var(--text-dim);
+	margin: 0 0 10px;
+	overflow-wrap: anywhere;
+}
+
+.path-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 7px;
+	margin-bottom: 10px;
+	color: var(--text-dim);
+	font-size: 12.5px;
+	min-width: 0;
+}
+
+.file-path {
+	font-family: var(--mono);
+	font-size: 12px;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.ext-link {
+	font-family: var(--mono);
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1.5px 7px;
+	border-radius: 6px;
+	background: var(--chip-bg);
+	color: var(--text-dim);
+	font-size: 11px;
+	font-weight: 550;
+	line-height: 1.5;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.questions {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.question {
+	border: 1px solid var(--border-soft);
+	border-radius: 10px;
+	padding: 11px 13px;
+	background: var(--bg-elev);
+}
+
+.q-head {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 5px;
+}
+
+.q-text {
+	font-size: 13.5px;
+	font-weight: 550;
+	margin-bottom: 6px;
+	overflow-wrap: anywhere;
+}
+
+.q-options {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.q-options li {
+	font-size: 12.5px;
+	padding: 5px 9px;
+	border-radius: 7px;
+	background: var(--bg-elev-2);
+}
+
+.q-opt-label {
+	font-weight: 600;
+}
+
+.q-opt-desc {
+	display: block;
+	color: var(--text-dim);
+	font-size: 12px;
+}
+
+.plan-md {
+	border: 1px solid var(--border-soft);
+	border-radius: 10px;
+	padding: 12px 14px;
+	background: var(--bg-elev);
+}
+</style>

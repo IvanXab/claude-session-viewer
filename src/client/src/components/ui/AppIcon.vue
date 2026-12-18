@@ -18,3 +18,9 @@ const markup = computed(
 <template>
 	<span class="icon-wrap" v-html="markup"></span>
 </template>
+
+<style scoped>
+.icon-wrap {
+	display: contents;
+}
+</style>

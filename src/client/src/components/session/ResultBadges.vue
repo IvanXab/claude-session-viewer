@@ -39,3 +39,35 @@ const toolFileUrl = computed(() =>
 		</span>
 	</template>
 </template>
+
+<style scoped>
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1.5px 7px;
+	border-radius: 6px;
+	background: var(--chip-bg);
+	color: var(--text-dim);
+	font-size: 11px;
+	font-weight: 550;
+	line-height: 1.5;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+a.badge:hover {
+	color: var(--text);
+	background: var(--bg-elev-2);
+}
+
+.badge-err {
+	background: var(--err-soft);
+	color: var(--err);
+}
+
+.badge-link {
+	background: var(--accent-soft);
+	color: var(--accent-text);
+}
+</style>

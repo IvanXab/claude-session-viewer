@@ -34,3 +34,50 @@ defineProps<{
 		/>
 	</div>
 </template>
+
+<style scoped>
+.page.memory-page {
+	max-width: 980px;
+}
+
+.session-top {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12.5px;
+	color: var(--muted);
+	margin-bottom: 10px;
+}
+
+.crumb {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	color: var(--text-dim);
+	text-decoration: none;
+	font-weight: 550;
+}
+
+.crumb:hover {
+	color: var(--accent-text);
+}
+
+.crumb-sep {
+	opacity: 0.5;
+}
+
+.session-head h1 {
+	margin: 0 0 2px;
+	font-size: 25px;
+}
+
+@media (max-width: 900px) {
+	.page.memory-page {
+		padding-top: 14px;
+	}
+
+	.session-head h1 {
+		font-size: 21px;
+	}
+}
+</style>
