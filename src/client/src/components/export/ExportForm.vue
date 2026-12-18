@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import type { ExportDialogState, OpenCodeStatus } from '../../types'
-import { plural, shortPath } from '../../utils/format'
-import { useExport } from '../../composables/useExport'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { ExportDialogState, OpenCodeStatus } from '@/types'
+import { plural, shortPath } from '@/utils/format'
+import { useExport } from '@/composables/useExport'
 
 const props = defineProps<{
 	dialog: ExportDialogState

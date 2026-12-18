@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import EmptyState from '../ui/EmptyState.vue'
-import MemoryCard from './MemoryCard.vue'
-import SessionCard from './SessionCard.vue'
-import type { RootData } from '../../types'
-import { fmtBytes, fmtCost, fmtDayRange, fmtNum } from '../../utils/format'
-import { useExport } from '../../composables/useExport'
-import { useSelection } from '../../composables/useSelection'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import MemoryCard from '@/components/home/MemoryCard.vue'
+import SessionCard from '@/components/home/SessionCard.vue'
+import type { RootData } from '@/types'
+import { fmtBytes, fmtCost, fmtDayRange, fmtNum } from '@/utils/format'
+import { useExport } from '@/composables/useExport'
+import { useSelection } from '@/composables/useSelection'
 
 const props = defineProps<{
 	rootId: string

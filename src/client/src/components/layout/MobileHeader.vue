@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import AppIcon from '../ui/AppIcon.vue'
-import { useSidebar } from '../../composables/useSidebar'
-import { useTheme } from '../../composables/useTheme'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import { useSidebar } from '@/composables/useSidebar'
+import { useTheme } from '@/composables/useTheme'
 
 const { openMobileSidebar } = useSidebar()
 const { isDark, toggleTheme } = useTheme()

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import type { SessionMeta } from '../../types'
-import { enc, fmtCost, fmtDayShort, plural } from '../../utils/format'
-import { useSelection } from '../../composables/useSelection'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { SessionMeta } from '@/types'
+import { enc, fmtCost, fmtDayShort, plural } from '@/utils/format'
+import { useSelection } from '@/composables/useSelection'
 
 const props = defineProps<{
 	session: SessionMeta

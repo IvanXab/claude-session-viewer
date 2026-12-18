@@ -1,6 +1,6 @@
 import { ref, shallowRef } from 'vue'
-import { parseRoute } from '../router'
-import type { Route } from '../types'
+import { parseRoute } from '@/router'
+import type { Route } from '@/types'
 
 const route = shallowRef<Route>({ name: 'boot' })
 const routeTick = ref(0)

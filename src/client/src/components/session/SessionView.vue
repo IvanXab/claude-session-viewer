@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, ref, watch } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import TimelineItem from './TimelineItem.vue'
-import type { SessionData, TimelineItem as TimelineItemType } from '../../types'
-import { dayKey, enc, fmtCost, fmtDayLong, fmtRange, plural } from '../../utils/format'
-import { useArchives } from '../../composables/useArchives'
-import { useExport } from '../../composables/useExport'
-import { TOOL_CARDS_KEY, useToolCards } from '../../composables/useToolCards'
-import { useTimelineFocus } from '../../composables/useTimelineFocus'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import TimelineItem from '@/components/session/TimelineItem.vue'
+import type { SessionData, TimelineItem as TimelineItemType } from '@/types'
+import { dayKey, enc, fmtCost, fmtDayLong, fmtRange, plural } from '@/utils/format'
+import { useArchives } from '@/composables/useArchives'
+import { useExport } from '@/composables/useExport'
+import { TOOL_CARDS_KEY, useToolCards } from '@/composables/useToolCards'
+import { useTimelineFocus } from '@/composables/useTimelineFocus'
 
 const props = defineProps<{
 	session: SessionData

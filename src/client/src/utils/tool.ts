@@ -1,6 +1,6 @@
-import type { IconName } from '../icons'
-import type { QuestionSpec, ToolItem } from '../types'
-import { plural, shortPath } from './format'
+import type { IconName } from '@/icons'
+import type { QuestionSpec, ToolItem } from '@/types'
+import { plural, shortPath } from '@/utils/format'
 
 export const TOOL_ICONS: Record<string, IconName> = {
 	Bash: 'terminal',

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import EmptyState from '../ui/EmptyState.vue'
-import { enc } from '../../utils/format'
-import { useArchives } from '../../composables/useArchives'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import { enc } from '@/utils/format'
+import { useArchives } from '@/composables/useArchives'
 
 defineProps<{
 	title: string

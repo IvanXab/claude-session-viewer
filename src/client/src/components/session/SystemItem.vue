@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import type { SystemItem } from '../../types'
-import { renderPlainText } from '../../markdown'
-import { stripLocalTags } from '../../utils/format'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { SystemItem } from '@/types'
+import { renderPlainText } from '@/markdown'
+import { stripLocalTags } from '@/utils/format'
 
 const props = defineProps<{
 	item: SystemItem

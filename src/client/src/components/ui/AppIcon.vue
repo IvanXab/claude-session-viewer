@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ICONS, type IconName } from '../../icons'
+import { ICONS, type IconName } from '@/icons'
 
 const props = defineProps<{
 	name: IconName

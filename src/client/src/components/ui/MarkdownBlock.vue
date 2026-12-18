@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { renderMarkdown } from '../../markdown'
-import { copyFromButton } from '../../utils/clipboard'
-import { openMemoryLink } from '../../utils/memory'
-import { useToast } from '../../composables/useToast'
+import { renderMarkdown } from '@/markdown'
+import { copyFromButton } from '@/utils/clipboard'
+import { openMemoryLink } from '@/utils/memory'
+import { useToast } from '@/composables/useToast'
 
 const props = withDefaults(
 	defineProps<{

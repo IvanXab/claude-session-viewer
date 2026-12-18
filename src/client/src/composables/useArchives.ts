@@ -1,7 +1,7 @@
 import { computed, reactive, ref } from 'vue'
-import { fetchRootData, fetchState } from '../api'
-import type { RootData, RootSummary } from '../types'
-import { clearSessionsForRoot } from './useSessions'
+import { fetchRootData, fetchState } from '@/api'
+import type { RootData, RootSummary } from '@/types'
+import { clearSessionsForRoot } from '@/composables/useSessions'
 
 const roots = ref<RootSummary[]>([])
 const defaultRoot = ref<string | null>(null)

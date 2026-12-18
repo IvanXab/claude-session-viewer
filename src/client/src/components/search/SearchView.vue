@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import EmptyState from '../ui/EmptyState.vue'
-import type { SearchHit, SearchResponse } from '../../types'
-import { enc, fmtDayShort, plural } from '../../utils/format'
-import { useArchives } from '../../composables/useArchives'
-import { useSearchResults, type SearchGroup } from '../../composables/useSearchResults'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import type { SearchHit, SearchResponse } from '@/types'
+import { enc, fmtDayShort, plural } from '@/utils/format'
+import { useArchives } from '@/composables/useArchives'
+import { useSearchResults, type SearchGroup } from '@/composables/useSearchResults'
 
 const props = defineProps<{
 	q: string

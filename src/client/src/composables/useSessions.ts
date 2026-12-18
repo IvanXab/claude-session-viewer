@@ -1,6 +1,6 @@
 import { shallowRef } from 'vue'
-import { fetchSessionData } from '../api'
-import type { SessionData } from '../types'
+import { fetchSessionData } from '@/api'
+import type { SessionData } from '@/types'
 
 const SESSION_CACHE_MAX = 4
 const sessionCache = new Map<string, SessionData>()

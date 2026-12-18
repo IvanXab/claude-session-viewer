@@ -1,5 +1,5 @@
 import { computed, reactive, ref } from 'vue'
-import { useArchives } from './useArchives'
+import { useArchives } from '@/composables/useArchives'
 
 const selectionRootId = ref<string | null>(null)
 const selectedIds = reactive(new Set<string>())

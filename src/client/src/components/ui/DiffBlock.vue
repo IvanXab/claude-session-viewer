@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import CodeBlock from './CodeBlock.vue'
+import CodeBlock from '@/components/ui/CodeBlock.vue'
 
 const props = defineProps<{
 	label: string

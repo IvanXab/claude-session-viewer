@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AssistantMessageItem from './AssistantMessageItem.vue'
-import CompactItem from './CompactItem.vue'
-import OrphanResultItem from './OrphanResultItem.vue'
-import SystemItem from './SystemItem.vue'
-import ThinkingItem from './ThinkingItem.vue'
-import ToolItem from './ToolItem.vue'
-import UserMessageItem from './UserMessageItem.vue'
-import type { TimelineItem } from '../../types'
+import AssistantMessageItem from '@/components/session/AssistantMessageItem.vue'
+import CompactItem from '@/components/session/CompactItem.vue'
+import OrphanResultItem from '@/components/session/OrphanResultItem.vue'
+import SystemItem from '@/components/session/SystemItem.vue'
+import ThinkingItem from '@/components/session/ThinkingItem.vue'
+import ToolItem from '@/components/session/ToolItem.vue'
+import UserMessageItem from '@/components/session/UserMessageItem.vue'
+import type { TimelineItem } from '@/types'
 
 const props = defineProps<{
 	item: TimelineItem

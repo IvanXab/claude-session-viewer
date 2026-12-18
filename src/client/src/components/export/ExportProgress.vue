@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ExportProgress } from '../../types'
+import type { ExportProgress } from '@/types'
 
 const props = defineProps<{
 	directory: string

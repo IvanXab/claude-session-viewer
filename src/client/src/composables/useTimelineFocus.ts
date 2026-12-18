@@ -1,5 +1,5 @@
 import { nextTick, onBeforeUnmount, type Ref } from 'vue'
-import type { ToolCardsContext } from './useToolCards'
+import type { ToolCardsContext } from '@/composables/useToolCards'
 
 function cssEscape(value: string): string {
 	const cssApi = (window as Window & { CSS?: { escape?: (value: string) => string } }).CSS

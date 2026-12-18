@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import ExportForm from './ExportForm.vue'
-import ExportProgress from './ExportProgress.vue'
-import ExportResult from './ExportResult.vue'
-import type { OpenCodeImportSummary } from '../../types'
-import { plural } from '../../utils/format'
-import { useExport } from '../../composables/useExport'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import ExportForm from '@/components/export/ExportForm.vue'
+import ExportProgress from '@/components/export/ExportProgress.vue'
+import ExportResult from '@/components/export/ExportResult.vue'
+import type { OpenCodeImportSummary } from '@/types'
+import { plural } from '@/utils/format'
+import { useExport } from '@/composables/useExport'
 
 const { dialog, closeExportDialog, downloadOpenCodeJson } = useExport()
 

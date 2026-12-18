@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from './AppIcon.vue'
-import type { MediaItem } from '../../types'
-import { useLightbox } from '../../composables/useLightbox'
-import { enc, fmtBytes, isHttpUrl } from '../../utils/format'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { MediaItem } from '@/types'
+import { useLightbox } from '@/composables/useLightbox'
+import { enc, fmtBytes, isHttpUrl } from '@/utils/format'
 
 interface MediaEntry {
 	type: 'link' | 'image' | 'document'

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import AppIcon from './AppIcon.vue'
-import { copyToClipboard } from '../../utils/clipboard'
-import { useToast } from '../../composables/useToast'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import { copyToClipboard } from '@/utils/clipboard'
+import { useToast } from '@/composables/useToast'
 
 const props = withDefaults(
 	defineProps<{

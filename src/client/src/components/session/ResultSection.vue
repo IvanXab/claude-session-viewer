@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import CodeBlock from '../ui/CodeBlock.vue'
-import MediaGrid from '../ui/MediaGrid.vue'
-import ResultBadges from './ResultBadges.vue'
-import type { ToolItem, ToolResult } from '../../types'
+import CodeBlock from '@/components/ui/CodeBlock.vue'
+import MediaGrid from '@/components/ui/MediaGrid.vue'
+import ResultBadges from '@/components/session/ResultBadges.vue'
+import type { ToolItem, ToolResult } from '@/types'
 
 const props = withDefaults(
 	defineProps<{

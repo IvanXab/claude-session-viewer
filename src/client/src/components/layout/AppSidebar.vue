@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import { enc, fmtCost, fmtDayShort, plural } from '../../utils/format'
-import { useArchives } from '../../composables/useArchives'
-import { useRouter } from '../../composables/useRouter'
-import { useSelection } from '../../composables/useSelection'
-import { useSessionFilter } from '../../composables/useSessionFilter'
-import { useSidebar } from '../../composables/useSidebar'
-import { useTheme } from '../../composables/useTheme'
-import { useToast } from '../../composables/useToast'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import { enc, fmtCost, fmtDayShort, plural } from '@/utils/format'
+import { useArchives } from '@/composables/useArchives'
+import { useRouter } from '@/composables/useRouter'
+import { useSelection } from '@/composables/useSelection'
+import { useSessionFilter } from '@/composables/useSessionFilter'
+import { useSidebar } from '@/composables/useSidebar'
+import { useTheme } from '@/composables/useTheme'
+import { useToast } from '@/composables/useToast'
 
 const emit = defineEmits<{
 	(e: 'refresh'): void

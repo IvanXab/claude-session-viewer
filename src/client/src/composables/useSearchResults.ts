@@ -1,6 +1,6 @@
 import { computed, type Ref } from 'vue'
-import type { SearchHit, SearchResponse } from '../types'
-import { fmtNum, plural } from '../utils/format'
+import type { SearchHit, SearchResponse } from '@/types'
+import { fmtNum, plural } from '@/utils/format'
 
 export interface SearchGroup {
 	root: string

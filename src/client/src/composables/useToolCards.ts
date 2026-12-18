@@ -1,5 +1,5 @@
 import { computed, reactive, watch, type ComputedRef, type InjectionKey } from 'vue'
-import type { TimelineItem, ToolItem } from '../types'
+import type { TimelineItem, ToolItem } from '@/types'
 
 export interface ToolCardsContext {
 	toolItems: ComputedRef<ToolItem[]>

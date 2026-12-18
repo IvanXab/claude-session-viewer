@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import MediaGrid from '../ui/MediaGrid.vue'
-import type { UserItem } from '../../types'
-import { renderPlainText } from '../../markdown'
-import { cleanUserText, firstMatch, fmtTime, stripLocalTags } from '../../utils/format'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import MediaGrid from '@/components/ui/MediaGrid.vue'
+import type { UserItem } from '@/types'
+import { renderPlainText } from '@/markdown'
+import { cleanUserText, firstMatch, fmtTime, stripLocalTags } from '@/utils/format'
 
 const props = defineProps<{
 	item: UserItem

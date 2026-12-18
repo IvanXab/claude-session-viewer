@@ -1,5 +1,5 @@
 import { nextTick, ref, type Ref } from 'vue'
-import type { MemoryFile, RootData, SearchResponse, SessionData } from '../types'
+import type { MemoryFile, RootData, SearchResponse, SessionData } from '@/types'
 
 export type ViewState =
 	| { kind: 'loading'; text: string }

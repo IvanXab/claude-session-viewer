@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import ToolBody from './ToolBody.vue'
-import type { ToolItem } from '../../types'
-import { plural } from '../../utils/format'
-import { toolIconName, toolSummary } from '../../utils/tool'
-import { TOOL_CARDS_KEY } from '../../composables/useToolCards'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import ToolBody from '@/components/session/ToolBody.vue'
+import type { ToolItem } from '@/types'
+import { plural } from '@/utils/format'
+import { toolIconName, toolSummary } from '@/utils/tool'
+import { TOOL_CARDS_KEY } from '@/composables/useToolCards'
 
 const props = defineProps<{
 	item: ToolItem

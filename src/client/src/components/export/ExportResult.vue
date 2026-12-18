@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ExportDialogState, OpenCodeImportSummary } from '../../types'
-import { fmtNum } from '../../utils/format'
-import { useExport } from '../../composables/useExport'
+import type { ExportDialogState, OpenCodeImportSummary } from '@/types'
+import { fmtNum } from '@/utils/format'
+import { useExport } from '@/composables/useExport'
 
 const props = defineProps<{
 	dialog: ExportDialogState

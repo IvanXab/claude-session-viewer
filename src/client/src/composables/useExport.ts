@@ -1,18 +1,18 @@
 import { reactive, shallowRef } from 'vue'
-import { errorMessage, fetchOpenCodeStatus, streamOpenCodeImport } from '../api'
+import { errorMessage, fetchOpenCodeStatus, streamOpenCodeImport } from '@/api'
 import type {
 	ExportDialogState,
 	ExportKind,
 	OpenCodeImportRequest,
 	OpenCodeImportSummary,
-} from '../types'
-import { enc } from '../utils/format'
-import { useArchives } from './useArchives'
-import { useRouter } from './useRouter'
-import { useSelection } from './useSelection'
-import { useSessions } from './useSessions'
-import { useSidebar } from './useSidebar'
-import { useToast } from './useToast'
+} from '@/types'
+import { enc } from '@/utils/format'
+import { useArchives } from '@/composables/useArchives'
+import { useRouter } from '@/composables/useRouter'
+import { useSelection } from '@/composables/useSelection'
+import { useSessions } from '@/composables/useSessions'
+import { useSidebar } from '@/composables/useSidebar'
+import { useToast } from '@/composables/useToast'
 
 const dialog = shallowRef<ExportDialogState | null>(null)
 

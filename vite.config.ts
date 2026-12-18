@@ -10,6 +10,11 @@ export default defineConfig({
 	root: path.resolve(rootDir, 'src', 'client'),
 	publicDir: false,
 	plugins: [vue()],
+	resolve: {
+		alias: {
+			'@': path.resolve(rootDir, 'src', 'client', 'src'),
+		},
+	},
 	server: {
 		port: 5173,
 		proxy: {

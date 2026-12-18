@@ -1,12 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
-import AppIcon from '../src/client/src/components/ui/AppIcon.vue'
-import CodeBlock from '../src/client/src/components/ui/CodeBlock.vue'
-import DiffBlock from '../src/client/src/components/ui/DiffBlock.vue'
-import MarkdownBlock from '../src/client/src/components/ui/MarkdownBlock.vue'
-import ToolBody from '../src/client/src/components/session/ToolBody.vue'
-import type { ToolItem } from '../src/client/src/types'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import CodeBlock from '@/components/ui/CodeBlock.vue'
+import DiffBlock from '@/components/ui/DiffBlock.vue'
+import MarkdownBlock from '@/components/ui/MarkdownBlock.vue'
+import ToolBody from '@/components/session/ToolBody.vue'
+import type { ToolItem } from '@/types'
 
 const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 

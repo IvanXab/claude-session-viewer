@@ -6,7 +6,7 @@ import type {
 	SearchResponse,
 	SessionData,
 	OpenCodeStatus,
-} from './types'
+} from '@/types'
 
 export class ApiError extends Error {
 	status?: number

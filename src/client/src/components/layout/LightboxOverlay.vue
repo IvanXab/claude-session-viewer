@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppIcon from '../ui/AppIcon.vue'
-import { useLightbox } from '../../composables/useLightbox'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import { useLightbox } from '@/composables/useLightbox'
 
 const { lightboxOpen, lightboxSrc, lightboxCaption, closeLightbox } = useLightbox()
 </script>

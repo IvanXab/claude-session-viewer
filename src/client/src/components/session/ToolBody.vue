@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import CodeBlock from '../ui/CodeBlock.vue'
-import DiffBlock from '../ui/DiffBlock.vue'
-import MarkdownBlock from '../ui/MarkdownBlock.vue'
-import ResultSection from './ResultSection.vue'
-import type { ToolItem } from '../../types'
-import { fmtBytes, isHttpUrl, plural } from '../../utils/format'
-import { asQuestions } from '../../utils/tool'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import CodeBlock from '@/components/ui/CodeBlock.vue'
+import DiffBlock from '@/components/ui/DiffBlock.vue'
+import MarkdownBlock from '@/components/ui/MarkdownBlock.vue'
+import ResultSection from '@/components/session/ResultSection.vue'
+import type { ToolItem } from '@/types'
+import { fmtBytes, isHttpUrl, plural } from '@/utils/format'
+import { asQuestions } from '@/utils/tool'
 
 const props = defineProps<{
 	item: ToolItem

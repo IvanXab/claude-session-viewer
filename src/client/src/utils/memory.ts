@@ -1,7 +1,7 @@
-import { enc } from './format'
-import { useArchives } from '../composables/useArchives'
-import { useRouter } from '../composables/useRouter'
-import { useToast } from '../composables/useToast'
+import { enc } from '@/utils/format'
+import { useArchives } from '@/composables/useArchives'
+import { useRouter } from '@/composables/useRouter'
+import { useToast } from '@/composables/useToast'
 
 export function openMemoryLink(raw: string): void {
 	const { currentRoot, currentRootData } = useArchives()

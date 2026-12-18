@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import type { ToolResult } from '../../types'
-import { enc } from '../../utils/format'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { ToolResult } from '@/types'
+import { enc } from '@/utils/format'
 
 const props = defineProps<{
 	result: ToolResult | null

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useArchives } from '../../composables/useArchives'
-import { useExport } from '../../composables/useExport'
-import { useSelection } from '../../composables/useSelection'
+import { useArchives } from '@/composables/useArchives'
+import { useExport } from '@/composables/useExport'
+import { useSelection } from '@/composables/useSelection'
 
 const { currentRootSessions } = useArchives()
 const { selectedCount, allSelected, selectionHint, selectionSelectAll, clearSelection } =

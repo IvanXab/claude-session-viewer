@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppIcon from './AppIcon.vue'
-import type { IconName } from '../../icons'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { IconName } from '@/icons'
 
 defineProps<{
 	icon: IconName

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import type { OrphanResultItem } from '../../types'
-import { renderPlainText } from '../../markdown'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { OrphanResultItem } from '@/types'
+import { renderPlainText } from '@/markdown'
 
 const props = defineProps<{
 	item: OrphanResultItem

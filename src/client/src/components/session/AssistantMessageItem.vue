@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import MarkdownBlock from '../ui/MarkdownBlock.vue'
-import type { AssistantItem } from '../../types'
-import { fmtTime } from '../../utils/format'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import MarkdownBlock from '@/components/ui/MarkdownBlock.vue'
+import type { AssistantItem } from '@/types'
+import { fmtTime } from '@/utils/format'
 
 const props = defineProps<{
 	item: AssistantItem

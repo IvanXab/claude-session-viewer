@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../ui/AppIcon.vue'
-import type { MemoryFile } from '../../types'
-import { enc, fmtBytes, previewText } from '../../utils/format'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import type { MemoryFile } from '@/types'
+import { enc, fmtBytes, previewText } from '@/utils/format'
 
 const props = defineProps<{
 	file: MemoryFile

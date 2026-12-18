@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted } from 'vue'
-import { useExport } from './useExport'
-import { useLightbox } from './useLightbox'
-import { useSidebar } from './useSidebar'
+import { useExport } from '@/composables/useExport'
+import { useLightbox } from '@/composables/useLightbox'
+import { useSidebar } from '@/composables/useSidebar'
 
 export function useGlobalHotkeys(): void {
 	const { dialog, closeExportDialog } = useExport()
