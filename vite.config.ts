@@ -7,18 +7,18 @@ const rootDir = path.dirname(fileURLToPath(import.meta.url));
 const apiPort = process.env.PORT || '4173';
 
 export default defineConfig({
-  root: path.resolve(rootDir, 'src', 'client'),
-  publicDir: false,
-  plugins: [vue()],
-  server: {
-    port: 5173,
-    proxy: {
-      '/api': `http://127.0.0.1:${apiPort}`,
-    },
-  },
-  build: {
-    outDir: path.resolve(rootDir, 'public'),
-    emptyOutDir: true,
-    target: 'es2022',
-  },
+	root: path.resolve(rootDir, 'src', 'client'),
+	publicDir: false,
+	plugins: [vue()],
+	server: {
+		port: 5173,
+		proxy: {
+			'/api': `http://127.0.0.1:${apiPort}`,
+		},
+	},
+	build: {
+		outDir: path.resolve(rootDir, 'public'),
+		emptyOutDir: true,
+		target: 'es2022',
+	},
 });

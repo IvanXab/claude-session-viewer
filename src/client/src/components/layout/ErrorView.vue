@@ -6,8 +6,8 @@ import { enc } from '../../utils/format';
 import { useArchives } from '../../composables/useArchives';
 
 defineProps<{
-  title: string;
-  message: string;
+	title: string;
+	message: string;
 }>();
 
 const { currentRoot } = useArchives();
@@ -15,11 +15,11 @@ const backHref = computed(() => (currentRoot.value ? `#/root/${enc(currentRoot.v
 </script>
 
 <template>
-  <div class="page">
-    <EmptyState icon="alert" :title="title" :text="message">
-      <a v-if="backHref" class="btn" :href="backHref">
-        <AppIcon name="arrowLeft" /><span>К хранилищу</span>
-      </a>
-    </EmptyState>
-  </div>
+	<div class="page">
+		<EmptyState icon="alert" :title="title" :text="message">
+			<a v-if="backHref" class="btn" :href="backHref">
+				<AppIcon name="arrowLeft" /><span>К хранилищу</span>
+			</a>
+		</EmptyState>
+	</div>
 </template>

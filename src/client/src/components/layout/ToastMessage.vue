@@ -5,7 +5,7 @@ const { message, visible } = useToast();
 </script>
 
 <template>
-  <div id="toast" class="toast" :class="{ show: visible }" role="status" aria-live="polite">
-    {{ message }}
-  </div>
+	<div id="toast" class="toast" :class="{ show: visible }" role="status" aria-live="polite">
+		{{ message }}
+	</div>
 </template>

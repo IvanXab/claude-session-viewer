@@ -1,17 +1,17 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "allowJs": false,
-    "noImplicitAny": false,
-    "types": ["vite/client", "node"]
-  },
-  "include": [
-    "test/**/*.ts",
-    "test/**/*.d.ts",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "src/client/src/**/*.ts",
-    "src/client/src/**/*.vue",
-    "src/client/src/**/*.d.ts"
-  ]
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"allowJs": false,
+		"noImplicitAny": false,
+		"types": ["vite/client", "node"]
+	},
+	"include": [
+		"test/**/*.ts",
+		"test/**/*.d.ts",
+		"vite.config.ts",
+		"vitest.config.ts",
+		"src/client/src/**/*.ts",
+		"src/client/src/**/*.vue",
+		"src/client/src/**/*.d.ts"
+	]
 }

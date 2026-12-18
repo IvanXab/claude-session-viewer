@@ -1,7 +1,7 @@
 # Claude Code Session Viewer
 
 <p align="center">
-  <a href="README.md"><kbd>🇷🇺 Русский</kbd></a> &nbsp;·&nbsp; <kbd>🇬🇧 English</kbd>
+	<a href="README.md"><kbd>🇷🇺 Русский</kbd></a> &nbsp;·&nbsp; <kbd>🇬🇧 English</kbd>
 </p>
 
 A local web interface for reading Claude Code session archives: `.jsonl` transcripts, nested `tool-results/` files and `memory/*.md` notes. By default it opens the archives `~/Downloads/legalcrm-backup-1` and `~/Downloads/legalcrm-backup-2` (if they are missing, you can pass any directories of your own).
@@ -51,22 +51,22 @@ With no arguments, the server uses `TRANSCRIPT_ROOTS`; if it is not set, it uses
 - **Archive overview** — session counts, requests/responses, tool calls, total cost, period and archive size; cards for all sessions and memory files.
 - **Session list in the sidebar** — title (user-defined or generated), date, message count, cost; live filter by title/first prompt/branch.
 - **Session viewer** — dialogue in chronological order:
-  - user messages (including pasted images and documents) and Claude responses with Markdown rendering (headings, lists, tables, quotes, code blocks with a copy button);
-  - collapsible reasoning blocks (can hide all at once or expand individual ones);
-  - tool call cards: `Bash` (command + output), `Edit` (before/after diff), `Write` and `Read` (file and content), `AskUserQuestion` (questions and options), `ExitPlanMode` (plan) and others — with lazy rendering of content;
-  - status of each call (success/error), attachment badge (screenshots and other files from results) with fullscreen preview;
-  - a "Full output" link for large results saved by Claude Code in `tool-results/` (if the file is present in the archive);
-  - day separators, context compaction markers, local commands;
-  - "Expand/Collapse tools", "Reasoning" buttons, and a link to the source `.jsonl`.
+	- user messages (including pasted images and documents) and Claude responses with Markdown rendering (headings, lists, tables, quotes, code blocks with a copy button);
+	- collapsible reasoning blocks (can hide all at once or expand individual ones);
+	- tool call cards: `Bash` (command + output), `Edit` (before/after diff), `Write` and `Read` (file and content), `AskUserQuestion` (questions and options), `ExitPlanMode` (plan) and others — with lazy rendering of content;
+	- status of each call (success/error), attachment badge (screenshots and other files from results) with fullscreen preview;
+	- a "Full output" link for large results saved by Claude Code in `tool-results/` (if the file is present in the archive);
+	- day separators, context compaction markers, local commands;
+	- "Expand/Collapse tools", "Reasoning" buttons, and a link to the source `.jsonl`.
 - **Full-text search** (Enter in the sidebar field) — searches messages, reasoning, tool arguments and their results across all sessions of the selected archive or all archives at once. Results are grouped by session; clicking opens the desired session and highlights the match (the tool card is expanded automatically).
 - **Project memory** — view `memory/*.md` with Markdown rendering; links between memory files work.
 - **Export to OpenCode** — transfers selected sessions (one, several or all) into an existing OpenCode project alongside the sessions already there:
-  - **session selection**: checkboxes on session cards and in the sidebar list, "Select all / Clear selection" buttons; when sessions are selected, a "Selected: N of M" bar appears at the bottom with an "Export selected (N)" button; the selection is preserved when navigating between sessions and reset when switching archives;
-  - an **"To OpenCode"** button in the session header (export a single session) and **"Export all to OpenCode"** on the archive overview;
-  - the export dialog automatically fills in the detected OpenCode project (based on the `cwd` of the selected sessions); you can choose another one from the list or enter a path manually; a model for continuing can be set if needed;
-  - import goes through the official `opencode session import` CLI, so other sessions in the project are not modified; re-exporting skips sessions that have already been added (sessions have deterministic IDs `ses_…`);
-  - per-session progress and a summary are shown: added / already existed / errors; after a successful export, the selected sessions are cleared from the selection;
-  - for a single session, a "Download .json" button (OpenCode export format) is available without importing.
+	- **session selection**: checkboxes on session cards and in the sidebar list, "Select all / Clear selection" buttons; when sessions are selected, a "Selected: N of M" bar appears at the bottom with an "Export selected (N)" button; the selection is preserved when navigating between sessions and reset when switching archives;
+	- an **"To OpenCode"** button in the session header (export a single session) and **"Export all to OpenCode"** on the archive overview;
+	- the export dialog automatically fills in the detected OpenCode project (based on the `cwd` of the selected sessions); you can choose another one from the list or enter a path manually; a model for continuing can be set if needed;
+	- import goes through the official `opencode session import` CLI, so other sessions in the project are not modified; re-exporting skips sessions that have already been added (sessions have deterministic IDs `ses_…`);
+	- per-session progress and a summary are shown: added / already existed / errors; after a successful export, the selected sessions are cleared from the selection;
+	- for a single session, a "Download .json" button (OpenCode export format) is available without importing.
 - **Dark and light themes**, responsive layout for phones (slide-out menu), `/` hotkey focuses search, `Esc` closes the image/menu.
 - **Archive refresh** — the ↻ button in the sidebar rescans the directories without restarting the server.
 
