@@ -1,5 +1,4 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { test, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,7 +14,7 @@ function makeFixture() {
   fs.mkdirSync(rootDir, { recursive: true });
   fs.mkdirSync(projectDir, { recursive: true });
 
-  const records = (title, prompt) => [
+  const records = (title: string, prompt: string) => [
     { type: 'ai-title', aiTitle: title },
     {
       type: 'user',
@@ -75,13 +74,13 @@ process.exit(2);
   return { dir, rootDir, projectDir, fakeBin, seen: path.join(dir, 'seen.txt'), log: path.join(dir, 'log.jsonl') };
 }
 
-async function readNdjson(res) {
+async function readNdjson(res: Response): Promise<Array<Record<string, any>>> {
   const text = await res.text();
   return text
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
-    .map((l) => JSON.parse(l));
+    .map((l) => JSON.parse(l) as Record<string, any>);
 }
 
 test('opencode status, download and streaming import endpoints', async () => {
@@ -101,30 +100,27 @@ test('opencode status, download and streaming import endpoints', async () => {
   const base = `http://127.0.0.1:${port}`;
   try {
     let res = await fetch(`${base}/api/opencode/status?root=root&session=sess-api-1`);
-    assert.equal(res.status, 200);
+    expect(res.status).toBe(200);
     const status = await res.json();
-    assert.equal(status.available, true);
-    assert.equal(status.version, 'opencode v2.5.0');
-    assert.deepEqual(status.projects, [{ id: 'proj-test', directory: fx.projectDir }]);
-    assert.equal(status.suggested.directory, fx.projectDir);
-    assert.deepEqual(status.suggested.project, { id: 'proj-test', directory: fx.projectDir });
-    assert.equal(status.defaultModel, 'opencode-go/deepseek-v4.1-flash#max');
+    expect(status.available).toBe(true);
+    expect(status.version).toBe('opencode v2.5.0');
+    expect(status.projects).toEqual([{ id: 'proj-test', directory: fx.projectDir }]);
+    expect(status.suggested.directory).toBe(fx.projectDir);
+    expect(status.suggested.project).toEqual({ id: 'proj-test', directory: fx.projectDir });
+    expect(status.defaultModel).toBe('opencode-go/deepseek-v4.1-flash#max');
 
     res = await fetch(`${base}/api/opencode/status?root=root&sessions=sess-api-1`);
     const selectedStatus = await res.json();
-    assert.equal(selectedStatus.suggested.directory, fx.projectDir);
-    assert.deepEqual(selectedStatus.suggested.project, { id: 'proj-test', directory: fx.projectDir });
+    expect(selectedStatus.suggested.directory).toBe(fx.projectDir);
+    expect(selectedStatus.suggested.project).toEqual({ id: 'proj-test', directory: fx.projectDir });
 
     res = await fetch(`${base}/api/roots/root/sessions/sess-api-1/opencode?directory=${encodeURIComponent(fx.projectDir)}`);
-    assert.equal(res.status, 200);
-    assert.match(res.headers.get('content-disposition') || '', /sess-api-1\.opencode\.json/);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition') || '').toMatch(/sess-api-1\.opencode\.json/);
     const downloaded = await res.json();
-    assert.equal(downloaded.info.id, openCodeSessionId('root', 'sess-api-1'));
-    assert.equal(downloaded.info.location.directory, fx.projectDir);
-    assert.deepEqual(
-      downloaded.messages.map((m) => m.type),
-      ['user', 'assistant', 'idle'],
-    );
+    expect(downloaded.info.id).toBe(openCodeSessionId('root', 'sess-api-1'));
+    expect(downloaded.info.location.directory).toBe(fx.projectDir);
+    expect(downloaded.messages.map((m) => m.type)).toEqual(['user', 'assistant', 'idle']);
 
     const body = JSON.stringify({ root: 'root', sessionIds: ['sess-api-1'], directory: fx.projectDir });
     res = await fetch(`${base}/api/opencode/import?stream=1`, {
@@ -132,24 +128,24 @@ test('opencode status, download and streaming import endpoints', async () => {
       headers: { 'Content-Type': 'application/json' },
       body,
     });
-    assert.equal(res.status, 200);
-    assert.match(res.headers.get('content-type') || '', /ndjson/);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type') || '').toMatch(/ndjson/);
     let events = await readNdjson(res);
-    assert.equal(events[0].type, 'start');
-    assert.equal(events[0].total, 1);
+    expect(events[0].type).toBe('start');
+    expect(events[0].total).toBe(1);
     const itemEvent = events.find((e) => e.type === 'item');
-    assert.equal(itemEvent.status, 'imported');
-    assert.equal(itemEvent.openCodeSessionId, openCodeSessionId('root', 'sess-api-1'));
+    expect(itemEvent!.status).toBe('imported');
+    expect(itemEvent!.openCodeSessionId).toBe(openCodeSessionId('root', 'sess-api-1'));
     const done = events.at(-1);
-    assert.equal(done.type, 'done');
-    assert.equal(done.imported, 1);
-    assert.equal(done.failed, 0);
-    assert.equal(done.results.length, 1);
+    expect(done!.type).toBe('done');
+    expect(done!.imported).toBe(1);
+    expect(done!.failed).toBe(0);
+    expect(done!.results.length).toBe(1);
     const logged = fs.readFileSync(fx.log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-    assert.equal(logged.length, 1);
-    assert.equal(logged[0].id, openCodeSessionId('root', 'sess-api-1'));
-    assert.equal(logged[0].directory, fx.projectDir);
-    assert.equal(logged[0].title, 'Первая');
+    expect(logged.length).toBe(1);
+    expect(logged[0].id).toBe(openCodeSessionId('root', 'sess-api-1'));
+    expect(logged[0].directory).toBe(fx.projectDir);
+    expect(logged[0].title).toBe('Первая');
 
     res = await fetch(`${base}/api/opencode/import?stream=1`, {
       method: 'POST',
@@ -157,39 +153,38 @@ test('opencode status, download and streaming import endpoints', async () => {
       body,
     });
     events = await readNdjson(res);
-    assert.equal(events.find((e) => e.type === 'item').status, 'exists');
-    assert.equal(events.at(-1).exists, 1);
-    assert.equal(events.at(-1).imported, 0);
+    expect(events.find((e) => e.type === 'item')!.status).toBe('exists');
+    expect(events.at(-1)!.exists).toBe(1);
+    expect(events.at(-1)!.imported).toBe(0);
 
     res = await fetch(`${base}/api/opencode/import?stream=1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ root: 'root', directory: fx.projectDir }),
     });
-    assert.equal(res.status, 200);
+    expect(res.status).toBe(200);
     events = await readNdjson(res);
     const items = events.filter((e) => e.type === 'item');
-    assert.equal(items.length, 2);
-    assert.deepEqual(items.map((i) => i.status).sort(), ['exists', 'imported']);
-    assert.equal(events.at(-1).imported, 1);
-    assert.equal(events.at(-1).exists, 1);
-    assert.equal(events.at(-1).failed, 0);
+    expect(items.length).toBe(2);
+    expect(items.map((i) => i.status).sort()).toEqual(['exists', 'imported']);
+    expect(events.at(-1)!.imported).toBe(1);
+    expect(events.at(-1)!.exists).toBe(1);
+    expect(events.at(-1)!.failed).toBe(0);
 
     res = await fetch(`${base}/api/opencode/import?stream=1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ root: 'root', sessionIds: ['nope'], directory: fx.projectDir }),
     });
-    assert.equal(res.status, 404);
-    assert.match((await res.json()).error, /не найдена/);
-
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toMatch(/не найдена/);
     res = await fetch(`${base}/api/opencode/import?stream=1`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ root: 'root', sessionIds: ['sess-api-1'], directory: path.join(fx.dir, 'missing') }),
     });
-    assert.equal(res.status, 400);
-    assert.match((await res.json()).error, /не найден/);
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/не найден/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     for (const key of Object.keys(saved)) {

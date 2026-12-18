@@ -127,6 +127,10 @@ svg {
   flex: none;
 }
 
+.icon-wrap {
+  display: contents;
+}
+
 ::selection {
   background: var(--accent-soft-strong);
 }
@@ -1469,6 +1473,10 @@ a.badge:hover {
   color: var(--muted);
   font-size: 12.5px;
   padding: 3px 0;
+}
+
+.muted-line .badge {
+  margin-right: 4px;
 }
 
 .questions {

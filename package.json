@@ -5,11 +5,36 @@
   "description": "Локальный веб-просмотрщик архивов сессий Claude Code (.jsonl)",
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "dev:api": "node server.js",
+    "build": "npm run typecheck && vite build",
+    "prestart": "npm run build",
     "start": "node server.js",
-    "test": "node --test",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p tsconfig.node.json",
     "export:opencode": "node export-opencode.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
+  },
+  "overrides": {
+    "glob": "^15.0.8",
+    "minimatch": "^11.0.18",
+    "editorconfig": "^4.0.3"
   }
 }

@@ -6,18 +6,28 @@
 
 Локальный веб-интерфейс для чтения архивов сессий Claude Code: `.jsonl`-транскриптов, вложенных файлов `tool-results/` и заметок `memory/*.md`. По умолчанию открывает архивы `~/Downloads/legalcrm-backup-1` и `~/Downloads/legalcrm-backup-2` (если их нет — можно передать любые свои каталоги).
 
-Написано на Node.js без внешних зависимостей: сервер на встроенном `node:http`, клиент — чистые HTML/CSS/JS. Никаких CDN и внешних запросов, все данные читаются с диска в режиме только для чтения.
+Сервер написан на Node.js без внешних зависимостей (встроенный `node:http`), клиент — на Vue 3 + Vite + TypeScript (Composition API). Никаких CDN и внешних запросов, все данные читаются с диска в режиме только для чтения.
 
 ## Быстрый старт
 
 ```bash
 cd ~/Projects/IvanXab/importer-session
+npm install
 npm start
 ```
 
-Откройте в браузере: **http://127.0.0.1:4173**
+`npm start` собирает клиент в `public/` и запускает сервер. Откройте в браузере: **http://127.0.0.1:4173**
 
-Требуется Node.js 20+ (проверено на Node 24).
+Требуется Node.js 20.19+ (проверено на Node 24).
+
+### Разработка клиента
+
+```bash
+npm run dev:api   # API-сервер на http://127.0.0.1:4173
+npm run dev       # Vite dev-сервер на http://127.0.0.1:5173 (проксирует /api на 127.0.0.1:4173 или $PORT)
+npm run build     # проверка типов (клиент + тесты) и сборка клиента в public/
+npm run typecheck # только проверка типов (vue-tsc)
+```
 
 ### Свои каталоги и порт
 
@@ -120,16 +130,20 @@ node export-opencode.js --root legalcrm-backup-1 --model opencode-go/claude-haik
 ## Структура проекта
 
 ```
-server.js              HTTP-сервер и REST API (без зависимостей)
-export-opencode.js     CLI-экспорт сессий в OpenCode / JSON-файлы
-src/store.js           сканирование архивов, парсинг .jsonl, поиск
-src/opencode-format.js конвертер транскрипта Claude Code → формат OpenCode V2
-src/opencode-cli.js    поиск CLI OpenCode, проектов и запуск session import
-public/index.html      оболочка приложения
-public/styles.css      стили (тёмная/светлая темы, адаптив)
-public/app.js          клиентское приложение (SPA на hash-роутинге)
-public/markdown.js     безопасный рендер Markdown
-test/                  тесты node:test (парсер, поиск, API, Markdown, экспорт)
+server.js                  HTTP-сервер и REST API (без зависимостей)
+export-opencode.js         CLI-экспорт сессий в OpenCode / JSON-файлы
+src/store.js               сканирование архивов, парсинг .jsonl, поиск
+src/opencode-format.js     конвертер транскрипта Claude Code → формат OpenCode V2
+src/opencode-cli.js        поиск CLI OpenCode, проектов и запуск session import
+client/index.html          HTML-оболочка Vite
+client/src/App.vue         корневой компонент и hash-роутинг
+client/src/components/     компоненты Vue: ui/, layout/, home/, memory/, session/, search/, export/
+client/src/composables/    общие composables (навигация, данные, выбор, поиск, экспорт…)
+client/src/utils/          форматирование, утилиты инструментов, буфер обмена, ссылки памяти
+client/src/markdown.ts     безопасный рендер Markdown
+client/src/styles.css      стили (тёмная/светлая темы, адаптив)
+public/                    собранный клиент (генерируется vite build)
+test/                      тесты Vitest (парсер, поиск, API, Markdown, клиент, экспорт)
 ```
 
 ## Безопасность и ограничения
@@ -147,4 +161,4 @@ test/                  тесты node:test (парсер, поиск, API, Mark
 npm test
 ```
 
-17 тестов: парсер и поиск по архивам, HTTP API, Markdown-рендер, конвертер в формат OpenCode и потоковый импорт через подменный CLI (реальный OpenCode при тестах не изменяется).
+31 тест на Vitest: парсер и поиск по архивам, HTTP API, Markdown-рендер, конвертер в формат OpenCode, потоковый импорт через подменный CLI (реальный OpenCode при тестах не изменяется), клиентские утилиты, компоненты Vue и интеграционные сценарии приложения. Перед запуском тестов клиент собирается (`pretest`).

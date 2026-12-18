@@ -1,12 +1,22 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { test, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 import { Store, resolveRootPaths } from '../src/store.js';
 
-function writeJsonl(file, records) {
+function expectStatus(fn: () => unknown, status: number): void {
+  let caught: unknown;
+  try {
+    fn();
+  } catch (err) {
+    caught = err;
+  }
+  expect(caught).toBeInstanceOf(Error);
+  expect((caught as { status?: number }).status).toBe(status);
+}
+
+function writeJsonl(file: string, records: unknown[]): void {
   fs.writeFileSync(file, records.map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8');
 }
 
@@ -182,7 +192,7 @@ function makeFixture() {
 test('resolveRootPaths resolves explicit directories and skips missing', () => {
   const fixture = makeFixture();
   const paths = resolveRootPaths([fixture.root, path.join(fixture.dir, 'missing')], {});
-  assert.deepEqual(paths, [path.resolve(fixture.root)]);
+  expect(paths).toEqual([path.resolve(fixture.root)]);
   fs.rmSync(fixture.dir, { recursive: true, force: true });
 });
 
@@ -191,35 +201,32 @@ test('scan builds root summary, memory and session metadata', () => {
   const store = new Store([fixture.root]);
   store.scanAll();
   const state = store.getState();
-  assert.equal(state.roots.length, 1);
-  assert.equal(state.roots[0].id, 'backup-test');
-  assert.equal(state.roots[0].sessionCount, 3);
-  assert.equal(state.roots[0].memoryCount, 2);
-  assert.equal(state.defaultRoot, 'backup-test');
+  expect(state.roots.length).toBe(1);
+  expect(state.roots[0].id).toBe('backup-test');
+  expect(state.roots[0].sessionCount).toBe(3);
+  expect(state.roots[0].memoryCount).toBe(2);
+  expect(state.defaultRoot).toBe('backup-test');
 
   const data = store.getSessions('backup-test');
-  assert.deepEqual(
-    data.sessions.map((s) => s.id),
-    [fixture.sessionB, fixture.sessionA, fixture.sessionC],
-  );
-  assert.deepEqual(data.memory.map((m) => m.name), ['MEMORY.md', 'rule.md']);
+  expect(data.sessions.map((s) => s.id)).toEqual([fixture.sessionB, fixture.sessionA, fixture.sessionC]);
+  expect(data.memory.map((m) => m.name)).toEqual(['MEMORY.md', 'rule.md']);
 
   const a = data.sessions.find((s) => s.id === fixture.sessionA);
-  assert.equal(a.title, 'Пользовательский заголовок');
-  assert.equal(a.aiTitle, 'AI заголовок');
-  assert.equal(a.firstPrompt, 'Найди иголку в стоге');
-  assert.equal(a.userTurns, 1);
-  assert.equal(a.assistantMessages, 5);
-  assert.equal(a.toolCalls, 3);
-  assert.deepEqual(a.toolCounts, { Bash: 1, Edit: 1, Read: 1 });
-  assert.equal(a.costUSD, 0.123);
-  assert.equal(a.gitBranch, 'feature/test');
-  assert.deepEqual(a.models, ['claude-test']);
-  assert.equal(a.startedAt, '2026-10-01T10:00:01.000Z');
-  assert.equal(a.endedAt, '2026-10-01T10:00:14.000Z');
+  expect(a.title).toBe('Пользовательский заголовок');
+  expect(a.aiTitle).toBe('AI заголовок');
+  expect(a.firstPrompt).toBe('Найди иголку в стоге');
+  expect(a.userTurns).toBe(1);
+  expect(a.assistantMessages).toBe(5);
+  expect(a.toolCalls).toBe(3);
+  expect(a.toolCounts).toEqual({ Bash: 1, Edit: 1, Read: 1 });
+  expect(a.costUSD).toBe(0.123);
+  expect(a.gitBranch).toBe('feature/test');
+  expect(a.models).toEqual(['claude-test']);
+  expect(a.startedAt).toBe('2026-10-01T10:00:01.000Z');
+  expect(a.endedAt).toBe('2026-10-01T10:00:14.000Z');
 
   const c = data.sessions.find((s) => s.id === fixture.sessionC);
-  assert.equal(c.title, 'Без заголовка');
+  expect(c.title).toBe('Без заголовка');
   fs.rmSync(fixture.dir, { recursive: true, force: true });
 });
 
@@ -228,10 +235,10 @@ test('getSession pairs tool calls with results and extracts media', () => {
   const store = new Store([fixture.root]);
   store.scanAll();
   const { meta, items } = store.getSession('backup-test', fixture.sessionA);
-  assert.equal(meta.title, 'Пользовательский заголовок');
+  expect(meta.title).toBe('Пользовательский заголовок');
 
   const kinds = items.map((i) => i.kind);
-  assert.deepEqual(kinds, [
+  expect(kinds).toEqual([
     'user',
     'thinking',
     'assistant',
@@ -244,41 +251,39 @@ test('getSession pairs tool calls with results and extracts media', () => {
   ]);
 
   const user = items[0];
-  assert.equal(user.uuid, 'u-1');
-  assert.match(user.text, /Найди иголку/);
-
+  expect(user.uuid).toBe('u-1');
+  expect(user.text).toMatch(/Найди иголку/);
   const bash = items.find((i) => i.kind === 'tool' && i.id === 'toolu_1');
-  assert.equal(bash.name, 'Bash');
-  assert.equal(bash.result.uuid, 'u-result-1');
-  assert.equal(bash.result.isError, false);
-  assert.equal(bash.result.persisted.file, 'toolu_1.txt');
-  assert.equal(bash.result.persisted.sizeLabel, '12KB');
-  assert.equal(bash.result.persisted.available, true);
-  assert.match(bash.result.text, /фрагмент вывода/);
-
+  expect(bash.name).toBe('Bash');
+  expect(bash.result.uuid).toBe('u-result-1');
+  expect(bash.result.isError).toBe(false);
+  expect(bash.result.persisted.file).toBe('toolu_1.txt');
+  expect(bash.result.persisted.sizeLabel).toBe('12KB');
+  expect(bash.result.persisted.available).toBe(true);
+  expect(bash.result.text).toMatch(/фрагмент вывода/);
   const edit = items.find((i) => i.kind === 'tool' && i.id === 'toolu_2');
-  assert.equal(edit.input.old_string, 'oldValue');
-  assert.equal(edit.result.text, 'ok');
+  expect(edit.input.old_string).toBe('oldValue');
+  expect(edit.result.text).toBe('ok');
 
   const read = items.find((i) => i.kind === 'tool' && i.id === 'toolu_3');
-  assert.equal(read.result.media.length, 1);
-  assert.equal(read.result.media[0].type, 'image');
+  expect(read.result.media.length).toBe(1);
+  expect(read.result.media[0].type).toBe('image');
   const media = store.getMedia('backup-test', fixture.sessionA, read.result.media[0].id);
-  assert.equal(media.mediaType, 'image/png');
-  assert.equal(media.base64, fixture.pngBase64);
+  expect(media.mediaType).toBe('image/png');
+  expect(media.base64).toBe(fixture.pngBase64);
 
   const compact = items.find((i) => i.kind === 'compact');
-  assert.equal(compact.preTokens, 1000);
-  assert.equal(compact.postTokens, 200);
-  assert.equal(compact.trigger, 'auto');
+  expect(compact.preTokens).toBe(1000);
+  expect(compact.postTokens).toBe(200);
+  expect(compact.trigger).toBe('auto');
 
   const sys = items.find((i) => i.kind === 'system');
-  assert.equal(sys.command, 'status');
-  assert.equal(sys.subtype, 'local_command');
-  assert.equal(items.some((i) => i.uuid === 'sys-noise'), false);
+  expect(sys.command).toBe('status');
+  expect(sys.subtype).toBe('local_command');
+  expect(items.some((i) => i.uuid === 'sys-noise')).toBe(false);
 
-  assert.equal(store.getMedia('backup-test', fixture.sessionA, '../x'), null);
-  assert.throws(() => store.getSession('backup-test', '../secret'), (e) => e.status === 404);
+  expect(store.getMedia('backup-test', fixture.sessionA, '../x')).toBe(null);
+  expectStatus(() => store.getSession('backup-test', '../secret'), 404);
   fs.rmSync(fixture.dir, { recursive: true, force: true });
 });
 
@@ -288,33 +293,33 @@ test('search finds text in messages, tools and results with context', () => {
   store.scanAll();
 
   const all = store.search({ query: 'иголку', scope: 'all' });
-  assert.equal(all.totalMatches, 2);
-  assert.equal(all.sessionsMatched, 2);
-  assert.equal(all.hits.length, 2);
-  assert.ok(all.hits.every((h) => h.kind === 'user' && h.match === 'иголку'));
+  expect(all.totalMatches).toBe(2);
+  expect(all.sessionsMatched).toBe(2);
+  expect(all.hits.length).toBe(2);
+  expect(all.hits.every((h) => h.kind === 'user' && h.match === 'иголку')).toBeTruthy();
 
   const scoped = store.search({ query: 'иголку', scope: 'backup-test' });
-  assert.equal(scoped.hits.length, 2);
-  assert.ok(scoped.hits[0].sessionId === fixture.sessionB);
+  expect(scoped.hits.length).toBe(2);
+  expect(scoped.hits[0].sessionId === fixture.sessionB).toBeTruthy();
 
   const result = store.search({ query: 'фрагмент вывода', scope: 'all' });
-  assert.equal(result.hits.length, 1);
-  assert.equal(result.hits[0].kind, 'result');
-  assert.equal(result.hits[0].toolUseId, 'toolu_1');
-  assert.equal(result.hits[0].toolName, 'Bash');
-  assert.equal(result.hits[0].uuid, 'u-result-1');
+  expect(result.hits.length).toBe(1);
+  expect(result.hits[0].kind).toBe('result');
+  expect(result.hits[0].toolUseId).toBe('toolu_1');
+  expect(result.hits[0].toolName).toBe('Bash');
+  expect(result.hits[0].uuid).toBe('u-result-1');
 
   const tool = store.search({ query: 'oldValue', scope: 'all' });
-  assert.equal(tool.hits.length, 1);
-  assert.equal(tool.hits[0].kind, 'tool');
-  assert.equal(tool.hits[0].toolUseId, 'toolu_2');
-  assert.equal(tool.hits[0].toolName, 'Edit');
+  expect(tool.hits.length).toBe(1);
+  expect(tool.hits[0].kind).toBe('tool');
+  expect(tool.hits[0].toolUseId).toBe('toolu_2');
+  expect(tool.hits[0].toolName).toBe('Edit');
 
   const short = store.search({ query: 'и' });
-  assert.equal(short.tooShort, true);
-  assert.equal(short.hits.length, 0);
+  expect(short.tooShort).toBe(true);
+  expect(short.hits.length).toBe(0);
 
-  assert.throws(() => store.search({ query: 'иголку', scope: 'nope' }), (e) => e.status === 404);
+  expectStatus(() => store.search({ query: 'иголку', scope: 'nope' }), 404);
   fs.rmSync(fixture.dir, { recursive: true, force: true });
 });
 
@@ -323,12 +328,12 @@ test('raw and persisted tool files are resolved safely', () => {
   const store = new Store([fixture.root]);
   store.scanAll();
   const raw = store.getRawFile('backup-test', fixture.sessionA);
-  assert.equal(raw.file, path.join(fixture.root, `${fixture.sessionA}.jsonl`));
+  expect(raw.file).toBe(path.join(fixture.root, `${fixture.sessionA}.jsonl`));
 
   const toolFile = store.getToolFile('backup-test', fixture.sessionA, 'toolu_1.txt');
-  assert.equal(toolFile.file, path.join(fixture.root, fixture.sessionA, 'tool-results', 'toolu_1.txt'));
-  assert.throws(() => store.getToolFile('backup-test', fixture.sessionA, '../memory/MEMORY.md'), (e) => e.status === 400);
-  assert.throws(() => store.getToolFile('backup-test', fixture.sessionA, 'missing.txt'), (e) => e.status === 404);
-  assert.throws(() => store.getSessions('nope'), (e) => e.status === 404);
+  expect(toolFile.file).toBe(path.join(fixture.root, fixture.sessionA, 'tool-results', 'toolu_1.txt'));
+  expectStatus(() => store.getToolFile('backup-test', fixture.sessionA, '../memory/MEMORY.md'), 400);
+  expectStatus(() => store.getToolFile('backup-test', fixture.sessionA, 'missing.txt'), 404);
+  expectStatus(() => store.getSessions('nope'), 404);
   fs.rmSync(fixture.dir, { recursive: true, force: true });
 });

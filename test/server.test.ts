@@ -1,5 +1,4 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { test, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -46,53 +45,50 @@ test('http api serves state, sessions, media, raw, toolfile, search and static',
   const base = `http://127.0.0.1:${port}`;
   try {
     let res = await fetch(`${base}/api/state`);
-    assert.equal(res.status, 200);
+    expect(res.status).toBe(200);
     const state = await res.json();
-    assert.equal(state.roots[0].id, 'root');
-    assert.equal(state.roots[0].sessionCount, 1);
+    expect(state.roots[0].id).toBe('root');
+    expect(state.roots[0].sessionCount).toBe(1);
 
     res = await fetch(`${base}/api/roots/root/sessions`);
     const sessions = await res.json();
-    assert.equal(sessions.sessions[0].title, 'Тестовая сессия');
-    assert.equal(sessions.memory[0].name, 'MEMORY.md');
+    expect(sessions.sessions[0].title).toBe('Тестовая сессия');
+    expect(sessions.memory[0].name).toBe('MEMORY.md');
 
     res = await fetch(`${base}/api/roots/root/sessions/sess-1`);
     const session = await res.json();
-    assert.equal(session.meta.title, 'Тестовая сессия');
-    assert.equal(session.items.find((i) => i.kind === 'tool').result.media[0].type, 'image');
-    assert.equal(JSON.stringify(session).includes(fx.png), false, 'session payload must not embed base64');
+    expect(session.meta.title).toBe('Тестовая сессия');
+    expect(session.items.find((i) => i.kind === 'tool').result.media[0].type).toBe('image');
+    expect(JSON.stringify(session).includes(fx.png), 'session payload must not embed base64').toBe(false);
 
     res = await fetch(`${base}/api/roots/root/sessions/sess-1/media/m1`);
-    assert.equal(res.status, 200);
-    assert.equal(res.headers.get('content-type'), 'image/png');
-    assert.equal(Buffer.from(await res.arrayBuffer()).toString(), 'fake-png');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(await res.arrayBuffer()).toString()).toBe('fake-png');
 
     res = await fetch(`${base}/api/roots/root/sessions/sess-1/raw`);
-    assert.equal(res.status, 200);
-    assert.match(await res.text(), /"aiTitle":"Тестовая сессия"/);
-
+    expect(res.status).toBe(200);
+    expect(await res.text()).toMatch(/"aiTitle":"Тестовая сессия"/);
     res = await fetch(`${base}/api/roots/root/sessions/sess-1/toolfile/out.txt`);
-    assert.equal(res.status, 200);
-    assert.equal(await res.text(), 'persisted text');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('persisted text');
 
     res = await fetch(`${base}/api/roots/root/sessions/sess-1/toolfile/..%2F..%2Fsess-1.jsonl`);
-    assert.equal(res.status, 400);
+    expect(res.status).toBe(400);
 
     res = await fetch(`${base}/api/search?q=${encodeURIComponent('слона')}&scope=all`);
     const search = await res.json();
-    assert.equal(search.totalMatches, 1);
-    assert.equal(search.hits[0].uuid, 'u1');
+    expect(search.totalMatches).toBe(1);
+    expect(search.hits[0].uuid).toBe('u1');
 
     res = await fetch(`${base}/api/roots/missing/sessions`);
-    assert.equal(res.status, 404);
-    assert.match((await res.json()).error, /не найдено/);
-
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toMatch(/не найдено/);
     res = await fetch(`${base}/`);
-    assert.equal(res.status, 200);
-    assert.match(await res.text(), /Просмотр сессий/);
-
+    expect(res.status).toBe(200);
+    expect(await res.text()).toMatch(/Просмотр сессий/);
     res = await fetch(`${base}/../server.js`);
-    assert.equal(res.status, 404);
+    expect(res.status).toBe(404);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(fx.dir, { recursive: true, force: true });

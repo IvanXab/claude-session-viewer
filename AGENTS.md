@@ -1,28 +1,37 @@
 # AGENTS.md
 
-Локальный веб-просмотрщик архивов сессий Claude Code (`.jsonl`) в режиме только для чтения с экспортом в формат OpenCode V2. Без npm-зависимостей; Node 20+ ESM (`node:http`, `node:test`) и ванильные HTML/CSS/JS в браузере. Нет шагов сборки, линтинга, проверки типов или кодогенерации. Текст интерфейса, справка/ошибки CLI и `README.md` — на русском; новые пользовательские строки пишите по-русски.
+Локальный веб-просмотрщик архивов сессий Claude Code (`.jsonl`) в режиме только для чтения с экспортом в формат OpenCode V2. Сервер — Node 20.19+ ESM (`node:http`) без runtime-зависимостей; клиент — Vue 3 + Vite + TypeScript (только Composition API, `<script setup>`, общая логика в composables), сборка в `public/`. Тесты — Vitest. Текст интерфейса, справка/ошибки CLI и `README.md` — на русском; новые пользовательские строки пишите по-русски.
 
 ## Команды
 
-- `npm start` — сервер на `http://127.0.0.1:4173` (`PORT`, `HOST`, `TRANSCRIPT_ROOTS`; позиционные каталоги архивов переопределяют значения по умолчанию)
-- `npm test` — весь набор тестов через `node --test`
-- `node --test test/store.test.js` — один файл тестов
-- `node --test --test-name-pattern "search finds" test/store.test.js` — один тест
+- `npm install` — установка зависимостей клиента и инструментов сборки/тестов
+- `npm start` — сборка клиента (`prestart`) и сервер на `http://127.0.0.1:4173` (`PORT`, `HOST`, `TRANSCRIPT_ROOTS`; позиционные каталоги архивов переопределяют значения по умолчанию)
+- `npm run dev` — Vite dev-сервер на `http://127.0.0.1:5173` с проксированием `/api` на `http://127.0.0.1:4173`
+- `npm run dev:api` — API-сервер на `http://127.0.0.1:4173` для разработки с `npm run dev`
+- `npm run build` — проверка типов (`vue-tsc --noEmit`) и сборка клиента в `public/`
+- `npm run typecheck` — только проверка типов TypeScript/Vue
+- `npm test` — сборка клиента (`pretest`) и весь набор тестов через `vitest run`
+- `npx vitest run test/store.test.ts` — один файл тестов
+- `npx vitest run test/store.test.ts -t "search finds"` — один тест
 - `npm run export:opencode -- --root all --dry-run --out ./export` — конвертация сессий без вызова OpenCode (`--help` покажет все опции)
 
 ## Структура
 
-- `server.js` — HTTP-сервер, REST API, статика. Экспортирует `createServer(store)` и `parseArgs`; `main()` запускается только при прямом вызове файла. Потоковый импорт (`POST /api/opencode/import?stream=1`) отдаёт NDJSON-события `start` / `item` / `done`.
+- `server.js` — HTTP-сервер, REST API, статика из `public/`. Экспортирует `createServer(store)` и `parseArgs`; `main()` запускается только при прямом вызове файла. Потоковый импорт (`POST /api/opencode/import?stream=1`) отдаёт NDJSON-события `start` / `item` / `done`.
 - `src/store.js` — сканирование архивов, парсинг `.jsonl`, поиск, разрешение media/toolfile, кэш сессий. ID хранилищ — это слагизованные имена каталогов (`-2` при совпадении); в URL API используются ID, а не пути.
 - `src/opencode-format.js` — чистый конвертер транскрипта Claude в payload OpenCode V2. ID сессий детерминированы (`openCodeSessionId(rootId, sessionId)` → `ses_…`), поэтому повторный импорт идемпотентен (ответ «Session already exists» считается статусом `exists`, а не ошибкой). Модель по умолчанию — `opencode-go/deepseek-v4.1-flash#max`.
 - `src/opencode-cli.js` — ищет `opencode` (`OPENCODE_BIN`, `PATH`, `~/.opencode/bin/opencode`), получает проекты через `opencode api get /api/project`, импортирует через `opencode session import <tmpfile> --directory <dir>` (`--standalone` при `OPENCODE_IMPORT_STANDALONE=1`). `detectOpenCode` кэширует результат на 15 с по ключу `OPENCODE_BIN|PATH`; при изменении окружения в тестах передавайте `{force:true}`.
 - `export-opencode.js` — CLI-экспорт, переиспользующий те же модули; экспорт всех сессий идёт от старых к новым и завершается с ненулевым кодом, если какая-то сессия не удалась.
-- `public/` — SPA без сборки с hash-роутингом. `public/markdown.js` импортируется и браузером, и `test/markdown.test.js`, поэтому не должен использовать встроенные модули Node.
-- `test/` — тесты `node:test` с самодостаточными временными фикстурами. Интеграция с OpenCode тестируется через подменный скрипт, заданный в `OPENCODE_BIN`, в `test/opencode-api.test.js`; тесты не должны зависеть от реального `opencode` или архивов `~/Downloads/legalcrm-backup-*`.
+- `client/` — исходники клиента Vue 3 + TypeScript: `index.html`, `src/App.vue` (тонкая оболочка, hash-роутинг вынесен в `useAppNavigation`), `src/components/` (все компоненты только Composition API, сгруппированы по доменам: `ui/`, `layout/`, `home/`, `memory/`, `session/`, `search/`, `export/`), `src/composables/` (состояние и общая логика: навигация, данные, роутер, выбор, поиск, экспорт, темы, хоткеи), `src/types.ts` (типы API), `src/utils/` (форматирование, утилиты инструментов, буфер обмена, ссылки памяти), `src/markdown.ts` (рендер Markdown, импортируется и браузером, и `test/markdown.test.ts`, поэтому не должен использовать встроенные модули Node), `src/styles.css`.
+- `vite.config.ts` — корень `client/`, сборка в `public/`, прокси `/api` для dev-сервера на `127.0.0.1:$PORT` (по умолчанию 4173). `vitest.config.ts` — конфигурация Vitest с проектами `node` и `dom` (jsdom).
+- `tsconfig.json` — строгая проверка типов клиента; `tsconfig.node.json` — проверка тестов и конфигов (JS-модули сервера не типизированы). `npm run typecheck` проверяет оба конфига.
+- `public/` — сгенерированная сборка клиента (в `.gitignore`); не редактировать вручную, собирать через `npm run build`. Нужна серверу для статики.
+- `test/` — тесты Vitest с самодостаточными временными фикстурами. Интеграция с OpenCode тестируется через подменный скрипт, заданный в `OPENCODE_BIN`, в `test/opencode-api.test.ts`; тесты не должны зависеть от реального `opencode` или архивов `~/Downloads/legalcrm-backup-*`.
 
 ## Ограничения и подводные камни
 
 - Архивы строго только для чтения. Доступны только каталоги архивов, заданные при запуске; сохраняйте проверки выхода за пределы каталога для всех путей, производных от пользовательского ввода и сессий.
 - Сервер по умолчанию слушает `127.0.0.1` и завершается с кодом 1, если не найден ни один существующий каталог архивов.
 - Выбор модели: `--model` из запроса/CLI > `OPENCODE_MODEL` > `OPENCODE_IMPORT_MODEL` > модель по умолчанию.
+- Клиент: компоненты только в Composition API (`<script setup lang="ts">`), общую логику выносите в composables, типизируйте props/ответы API. После изменений клиента должны проходить `npm run typecheck` и `npm test`.
 - Полная таблица API, переменные окружения и поведение экспорта — в `README.md`.

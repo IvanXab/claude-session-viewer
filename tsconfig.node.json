@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "noImplicitAny": false,
+    "types": ["vite/client", "node"]
+  },
+  "include": [
+    "test/**/*.ts",
+    "test/**/*.d.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "client/src/**/*.ts",
+    "client/src/**/*.vue",
+    "client/src/**/*.d.ts"
+  ]
+}
