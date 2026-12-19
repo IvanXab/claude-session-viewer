@@ -118,8 +118,11 @@ test('opencode status, download and streaming import endpoints', async () => {
 	const store = new Store([fx.rootDir])
 	store.scanAll()
 	const server = createServer(store)
-	await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
-	const { port } = server.address()
+	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()))
+	const address = server.address()
+	if (!address || typeof address === 'string')
+		throw new Error('Unexpected server address')
+	const { port } = address
 	const base = `http://127.0.0.1:${port}`
 	try {
 		let res = await fetch(`${base}/api/opencode/status?root=root&session=sess-api-1`)

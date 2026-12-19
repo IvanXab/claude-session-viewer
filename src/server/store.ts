@@ -2,6 +2,244 @@ import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
 
+export interface SessionMeta {
+	id: string
+	title: string
+	aiTitle: string
+	customTitle: string
+	agentName: string
+	summaryTitle: string
+	firstPrompt: string
+	lastPrompt: string
+	startedAt: string | null
+	endedAt: string | null
+	userTurns: number
+	assistantMessages: number
+	thinkingBlocks: number
+	toolCalls: number
+	toolCounts: Record<string, number>
+	models: string[]
+	costUSD: number | null
+	cwd: string
+	gitBranch: string
+	version: string
+	size: number
+	mtimeMs: number
+	error?: string
+}
+
+export interface MemoryFile {
+	name: string
+	size: number
+	content: string
+}
+
+export interface MediaLink {
+	type: 'link'
+	url: string
+	name?: string
+}
+
+export interface MediaAttachment {
+	id: string
+	type: 'image' | 'document'
+	mediaType?: string
+	name?: string
+	size?: number
+}
+
+export type MediaItem = MediaLink | MediaAttachment
+
+export interface PersistedOutput {
+	file: string
+	sizeLabel: string
+	available: boolean
+}
+
+export interface ToolResult {
+	uuid: string | null
+	ts: string | null
+	isError: boolean
+	text: string
+	media: MediaItem[]
+	persisted?: PersistedOutput
+}
+
+export type UserSubtype = 'command' | 'stdout' | 'interrupt'
+
+export interface UserItem {
+	kind: 'user'
+	uuid: string | null
+	ts: string | null
+	text: string
+	subtype?: UserSubtype
+	media?: MediaItem[]
+}
+
+export interface AssistantItem {
+	kind: 'assistant'
+	uuid: string | null
+	ts: string | null
+	model?: string | null
+	turnId?: string | null
+	text: string
+}
+
+export interface ThinkingItem {
+	kind: 'thinking'
+	uuid: string | null
+	ts: string | null
+	turnId?: string | null
+	text: string
+}
+
+export interface ToolItem {
+	kind: 'tool'
+	uuid: string | null
+	ts: string | null
+	turnId?: string | null
+	id: string
+	name: string
+	input: Record<string, unknown>
+	result: ToolResult | null
+}
+
+export interface CompactItem {
+	kind: 'compact'
+	uuid: string | null
+	ts: string | null
+	text: string
+	preTokens: number | null
+	postTokens: number | null
+	trigger: string | null
+}
+
+export interface SystemItem {
+	kind: 'system'
+	uuid: string | null
+	ts: string | null
+	subtype: string
+	text: string
+	command?: string | null
+	args?: string
+}
+
+export interface OrphanResultItem {
+	kind: 'orphan_result'
+	uuid: string | null
+	ts: string | null
+	toolUseId: string | null
+	result: ToolResult
+}
+
+export type TimelineItem =
+	| UserItem
+	| AssistantItem
+	| ThinkingItem
+	| ToolItem
+	| CompactItem
+	| SystemItem
+	| OrphanResultItem
+
+export interface StoredMediaEntry {
+	id: string
+	kind: 'image' | 'document'
+	mediaType: string
+	base64?: string
+	text?: string
+	name: string
+	size: number
+}
+
+export interface ParsedSession {
+	meta: SessionMeta
+	items: TimelineItem[]
+	media: Map<string, StoredMediaEntry>
+}
+
+export interface ArchiveRoot {
+	id: string
+	name: string
+	path: string
+	sessions: SessionMeta[]
+	sessionsById: Map<string, SessionMeta>
+	memory: MemoryFile[]
+	scannedAt: number
+}
+
+export interface RootSummary {
+	id: string
+	name: string
+	path: string
+	sessionCount: number
+	memoryCount: number
+}
+
+export interface RootState {
+	roots: RootSummary[]
+	defaultRoot: string | null
+}
+
+export interface RootData {
+	root: { id: string; name: string; path: string }
+	sessions: SessionMeta[]
+	memory: MemoryFile[]
+}
+
+export interface SearchOptions {
+	query?: string
+	scope?: string
+	limit?: number
+	perSession?: number
+}
+
+export interface SearchHit {
+	root: string
+	sessionId: string
+	sessionTitle: string
+	sessionEndedAt: string | null
+	uuid: string | null
+	toolUseId: string | null
+	kind: string
+	toolName: string | null
+	ts: string | null
+	before: string
+	match: string
+	after: string
+}
+
+export interface SearchResponse {
+	query: string
+	scope: string
+	hits: SearchHit[]
+	totalMatches: number
+	sessionsMatched: number
+	truncated: boolean
+	elapsedMs: number
+	tooShort?: boolean
+}
+
+export interface SessionCacheEntry {
+	mtimeMs: number
+	size: number
+	data: ParsedSession
+}
+
+type RawRecord = Record<string, any>
+
+interface SearchChunk {
+	kind: string
+	text: string
+	toolUseId?: string | null
+	toolName?: string
+}
+
+interface ParseContext {
+	seq: number
+	media: Map<string, StoredMediaEntry>
+	toolResultsDir: string
+}
+
 const DEFAULT_ROOT_CANDIDATES = [
 	['Downloads', 'legalcrm-backup-1'],
 	['Downloads', 'legalcrm-backup-2'],
@@ -14,25 +252,37 @@ const PERSISTED_RE =
 	/^<persisted-output>\s*\n?Output too large \(([^)]+)\)\. Full output saved to: ([^\r\n]+)/
 const SESSION_ID_RE = /^[A-Za-z0-9._-]+$/
 
-function httpError(status, message) {
-	const err = new Error(message)
+function httpError(status: number, message: string): Error & { status: number } {
+	const err = new Error(message) as Error & { status: number }
 	err.status = status
 	return err
 }
 
-function expandHome(p) {
-	if (!p) return p
-	if (p === '~') return os.homedir()
-	if (p.startsWith('~/')) return path.join(os.homedir(), p.slice(2))
-	return p
+function errorMessage(err: unknown): string {
+	const message =
+		err && typeof err === 'object' && 'message' in err
+			? (err as { message?: unknown }).message
+			: null
+	return String(message || err)
 }
 
-export function resolveRootPaths(cliArgs = [], env = process.env) {
-	const out = []
-	const seen = new Set()
-	const add = (p) => {
+function expandHome(p: unknown): string {
+	if (!p) return ''
+	const value = String(p)
+	if (value === '~') return os.homedir()
+	if (value.startsWith('~/')) return path.join(os.homedir(), value.slice(2))
+	return value
+}
+
+export function resolveRootPaths(
+	cliArgs: string[] = [],
+	env: NodeJS.ProcessEnv = process.env,
+): string[] {
+	const out: string[] = []
+	const seen = new Set<string>()
+	const add = (p: unknown) => {
 		if (!p) return
-		const abs = path.resolve(expandHome(String(p)))
+		const abs = path.resolve(expandHome(p))
 		try {
 			if (!fs.statSync(abs).isDirectory()) return
 		} catch {
@@ -53,13 +303,13 @@ export function resolveRootPaths(cliArgs = [], env = process.env) {
 	return out
 }
 
-function squash(value) {
+function squash(value: unknown): string {
 	return String(value ?? '')
 		.replace(/\s+/g, ' ')
 		.trim()
 }
 
-function truncate(value, max) {
+function truncate(value: unknown, max: number): string {
 	const s = String(value ?? '')
 	if (s.length <= max) return s
 	const cut = s.slice(0, max - 1)
@@ -67,14 +317,14 @@ function truncate(value, max) {
 	return (sp > max * 0.6 ? cut.slice(0, sp) : cut).trimEnd() + '…'
 }
 
-function formatBytes(n) {
+function formatBytes(n: unknown): string {
 	const v = Number(n) || 0
 	if (v < 1024) return `${v} Б`
 	if (v < 1024 * 1024) return `${(v / 1024).toFixed(1).replace('.', ',')} КБ`
 	return `${(v / (1024 * 1024)).toFixed(1).replace('.', ',')} МБ`
 }
 
-function newMeta(id) {
+function newMeta(id: string): SessionMeta {
 	return {
 		id,
 		title: '',
@@ -101,21 +351,21 @@ function newMeta(id) {
 	}
 }
 
-function bumpTs(meta, ts) {
+function bumpTs(meta: SessionMeta, ts: unknown): void {
 	if (typeof ts !== 'string' || !ts) return
 	if (!meta.startedAt || ts < meta.startedAt) meta.startedAt = ts
 	if (!meta.endedAt || ts > meta.endedAt) meta.endedAt = ts
 }
 
-function addModel(meta, model) {
+function addModel(meta: SessionMeta, model: string): void {
 	if (model && !meta.models.includes(model)) meta.models.push(model)
 }
 
-function extractUserText(record) {
+function extractUserText(record: RawRecord): string {
 	const content = record?.message?.content
 	if (typeof content === 'string') return content
 	if (Array.isArray(content)) {
-		const parts = []
+		const parts: string[] = []
 		for (const block of content) {
 			if (block && block.type === 'text' && typeof block.text === 'string')
 				parts.push(block.text)
@@ -125,7 +375,7 @@ function extractUserText(record) {
 	return ''
 }
 
-function applyMetaRecord(meta, record) {
+function applyMetaRecord(meta: SessionMeta, record: RawRecord): void {
 	if (!record || typeof record !== 'object') return
 	const ts = typeof record.timestamp === 'string' ? record.timestamp : null
 	switch (record.type) {
@@ -192,7 +442,7 @@ function applyMetaRecord(meta, record) {
 	}
 }
 
-function cleanPrompt(raw) {
+function cleanPrompt(raw: unknown): string {
 	return squash(
 		String(raw ?? '')
 			.replace(/<\/?pasted_content[^>]*>/g, ' ')
@@ -200,7 +450,7 @@ function cleanPrompt(raw) {
 	)
 }
 
-function stripCommandMarkup(text) {
+function stripCommandMarkup(text: unknown): string {
 	const source = String(text || '')
 	const cmd = source.match(/<command-name>([\s\S]*?)<\/command-name>/)
 	if (cmd && cmd[1].trim()) return squash(cmd[1])
@@ -217,7 +467,7 @@ function stripCommandMarkup(text) {
 	)
 }
 
-function finalizeMeta(meta) {
+function finalizeMeta(meta: SessionMeta): SessionMeta {
 	const fallbackPrompt =
 		stripCommandMarkup(meta.firstPrompt) || stripCommandMarkup(meta.lastPrompt)
 	meta.title = (
@@ -238,9 +488,9 @@ function finalizeMeta(meta) {
 	return meta
 }
 
-function scanSessionMeta(file, id) {
+function scanSessionMeta(file: string, id: string): SessionMeta {
 	const meta = newMeta(id)
-	let stat = null
+	let stat: fs.Stats | null = null
 	try {
 		stat = fs.statSync(file)
 	} catch {
@@ -254,12 +504,12 @@ function scanSessionMeta(file, id) {
 	try {
 		raw = fs.readFileSync(file, 'utf8')
 	} catch (err) {
-		meta.error = String(err?.message || err)
+		meta.error = errorMessage(err)
 		return finalizeMeta(meta)
 	}
 	for (const line of raw.split('\n')) {
 		if (!line) continue
-		let record
+		let record: RawRecord
 		try {
 			record = JSON.parse(line)
 		} catch {
@@ -270,7 +520,7 @@ function scanSessionMeta(file, id) {
 	return finalizeMeta(meta)
 }
 
-function isValidFileIn(dir, name) {
+function isValidFileIn(dir: string, name: string): boolean {
 	if (!name || name !== path.basename(name)) return false
 	try {
 		return fs.statSync(path.join(dir, name)).isFile()
@@ -279,11 +529,12 @@ function isValidFileIn(dir, name) {
 	}
 }
 
-function addMedia(ctx, source, title) {
+function addMedia(ctx: ParseContext, source: unknown, title?: unknown): MediaItem | null {
 	if (!source || typeof source !== 'object') return null
+	const src = source as Record<string, any>
 	const id = `m${++ctx.seq}`
-	const mediaType = String(source.media_type || 'application/octet-stream')
-	if (source.type === 'base64' && typeof source.data === 'string') {
+	const mediaType = String(src.media_type || 'application/octet-stream')
+	if (src.type === 'base64' && typeof src.data === 'string') {
 		const isImage = mediaType.startsWith('image/')
 		const name = title
 			? String(title)
@@ -292,38 +543,42 @@ function addMedia(ctx, source, title) {
 				: mediaType === 'application/pdf'
 					? `Документ ${id}.pdf`
 					: `Файл ${id}`
-		const entry = {
+		const entry: StoredMediaEntry = {
 			id,
 			kind: isImage ? 'image' : 'document',
 			mediaType,
-			base64: source.data,
+			base64: src.data,
 			name,
-			size: Math.floor((source.data.length * 3) / 4),
+			size: Math.floor((src.data.length * 3) / 4),
 		}
 		ctx.media.set(id, entry)
 		return { id, type: entry.kind, mediaType, name, size: entry.size }
 	}
-	if (source.type === 'text' && typeof source.data === 'string') {
+	if (src.type === 'text' && typeof src.data === 'string') {
 		const name = title ? String(title) : `Документ ${id}`
-		const entry = {
+		const entry: StoredMediaEntry = {
 			id,
 			kind: 'document',
 			mediaType,
-			text: source.data,
+			text: src.data,
 			name,
-			size: Buffer.byteLength(source.data),
+			size: Buffer.byteLength(src.data),
 		}
 		ctx.media.set(id, entry)
 		return { id, type: 'document', mediaType, name, size: entry.size }
 	}
-	if (source.type === 'url' && source.url) {
-		return { type: 'link', url: String(source.url), name: title ? String(title) : '' }
+	if (src.type === 'url' && src.url) {
+		return { type: 'link', url: String(src.url), name: title ? String(title) : '' }
 	}
 	return null
 }
 
-function normalizeToolResult(block, record, ctx) {
-	const result = {
+function normalizeToolResult(
+	block: RawRecord,
+	record: RawRecord,
+	ctx: ParseContext,
+): ToolResult {
+	const result: ToolResult = {
 		uuid: record.uuid || null,
 		ts: record.timestamp || null,
 		isError: Boolean(block.is_error),
@@ -334,7 +589,7 @@ function normalizeToolResult(block, record, ctx) {
 	if (typeof content === 'string') {
 		result.text = content
 	} else if (Array.isArray(content)) {
-		const texts = []
+		const texts: string[] = []
 		for (const part of content) {
 			if (!part || typeof part !== 'object') continue
 			if (part.type === 'text') {
@@ -381,7 +636,7 @@ function normalizeToolResult(block, record, ctx) {
 	return result
 }
 
-function userSubtype(text) {
+function userSubtype(text: unknown): UserSubtype | undefined {
 	const t = String(text || '').trimStart()
 	if (/^<command-(?:name|message)>/.test(t)) return 'command'
 	if (/^<local-command-stdout>/.test(t)) return 'stdout'
@@ -389,14 +644,19 @@ function userSubtype(text) {
 	return undefined
 }
 
-function handleUserRecord(record, items, toolsById, ctx) {
+function handleUserRecord(
+	record: RawRecord,
+	items: TimelineItem[],
+	toolsById: Map<string, ToolItem>,
+	ctx: ParseContext,
+): void {
 	if (record.isMeta) return
 	const content = record?.message?.content
 	const ts = record.timestamp || null
 	const uuid = record.uuid || null
 	if (typeof content === 'string') {
 		if (content.trim()) {
-			const item = { kind: 'user', uuid, ts, text: content }
+			const item: UserItem = { kind: 'user', uuid, ts, text: content }
 			const subtype = userSubtype(content)
 			if (subtype) item.subtype = subtype
 			items.push(item)
@@ -404,9 +664,9 @@ function handleUserRecord(record, items, toolsById, ctx) {
 		return
 	}
 	if (!Array.isArray(content)) return
-	const textParts = []
-	const media = []
-	const results = []
+	const textParts: string[] = []
+	const media: MediaItem[] = []
+	const results: RawRecord[] = []
 	for (const block of content) {
 		if (!block || typeof block !== 'object') continue
 		if (block.type === 'text') {
@@ -418,12 +678,12 @@ function handleUserRecord(record, items, toolsById, ctx) {
 			const ref = addMedia(ctx, block.source, block.title || block.name)
 			if (ref) media.push(ref)
 		} else if (block.type === 'tool_result') {
-			results.push(block)
+			results.push(block as RawRecord)
 		}
 	}
 	if (textParts.length || media.length) {
 		const text = textParts.join('\n')
-		const item = { kind: 'user', uuid, ts, text, media }
+		const item: UserItem = { kind: 'user', uuid, ts, text, media }
 		if (text) {
 			const subtype = userSubtype(text)
 			if (subtype) item.subtype = subtype
@@ -431,28 +691,34 @@ function handleUserRecord(record, items, toolsById, ctx) {
 		items.push(item)
 	}
 	for (const block of results) {
-		const tool = toolsById.get(block.tool_use_id)
+		const toolUseId = block.tool_use_id ? String(block.tool_use_id) : null
+		const tool = toolUseId ? toolsById.get(toolUseId) : undefined
 		const result = normalizeToolResult(block, record, ctx)
 		if (tool) {
 			tool.result = result
 		} else {
-			items.push({
+			const orphan: OrphanResultItem = {
 				kind: 'orphan_result',
 				uuid,
 				ts,
-				toolUseId: block.tool_use_id || null,
+				toolUseId,
 				result,
-			})
+			}
+			items.push(orphan)
 		}
 	}
 }
 
-function handleAssistantRecord(record, items, toolsById) {
+function handleAssistantRecord(
+	record: RawRecord,
+	items: TimelineItem[],
+	toolsById: Map<string, ToolItem>,
+): void {
 	const ts = record.timestamp || null
 	const uuid = record.uuid || null
 	const message = record.message
-	const model = message?.model || null
-	const turnId = message?.id || null
+	const model = message?.model ? String(message.model) : null
+	const turnId = message?.id ? String(message.id) : null
 	const content = message?.content
 	if (!Array.isArray(content)) return
 	for (const block of content) {
@@ -465,14 +731,17 @@ function handleAssistantRecord(record, items, toolsById) {
 			const text = typeof block.thinking === 'string' ? block.thinking : ''
 			if (text.trim()) items.push({ kind: 'thinking', uuid, ts, turnId, text })
 		} else if (block.type === 'tool_use') {
-			const item = {
+			const item: ToolItem = {
 				kind: 'tool',
 				uuid,
 				ts,
 				turnId,
-				id: block.id || `tool-${items.length}`,
+				id: block.id ? String(block.id) : `tool-${items.length}`,
 				name: block.name || 'Tool',
-				input: block.input && typeof block.input === 'object' ? block.input : {},
+				input:
+					block.input && typeof block.input === 'object'
+						? (block.input as Record<string, unknown>)
+						: {},
 				result: null,
 			}
 			items.push(item)
@@ -481,7 +750,7 @@ function handleAssistantRecord(record, items, toolsById) {
 	}
 }
 
-function handleSystemRecord(record, items) {
+function handleSystemRecord(record: RawRecord, items: TimelineItem[]): void {
 	const ts = record.timestamp || null
 	const uuid = record.uuid || null
 	if (record.subtype === 'compact_boundary') {
@@ -521,21 +790,26 @@ function handleSystemRecord(record, items) {
 	}
 }
 
-function parseSessionFile(root, id, file, stat) {
+function parseSessionFile(
+	root: ArchiveRoot,
+	id: string,
+	file: string,
+	stat: fs.Stats,
+): ParsedSession {
 	const meta = newMeta(id)
 	meta.size = stat.size
 	meta.mtimeMs = stat.mtimeMs
-	const ctx = {
+	const ctx: ParseContext = {
 		seq: 0,
-		media: new Map(),
+		media: new Map<string, StoredMediaEntry>(),
 		toolResultsDir: path.join(root.path, id, 'tool-results'),
 	}
-	const items = []
-	const toolsById = new Map()
+	const items: TimelineItem[] = []
+	const toolsById = new Map<string, ToolItem>()
 	const raw = fs.readFileSync(file, 'utf8')
 	for (const line of raw.split('\n')) {
 		if (!line) continue
-		let record
+		let record: RawRecord
 		try {
 			record = JSON.parse(line)
 		} catch {
@@ -550,15 +824,15 @@ function parseSessionFile(root, id, file, stat) {
 	return { meta, items, media: ctx.media }
 }
 
-function readMemory(rootPath) {
+function readMemory(rootPath: string): MemoryFile[] {
 	const dir = path.join(rootPath, 'memory')
-	let entries = []
+	let entries: fs.Dirent[] = []
 	try {
 		entries = fs.readdirSync(dir, { withFileTypes: true })
 	} catch {
 		return []
 	}
-	const files = []
+	const files: MemoryFile[] = []
 	for (const entry of entries) {
 		if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.md')) continue
 		try {
@@ -579,7 +853,7 @@ function readMemory(rootPath) {
 	return files
 }
 
-function inputToText(value) {
+function inputToText(value: unknown): string {
 	if (value == null) return ''
 	if (typeof value === 'string') return value
 	if (typeof value === 'number' || typeof value === 'boolean') return String(value)
@@ -589,12 +863,13 @@ function inputToText(value) {
 	return ''
 }
 
-function searchableChunks(record) {
-	const chunks = []
+function searchableChunks(record: unknown): SearchChunk[] {
+	const chunks: SearchChunk[] = []
 	if (!record || typeof record !== 'object') return chunks
-	if (record.type === 'user') {
-		if (record.isMeta) return chunks
-		const content = record.message?.content
+	const rec = record as RawRecord
+	if (rec.type === 'user') {
+		if (rec.isMeta) return chunks
+		const content = rec.message?.content
 		if (typeof content === 'string') {
 			if (content.trim()) chunks.push({ kind: 'user', text: content })
 		} else if (Array.isArray(content)) {
@@ -607,17 +882,21 @@ function searchableChunks(record) {
 					if (typeof block.content === 'string') text = block.content
 					else if (Array.isArray(block.content)) {
 						text = block.content
-							.filter((part) => part && part.type === 'text')
-							.map((part) => part.text)
+							.filter((part: RawRecord) => part && part.type === 'text')
+							.map((part: RawRecord) => part.text)
 							.join('\n')
 					}
 					if (text)
-						chunks.push({ kind: 'result', text, toolUseId: block.tool_use_id || null })
+						chunks.push({
+							kind: 'result',
+							text,
+							toolUseId: block.tool_use_id ? String(block.tool_use_id) : null,
+						})
 				}
 			}
 		}
-	} else if (record.type === 'assistant') {
-		const content = record.message?.content
+	} else if (rec.type === 'assistant') {
+		const content = rec.message?.content
 		if (Array.isArray(content)) {
 			for (const block of content) {
 				if (!block || typeof block !== 'object') continue
@@ -630,32 +909,36 @@ function searchableChunks(record) {
 					chunks.push({
 						kind: 'tool',
 						text: `${toolName}\n${inputToText(block.input)}`,
-						toolUseId: block.id || null,
+						toolUseId: block.id ? String(block.id) : null,
 						toolName,
 					})
 				}
 			}
 		}
-	} else if (record.type === 'system') {
+	} else if (rec.type === 'system') {
 		if (
-			typeof record.content === 'string' &&
-			record.content &&
-			(record.subtype === 'local_command' ||
-				record.subtype === 'compact_boundary' ||
-				record.subtype === 'informational')
+			typeof rec.content === 'string' &&
+			rec.content &&
+			(rec.subtype === 'local_command' ||
+				rec.subtype === 'compact_boundary' ||
+				rec.subtype === 'informational')
 		) {
-			chunks.push({ kind: 'system', text: record.content })
+			chunks.push({ kind: 'system', text: rec.content })
 		}
 	}
 	return chunks
 }
 
 export class Store {
-	constructor(rootPaths) {
+	roots: ArchiveRoot[]
+	byId: Map<string, ArchiveRoot>
+	sessionCache: Map<string, SessionCacheEntry>
+
+	constructor(rootPaths: string[]) {
 		this.roots = []
 		this.byId = new Map()
 		this.sessionCache = new Map()
-		const used = new Set()
+		const used = new Set<string>()
 		for (const abs of rootPaths) {
 			const base = path.basename(abs)
 			const slug =
@@ -664,7 +947,7 @@ export class Store {
 			let n = 2
 			while (used.has(id)) id = `${slug}-${n++}`
 			used.add(id)
-			const root = {
+			const root: ArchiveRoot = {
 				id,
 				name: base,
 				path: abs,
@@ -678,16 +961,16 @@ export class Store {
 		}
 	}
 
-	scanAll() {
+	scanAll(): this {
 		for (const root of this.roots) this.scanRoot(root.id)
 		return this
 	}
 
-	scanRoot(rootId) {
+	scanRoot(rootId: string): ArchiveRoot {
 		const root = this.requireRoot(rootId)
-		const sessions = []
-		const sessionsById = new Map()
-		let entries = []
+		const sessions: SessionMeta[] = []
+		const sessionsById = new Map<string, SessionMeta>()
+		let entries: fs.Dirent[] = []
 		try {
 			entries = fs.readdirSync(root.path, { withFileTypes: true })
 		} catch {
@@ -698,19 +981,19 @@ export class Store {
 			const id = entry.name.slice(0, -'.jsonl'.length)
 			if (!SESSION_ID_RE.test(id)) continue
 			const file = path.join(root.path, entry.name)
-			let meta
+			let meta: SessionMeta
 			try {
 				meta = scanSessionMeta(file, id)
 			} catch (err) {
 				meta = finalizeMeta(newMeta(id))
-				meta.error = String(err?.message || err)
+				meta.error = errorMessage(err)
 			}
 			sessions.push(meta)
 			sessionsById.set(id, meta)
 		}
 		sessions.sort((a, b) => {
-			const ta = Date.parse(a.endedAt) || a.mtimeMs || 0
-			const tb = Date.parse(b.endedAt) || b.mtimeMs || 0
+			const ta = Date.parse(a.endedAt || '') || a.mtimeMs || 0
+			const tb = Date.parse(b.endedAt || '') || b.mtimeMs || 0
 			return tb - ta
 		})
 		root.sessions = sessions
@@ -723,25 +1006,25 @@ export class Store {
 		return root
 	}
 
-	rescanRoot(rootId) {
+	rescanRoot(rootId: string): ArchiveRoot {
 		return this.scanRoot(rootId)
 	}
 
-	getRoot(rootId) {
+	getRoot(rootId: string): ArchiveRoot | null {
 		return this.byId.get(String(rootId)) || null
 	}
 
-	requireRoot(rootId) {
+	requireRoot(rootId: string): ArchiveRoot {
 		const root = this.getRoot(rootId)
 		if (!root) throw httpError(404, 'Хранилище не найдено')
 		return root
 	}
 
-	ensureScanned(root) {
+	ensureScanned(root: ArchiveRoot): void {
 		if (!root.scannedAt) this.scanRoot(root.id)
 	}
 
-	rootSummary(root) {
+	rootSummary(root: ArchiveRoot): RootSummary {
 		return {
 			id: root.id,
 			name: root.name,
@@ -751,7 +1034,7 @@ export class Store {
 		}
 	}
 
-	getState() {
+	getState(): RootState {
 		const roots = this.roots.map((root) => this.rootSummary(root))
 		let defaultRoot = roots[0]?.id || null
 		let best = ''
@@ -765,7 +1048,7 @@ export class Store {
 		return { roots, defaultRoot }
 	}
 
-	getSessions(rootId) {
+	getSessions(rootId: string): RootData {
 		const root = this.requireRoot(rootId)
 		this.ensureScanned(root)
 		return {
@@ -775,17 +1058,17 @@ export class Store {
 		}
 	}
 
-	getSession(rootId, sessionId) {
+	getSession(rootId: string, sessionId: string): Omit<ParsedSession, 'media'> {
 		const data = this.getParsed(rootId, sessionId)
 		return { meta: data.meta, items: data.items }
 	}
 
-	getParsed(rootId, sessionId) {
+	getParsed(rootId: string, sessionId: string): ParsedSession {
 		const root = this.requireRoot(rootId)
 		const id = String(sessionId || '')
 		if (!SESSION_ID_RE.test(id)) throw httpError(404, 'Сессия не найдена')
 		const file = path.join(root.path, `${id}.jsonl`)
-		let stat
+		let stat: fs.Stats
 		try {
 			stat = fs.statSync(file)
 		} catch {
@@ -800,23 +1083,27 @@ export class Store {
 			return cached.data
 		}
 		const parsed = parseSessionFile(root, id, file, stat)
-		const data = { meta: parsed.meta, items: parsed.items, media: parsed.media }
+		const data: ParsedSession = {
+			meta: parsed.meta,
+			items: parsed.items,
+			media: parsed.media,
+		}
 		this.sessionCache.delete(key)
 		this.sessionCache.set(key, { mtimeMs: stat.mtimeMs, size: stat.size, data })
 		while (this.sessionCache.size > MAX_SESSION_CACHE) {
 			const oldest = this.sessionCache.keys().next().value
-			this.sessionCache.delete(oldest)
+			if (oldest !== undefined) this.sessionCache.delete(oldest)
 		}
 		return data
 	}
 
-	getMedia(rootId, sessionId, mediaId) {
+	getMedia(rootId: string, sessionId: string, mediaId: string): StoredMediaEntry | null {
 		if (!/^m\d+$/.test(String(mediaId || ''))) return null
 		const data = this.getParsed(rootId, sessionId)
 		return data.media.get(mediaId) || null
 	}
 
-	getRawFile(rootId, sessionId) {
+	getRawFile(rootId: string, sessionId: string): { file: string; sessionId: string } {
 		const root = this.requireRoot(rootId)
 		const id = String(sessionId || '')
 		if (!SESSION_ID_RE.test(id)) throw httpError(404, 'Сессия не найдена')
@@ -829,7 +1116,11 @@ export class Store {
 		return { file, sessionId: id }
 	}
 
-	getToolFile(rootId, sessionId, name) {
+	getToolFile(
+		rootId: string,
+		sessionId: string,
+		name: string,
+	): { file: string; fileName: string } {
 		const root = this.requireRoot(rootId)
 		const id = String(sessionId || '')
 		if (!SESSION_ID_RE.test(id)) throw httpError(404, 'Сессия не найдена')
@@ -852,11 +1143,16 @@ export class Store {
 		return { file, fileName }
 	}
 
-	search({ query, scope = 'all', limit = 300, perSession = 8 } = {}) {
+	search({
+		query,
+		scope = 'all',
+		limit = 300,
+		perSession = 8,
+	}: SearchOptions = {}): SearchResponse {
 		const startedAt = Date.now()
 		const rawQuery = String(query ?? '').trim()
 		const q = squash(rawQuery).toLowerCase()
-		const result = {
+		const result: SearchResponse = {
 			query: rawQuery,
 			scope: scope || 'all',
 			hits: [],
@@ -878,17 +1174,17 @@ export class Store {
 			this.ensureScanned(root)
 			for (const session of root.sessions) {
 				if (stop) break
-				let raw
+				let raw: string
 				try {
 					raw = fs.readFileSync(path.join(root.path, `${session.id}.jsonl`), 'utf8')
 				} catch {
 					continue
 				}
-				const toolNames = new Map()
+				const toolNames = new Map<string, string>()
 				let sessionHits = 0
 				for (const line of raw.split('\n')) {
 					if (!line || stop) continue
-					let record
+					let record: RawRecord
 					try {
 						record = JSON.parse(line)
 					} catch {
@@ -897,7 +1193,7 @@ export class Store {
 					if (record.type === 'assistant' && Array.isArray(record.message?.content)) {
 						for (const block of record.message.content) {
 							if (block && block.type === 'tool_use' && block.id)
-								toolNames.set(block.id, block.name || '')
+								toolNames.set(String(block.id), block.name || '')
 						}
 					}
 					for (const chunk of searchableChunks(record)) {

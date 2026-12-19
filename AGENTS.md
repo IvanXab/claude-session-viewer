@@ -5,30 +5,31 @@
 ## Команды
 
 - `npm install` — установка зависимостей клиента и инструментов сборки/тестов
-- `npm start` — сборка клиента (`prestart`) и сервер на `http://127.0.0.1:4173` (`PORT`, `HOST`, `TRANSCRIPT_ROOTS`; позиционные каталоги архивов переопределяют значения по умолчанию)
+- `npm start` — сборка клиента и сервера (`prestart`) и сервер на `http://127.0.0.1:4173` (`PORT`, `HOST`, `TRANSCRIPT_ROOTS`; позиционные каталоги архивов переопределяют значения по умолчанию)
 - `npm run dev` — Vite dev-сервер на `http://127.0.0.1:5173` с проксированием `/api` на `http://127.0.0.1:4173`
-- `npm run dev:api` — API-сервер на `http://127.0.0.1:4173` для разработки с `npm run dev`
-- `npm run build` — проверка типов (`vue-tsc --noEmit`) и сборка клиента в `public/`
-- `npm run typecheck` — только проверка типов TypeScript/Vue
+- `npm run dev:api` — API-сервер на `http://127.0.0.1:4173` для разработки с `npm run dev` (`tsx watch src/server/server.ts`)
+- `npm run build` — проверка типов (`vue-tsc --noEmit`, `tsc --noEmit`), сборка клиента в `public/` и компиляция сервера в `dist/server/`
+- `npm run build:server` — только компиляция серверного TypeScript в `dist/server/`
+- `npm run typecheck` — только проверка типов TypeScript/Vue (клиент, тесты, сервер)
 - `npm run format` — форматирование кода Prettier (правила в `.prettierrc.json`)
 - `npm run format:check` — проверка форматирования без изменений
-- `npm test` — сборка клиента (`pretest`) и весь набор тестов через `vitest run`
+- `npm test` — сборка клиента и сервера (`pretest`) и весь набор тестов через `vitest run`
 - `npx vitest run test/store.test.ts` — один файл тестов
 - `npx vitest run test/store.test.ts -t "search finds"` — один тест
 - `npm run export:opencode -- --root all --dry-run --out ./export` — конвертация сессий без вызова OpenCode (`--help` покажет все опции)
 
 ## Структура
 
-- `src/server/` — весь серверный код и CLI-экспорт; `server.js` и `export-opencode.js` в корне — тонкие точки входа для `npm start` / `npm run export:opencode`, делегирующие в этот слой.
-- `src/server/server.js` — HTTP-сервер, REST API, статика из `public/`. Экспортирует `createServer(store)`, `parseArgs` и `main()`; `main()` запускается при прямом вызове файла или из корневой точки входа `server.js`. Потоковый импорт (`POST /api/opencode/import?stream=1`) отдаёт NDJSON-события `start` / `item` / `done`.
-- `src/server/store.js` — сканирование архивов, парсинг `.jsonl`, поиск, разрешение media/toolfile, кэш сессий. ID хранилищ — это слагизованные имена каталогов (`-2` при совпадении); в URL API используются ID, а не пути.
-- `src/server/opencode-format.js` — чистый конвертер транскрипта Claude в payload OpenCode V2. ID сессий детерминированы (`openCodeSessionId(rootId, sessionId)` → `ses_…`), поэтому повторный импорт идемпотентен (ответ «Session already exists» считается статусом `exists`, а не ошибкой). Модель по умолчанию — `opencode-go/deepseek-v4.1-flash#max`.
-- `src/server/opencode-cli.js` — ищет `opencode` (`OPENCODE_BIN`, `PATH`, `~/.opencode/bin/opencode`), получает проекты через `opencode api get /api/project`, импортирует через `opencode session import <tmpfile> --directory <dir>` (`--standalone` при `OPENCODE_IMPORT_STANDALONE=1`). `detectOpenCode` кэширует результат на 15 с по ключу `OPENCODE_BIN|PATH`; при изменении окружения в тестах передавайте `{force:true}`.
-- `src/server/export-opencode.js` — CLI-экспорт, переиспользующий те же модули; экспорт всех сессий идёт от старых к новым и завершается с ненулевым кодом, если какая-то сессия не удалась.
+- `src/server/` — весь серверный код на TypeScript и CLI-экспорт; `server.js` и `export-opencode.js` в корне — тонкие JS-точки входа для `npm start` / `npm run export:opencode`, запускающие скомпилированный `dist/server/*.js`.
+- `src/server/server.ts` — HTTP-сервер, REST API, статика из `public/`. Экспортирует `createServer(store)`, `parseArgs` и `main()`; `main()` запускается при прямом вызове файла или из корневой точки входа `server.js`. Потоковый импорт (`POST /api/opencode/import?stream=1`) отдаёт NDJSON-события `start` / `item` / `done`.
+- `src/server/store.ts` — сканирование архивов, парсинг `.jsonl`, поиск, разрешение media/toolfile, кэш сессий. ID хранилищ — это слагизованные имена каталогов (`-2` при совпадении); в URL API используются ID, а не пути.
+- `src/server/opencode-format.ts` — чистый конвертер транскрипта Claude в payload OpenCode V2. ID сессий детерминированы (`openCodeSessionId(rootId, sessionId)` → `ses_…`), поэтому повторный импорт идемпотентен (ответ «Session already exists» считается статусом `exists`, а не ошибкой). Модель по умолчанию — `opencode-go/deepseek-v4.1-flash#max`.
+- `src/server/opencode-cli.ts` — ищет `opencode` (`OPENCODE_BIN`, `PATH`, `~/.opencode/bin/opencode`), получает проекты через `opencode api get /api/project`, импортирует через `opencode session import <tmpfile> --directory <dir>` (`--standalone` при `OPENCODE_IMPORT_STANDALONE=1`). `detectOpenCode` кэширует результат на 15 с по ключу `OPENCODE_BIN|PATH`; при изменении окружения в тестах передавайте `{force:true}`.
+- `src/server/export-opencode.ts` — CLI-экспорт, переиспользующий те же модули; экспорт всех сессий идёт от старых к новым и завершается с ненулевым кодом, если какая-то сессия не удалась.
 - `src/client/` — исходники клиента Vue 3 + TypeScript: `index.html`, `src/App.vue` (тонкая оболочка, hash-роутинг вынесен в `useAppNavigation`), `src/components/` (все компоненты только Composition API, сгруппированы по доменам: `ui/`, `layout/`, `home/`, `memory/`, `session/`, `search/`, `export/`), `src/composables/` (состояние и общая логика: навигация, данные, роутер, выбор, поиск, экспорт, темы, хоткеи), `src/types.ts` (типы API), `src/utils/` (форматирование, утилиты инструментов, буфер обмена, ссылки памяти), `src/markdown.ts` (рендер Markdown, импортируется и браузером, и `test/markdown.test.ts`, поэтому не должен использовать встроенные модули Node), `src/styles.css`.
 - `vite.config.ts` — корень `src/client/`, сборка в `public/`, прокси `/api` для dev-сервера на `127.0.0.1:$PORT` (по умолчанию 4173). `vitest.config.ts` — конфигурация Vitest с проектами `node` и `dom` (jsdom).
-- `tsconfig.json` — строгая проверка типов клиента; `tsconfig.node.json` — проверка тестов и конфигов (JS-модули сервера не типизированы). `npm run typecheck` проверяет оба конфига.
-- `public/` — сгенерированная сборка клиента (в `.gitignore`); не редактировать вручную, собирать через `npm run build`. Нужна серверу для статики.
+- `tsconfig.json` — строгая проверка типов клиента; `tsconfig.node.json` — проверка тестов и конфигов; `tsconfig.server.json` — строгая проверка и компиляция серверного TypeScript в `dist/server/` (та же версия TypeScript, что и у клиента, `tsx` используется только для dev watch). `npm run typecheck` проверяет все три конфига.
+- `public/` и `dist/` — сгенерированные сборки клиента и сервера (в `.gitignore`); не редактировать вручную, собирать через `npm run build`. `public/` нужна серверу для статики.
 - `test/` — тесты Vitest с самодостаточными временными фикстурами. Интеграция с OpenCode тестируется через подменный скрипт, заданный в `OPENCODE_BIN`, в `test/opencode-api.test.ts`; тесты не должны зависеть от реального `opencode` или архивов `~/Downloads/legalcrm-backup-*`.
 
 ## Ограничения и подводные камни

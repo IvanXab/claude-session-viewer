@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createServer, main, parseArgs } from './src/server/server.js'
+import { createServer, main, parseArgs } from './dist/server/server.js'
 
 export { createServer, parseArgs }
 

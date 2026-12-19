@@ -5,7 +5,7 @@ export const DEFAULT_OPENCODE_MODEL_SPEC = 'opencode-go/deepseek-v4.1-flash#max'
 const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const nf = new Intl.NumberFormat('ru-RU')
 
-const TOOL_NAME_MAP = {
+const TOOL_NAME_MAP: Record<string, string> = {
 	Bash: 'shell',
 	Read: 'read',
 	Write: 'write',
@@ -19,17 +19,79 @@ const TOOL_NAME_MAP = {
 	Task: 'task',
 }
 
-function sha256(...parts) {
+export interface OpenCodeModel {
+	id: string
+	providerID: string
+	variant?: string
+}
+
+export interface OpenCodeConvertOptions {
+	rootId?: unknown
+	directory?: unknown
+	model?: unknown
+	projectID?: unknown
+}
+
+export type OpenCodeMessage = Record<string, any>
+
+interface TokenUsage {
+	input: number
+	output: number
+	reasoning: number
+	cache: { read: number; write: number }
+}
+
+export interface OpenCodeSessionInfo {
+	id: string
+	projectID: string
+	model: OpenCodeModel
+	cost: number
+	tokens: TokenUsage
+	outcome: string
+	time: { created: number; updated: number; idle: number }
+	title: string
+	location: { directory: string }
+}
+
+export interface OpenCodeExportPayload {
+	info: OpenCodeSessionInfo
+	messages: OpenCodeMessage[]
+}
+
+interface MediaRef {
+	id?: string
+	type?: string
+	mediaType?: string
+	name?: string
+	size?: number
+}
+
+interface StoredMedia {
+	base64?: string
+	text?: string
+	mediaType?: string
+	name?: string
+}
+
+interface MessageGroup {
+	key: string
+	blocks: OpenCodeMessage[]
+	created: number
+	completed: number
+	hasTool: boolean
+}
+
+function sha256(...parts: string[]): Buffer {
 	return crypto.createHash('sha256').update(parts.join('\u0000')).digest()
 }
 
-function hashHex(parts, length) {
+function hashHex(parts: string[], length: number): string {
 	return sha256(...parts)
 		.toString('hex')
 		.slice(0, length)
 }
 
-function hashBase62(parts, length) {
+function hashBase62(parts: string[], length: number): string {
 	const digest = sha256(...parts)
 	let n = BigInt('0x' + digest.toString('hex')) % 62n ** BigInt(length)
 	let out = ''
@@ -40,15 +102,21 @@ function hashBase62(parts, length) {
 	return out
 }
 
-export function openCodeSessionId(rootId, sessionId) {
+export function openCodeSessionId(rootId: unknown, sessionId: unknown): string {
 	return `ses_${hashBase62(['claude-code-viewer', 'opencode-session', String(rootId ?? ''), String(sessionId ?? '')], 26)}`
 }
 
-export function parseOpenCodeModel(input) {
-	if (input && typeof input === 'object' && input.id && input.providerID) {
-		const out = { id: String(input.id), providerID: String(input.providerID) }
-		if (input.variant) out.variant = String(input.variant)
-		return out
+export function parseOpenCodeModel(input: unknown): OpenCodeModel {
+	if (input && typeof input === 'object' && 'id' in input && 'providerID' in input) {
+		const obj = input as Record<string, unknown>
+		if (obj.id && obj.providerID) {
+			const out: OpenCodeModel = {
+				id: String(obj.id),
+				providerID: String(obj.providerID),
+			}
+			if (obj.variant) out.variant = String(obj.variant)
+			return out
+		}
 	}
 	let spec =
 		String(input ?? DEFAULT_OPENCODE_MODEL_SPEC).trim() || DEFAULT_OPENCODE_MODEL_SPEC
@@ -65,7 +133,7 @@ export function parseOpenCodeModel(input) {
 		spec = 'opencode-go/deepseek-v4.1-flash'
 		if (!variant) variant = 'max'
 	}
-	const model = {
+	const model: OpenCodeModel = {
 		id: spec.slice(slash + 1).trim(),
 		providerID: spec.slice(0, slash).trim(),
 	}
@@ -73,31 +141,31 @@ export function parseOpenCodeModel(input) {
 	return model
 }
 
-export function formatOpenCodeModel(input) {
+export function formatOpenCodeModel(input: unknown): string {
 	const m = parseOpenCodeModel(input)
 	return `${m.providerID}/${m.id}${m.variant ? '#' + m.variant : ''}`
 }
 
-function toMs(value) {
+function toMs(value: unknown): number | null {
 	if (value == null) return null
 	if (typeof value === 'number') return Number.isFinite(value) ? value : null
 	const ms = Date.parse(String(value))
 	return Number.isFinite(ms) ? ms : null
 }
 
-function firstMatch(text, re) {
+function firstMatch(text: unknown, re: RegExp): string {
 	const m = String(text ?? '').match(re)
 	return m ? m[1] : ''
 }
 
-function formatBytes(n) {
+function formatBytes(n: unknown): string {
 	const v = Number(n) || 0
 	if (v < 1024) return `${v} Б`
 	if (v < 1024 * 1024) return `${(v / 1024).toFixed(1).replace('.', ',')} КБ`
 	return `${(v / (1024 * 1024)).toFixed(1).replace('.', ',')} МБ`
 }
 
-function stripLocalTags(text) {
+function stripLocalTags(text: unknown): string {
 	return String(text ?? '')
 		.replace(
 			/<\/?(?:local-command-stdout|local-command-caveat|command-name|command-message|command-args)>/g,
@@ -106,18 +174,20 @@ function stripLocalTags(text) {
 		.trim()
 }
 
-function cleanUserText(text) {
+function cleanUserText(text: unknown): string {
 	return String(text ?? '')
 		.replace(/<\/?pasted_content[^>]*>/g, '')
 		.replace(/\r\n?/g, '\n')
 		.trim()
 }
 
-function mediaNotes(media) {
+function mediaNotes(media: unknown): string {
 	if (!Array.isArray(media) || !media.length) return ''
-	const lines = []
-	for (const m of media) {
-		if (!m || m.type === 'link') continue
+	const lines: string[] = []
+	for (const value of media) {
+		if (!value || typeof value !== 'object') continue
+		const m = value as MediaRef
+		if (m.type === 'link') continue
 		const bits = [m.type === 'image' ? 'изображение' : 'файл']
 		if (m.mediaType) bits.push(String(m.mediaType))
 		if (m.size) bits.push(formatBytes(m.size))
@@ -126,19 +196,19 @@ function mediaNotes(media) {
 	return lines.join('\n')
 }
 
-function mapToolName(name) {
+function mapToolName(name: unknown): string {
 	const raw = String(name || 'tool')
 	if (TOOL_NAME_MAP[raw]) return TOOL_NAME_MAP[raw]
 	return raw.replace(/[^A-Za-z0-9_.-]+/g, '_').slice(0, 64) || 'tool'
 }
 
-function mapToolInput(name, input) {
-	const inp = input && typeof input === 'object' ? input : {}
+function mapToolInput(name: unknown, input: unknown): Record<string, unknown> {
+	const inp = (input && typeof input === 'object' ? input : {}) as Record<string, any>
 	switch (name) {
 		case 'Bash':
 			return { command: String(inp.command ?? '') }
 		case 'Read': {
-			const out = { path: String(inp.file_path ?? '') }
+			const out: Record<string, unknown> = { path: String(inp.file_path ?? '') }
 			if (inp.offset != null && inp.offset !== '')
 				out.offset = Number(inp.offset) || inp.offset
 			if (inp.limit != null && inp.limit !== '')
@@ -148,7 +218,7 @@ function mapToolInput(name, input) {
 		case 'Write':
 			return { path: String(inp.file_path ?? ''), content: String(inp.content ?? '') }
 		case 'Edit': {
-			const out = {
+			const out: Record<string, unknown> = {
 				path: String(inp.file_path ?? ''),
 				oldString: String(inp.old_string ?? ''),
 				newString: String(inp.new_string ?? ''),
@@ -157,12 +227,12 @@ function mapToolInput(name, input) {
 			return out
 		}
 		case 'Glob': {
-			const out = { pattern: String(inp.pattern ?? '') }
+			const out: Record<string, unknown> = { pattern: String(inp.pattern ?? '') }
 			if (inp.path) out.path = String(inp.path)
 			return out
 		}
 		case 'Grep': {
-			const out = { pattern: String(inp.pattern ?? '') }
+			const out: Record<string, unknown> = { pattern: String(inp.pattern ?? '') }
 			if (inp.path) out.path = String(inp.path)
 			if (inp.glob) out.include = String(inp.glob)
 			if (inp.case_sensitive === true) out.caseSensitive = true
@@ -182,16 +252,25 @@ function mapToolInput(name, input) {
 	}
 }
 
-export function convertSessionToOpenCode(parsed, options = {}) {
-	const meta = parsed?.meta || {}
-	const items = Array.isArray(parsed?.items) ? parsed.items : []
-	const media = parsed?.media instanceof Map ? parsed.media : new Map()
+export function convertSessionToOpenCode(
+	parsed: unknown,
+	options: OpenCodeConvertOptions = {},
+): OpenCodeExportPayload {
+	const parsedInput = (parsed && typeof parsed === 'object' ? parsed : {}) as {
+		meta?: Record<string, any>
+		items?: unknown[]
+		media?: Map<string, StoredMedia>
+	}
+	const meta = parsedInput.meta || {}
+	const items = Array.isArray(parsedInput.items) ? parsedInput.items : []
+	const media: Map<string, StoredMedia> =
+		parsedInput.media instanceof Map ? parsedInput.media : new Map()
 	const rootId = String(options.rootId ?? '')
 	const directory = String(options.directory ?? meta.cwd ?? '')
 	const model = parseOpenCodeModel(options.model)
 	const sessionId = openCodeSessionId(rootId, meta.id || '')
 
-	const messages = []
+	const messages: OpenCodeMessage[] = []
 	let msgSeq = 0
 	let blockSeq = 0
 	let callSeq = 0
@@ -199,7 +278,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 
 	const nextMsgId = () =>
 		`msg_${hashBase62(['claude-code-viewer', sessionId, 'message', String(msgSeq++)], 26)}`
-	const zeroTokens = () => ({
+	const zeroTokens = (): TokenUsage => ({
 		input: 0,
 		output: 0,
 		reasoning: 0,
@@ -211,7 +290,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		toMs(meta.endedAt) ??
 		(Number.isFinite(Number(meta.mtimeMs)) ? Number(meta.mtimeMs) : Date.now())
 	let clock = startMs
-	const nextTime = (value) => {
+	const nextTime = (value: unknown) => {
 		const ms = toMs(value)
 		if (ms != null) {
 			clock = Math.max(clock, ms)
@@ -221,12 +300,12 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		return clock
 	}
 
-	function nextNativeId(prefix, ...parts) {
+	function nextNativeId(prefix: string, ...parts: unknown[]): string {
 		blockSeq += 1
 		return `${prefix}_${hashHex([sessionId, prefix, String(blockSeq), ...parts.map((p) => String(p ?? ''))], 32)}`
 	}
 
-	function pushSynthetic(description, text, created) {
+	function pushSynthetic(description: unknown, text: unknown, created: number) {
 		const desc = String(description || 'Системное сообщение')
 		messages.push({
 			id: nextMsgId(),
@@ -238,7 +317,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		})
 	}
 
-	function reasoningBlock(item, ms) {
+	function reasoningBlock(item: Record<string, any>, ms: number): OpenCodeMessage {
 		return {
 			type: 'reasoning',
 			text: String(item.text ?? ''),
@@ -250,7 +329,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		}
 	}
 
-	function textBlock(item, ms) {
+	function textBlock(item: Record<string, any>, ms: number): OpenCodeMessage {
 		return {
 			type: 'text',
 			text: String(item.text ?? ''),
@@ -258,9 +337,9 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		}
 	}
 
-	function toolBlock(item, ms) {
+	function toolBlock(item: Record<string, any>, ms: number): OpenCodeMessage {
 		callSeq += 1
-		const res = item.result || null
+		const res = (item.result || null) as Record<string, any> | null
 		const resultMs = res ? toMs(res.ts) : null
 		const completed = Math.max(ms + 1, resultMs ?? ms + 1)
 		const toolId = `call_${hashHex([sessionId, 'call', String(callSeq), item.id ?? ''], 24)}`
@@ -273,7 +352,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 			executed: false,
 			native: { itemId: `fc_${hashHex([sessionId, 'fc', toolId], 32)}` },
 		}
-		let state
+		let state: Record<string, any>
 		if (!res || res.isError) {
 			const message = res
 				? String(res.text || '').trim() || 'Ошибка инструмента'
@@ -284,18 +363,18 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 				error: { type: 'unknown', message },
 			}
 		} else {
-			const content = []
+			const content: OpenCodeMessage[] = []
 			const text = String(res.text ?? '')
 			if (text) content.push({ type: 'text', text })
 			else if (
 				name === 'read' &&
-				(res.media || []).some((m) => m && m.type === 'image')
+				((res.media || []) as MediaRef[]).some((m) => m && m.type === 'image')
 			) {
 				content.push({ type: 'text', text: 'Image read successfully' })
 			}
-			for (const ref of res.media || []) {
+			for (const ref of (res.media || []) as MediaRef[]) {
 				if (!ref || ref.type === 'link') continue
-				const entry = media.get(ref.id)
+				const entry = media.get(ref.id || '')
 				if (!entry) {
 					if (ref.mediaType)
 						content.push({
@@ -328,17 +407,20 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 				}
 			}
 			if (!content.length) content.push({ type: 'text', text: '' })
-			const metadata = { status: 'completed', truncated: false }
+			const metadata: { status: string; truncated: boolean; exit?: number } = {
+				status: 'completed',
+				truncated: false,
+			}
 			if (name === 'shell') metadata.exit = 0
 			state = { status: 'completed', input, content, metadata }
 		}
 		return { ...base, state, time: { created: ms, ran: ms, completed } }
 	}
 
-	let group = null
+	let group: MessageGroup | null = null
 
-	function startGroup(key, ms) {
-		group = { key, blocks: [], created: ms, completed: ms, hasTool: false }
+	function startGroup(key: string, ms: number): MessageGroup {
+		return { key, blocks: [], created: ms, completed: ms, hasTool: false }
 	}
 
 	function flushGroup() {
@@ -365,7 +447,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		})
 	}
 
-	function pushUser(item, ms) {
+	function pushUser(item: Record<string, any>, ms: number) {
 		const raw = String(item.text ?? '')
 		let text = cleanUserText(raw)
 		if (item.subtype === 'command') {
@@ -401,7 +483,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		})
 	}
 
-	function pushSystem(item, ms) {
+	function pushSystem(item: Record<string, any>, ms: number) {
 		const raw = String(item.text ?? '')
 		if (item.subtype === 'local_command') {
 			const cmd = item.command ? `/${item.command}` : ''
@@ -419,7 +501,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		}
 	}
 
-	function pushCompact(item, ms) {
+	function pushCompact(item: Record<string, any>, ms: number) {
 		let detail = 'Контекст сжат'
 		if (item.preTokens != null || item.postTokens != null) {
 			const pre = item.preTokens != null ? nf.format(item.preTokens) : '?'
@@ -431,25 +513,27 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		pushSynthetic('Сжатие контекста', detail, ms)
 	}
 
-	items.forEach((item, idx) => {
-		if (!item || typeof item !== 'object') return
+	items.forEach((value, idx) => {
+		if (!value || typeof value !== 'object') return
+		const item = value as Record<string, any>
 		if (item.kind === 'thinking' || item.kind === 'assistant' || item.kind === 'tool') {
 			const ms = nextTime(item.ts)
 			const key = item.turnId || `item:${item.uuid || idx}`
 			if (group && group.key !== key) flushGroup()
-			if (!group) startGroup(key, ms)
-			group.created = Math.min(group.created, ms)
+			const activeGroup = group ?? (group = startGroup(key, ms))
+			activeGroup.created = Math.min(activeGroup.created, ms)
 			if (item.kind === 'thinking') {
-				if (String(item.text ?? '').trim()) group.blocks.push(reasoningBlock(item, ms))
-				group.completed = Math.max(group.completed, ms + 1)
+				if (String(item.text ?? '').trim())
+					activeGroup.blocks.push(reasoningBlock(item, ms))
+				activeGroup.completed = Math.max(activeGroup.completed, ms + 1)
 			} else if (item.kind === 'assistant') {
-				if (String(item.text ?? '').trim()) group.blocks.push(textBlock(item, ms))
-				group.completed = Math.max(group.completed, ms)
+				if (String(item.text ?? '').trim()) activeGroup.blocks.push(textBlock(item, ms))
+				activeGroup.completed = Math.max(activeGroup.completed, ms)
 			} else {
 				const block = toolBlock(item, ms)
-				group.blocks.push(block)
-				group.hasTool = true
-				group.completed = Math.max(group.completed, block.time.completed)
+				activeGroup.blocks.push(block)
+				activeGroup.hasTool = true
+				activeGroup.completed = Math.max(activeGroup.completed, block.time.completed)
 			}
 			return
 		}
@@ -473,7 +557,7 @@ export function convertSessionToOpenCode(parsed, options = {}) {
 		outcome: 'succeeded',
 	})
 
-	const info = {
+	const info: OpenCodeSessionInfo = {
 		id: sessionId,
 		projectID: String(options.projectID || '0'.repeat(40)),
 		model,

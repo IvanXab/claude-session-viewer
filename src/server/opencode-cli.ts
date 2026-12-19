@@ -4,16 +4,53 @@ import os from 'node:os'
 import path from 'node:path'
 import { DEFAULT_OPENCODE_MODEL_SPEC } from './opencode-format.js'
 
-let detectionCache = null
+export interface OpenCodeDetection {
+	available: boolean
+	bin: string | null
+	version: string
+}
 
-export function defaultOpenCodeModelSpec(env = process.env) {
+export interface OpenCodeProject {
+	id: string | null
+	directory: string
+}
+
+export interface OpenCodeDirectorySuggestion {
+	directory: string
+	project: OpenCodeProject | null
+}
+
+export interface OpenCodeImportOptions {
+	directory: string
+	bin?: string
+	env?: NodeJS.ProcessEnv
+	timeoutMs?: number
+	standalone?: boolean
+}
+
+export interface OpenCodeImportResult {
+	status: 'imported' | 'exists'
+	openCodeSessionId: string | null
+}
+
+interface DetectionCacheEntry {
+	at: number
+	key: string
+	value: OpenCodeDetection
+}
+
+let detectionCache: DetectionCacheEntry | null = null
+
+export function defaultOpenCodeModelSpec(env: NodeJS.ProcessEnv = process.env): string {
 	return String(
 		env.OPENCODE_MODEL || env.OPENCODE_IMPORT_MODEL || DEFAULT_OPENCODE_MODEL_SPEC,
 	).trim()
 }
 
-export function resolveOpenCodeBin(env = process.env) {
-	const candidates = []
+export function resolveOpenCodeBin(
+	env: NodeJS.ProcessEnv = process.env,
+): { bin: string; version: string } | null {
+	const candidates: string[] = []
 	if (env.OPENCODE_BIN) candidates.push(env.OPENCODE_BIN)
 	candidates.push('opencode')
 	candidates.push(path.join(os.homedir(), '.opencode', 'bin', 'opencode'))
@@ -32,7 +69,10 @@ export function resolveOpenCodeBin(env = process.env) {
 	return null
 }
 
-export function detectOpenCode(env = process.env, { force = false } = {}) {
+export function detectOpenCode(
+	env: NodeJS.ProcessEnv = process.env,
+	{ force = false }: { force?: boolean } = {},
+): OpenCodeDetection {
 	if (
 		!force &&
 		detectionCache &&
@@ -42,7 +82,7 @@ export function detectOpenCode(env = process.env, { force = false } = {}) {
 		return detectionCache.value
 	}
 	const detected = resolveOpenCodeBin(env)
-	const value = detected
+	const value: OpenCodeDetection = detected
 		? { available: true, ...detected }
 		: { available: false, bin: null, version: '' }
 	detectionCache = {
@@ -53,7 +93,10 @@ export function detectOpenCode(env = process.env, { force = false } = {}) {
 	return value
 }
 
-export function listOpenCodeProjects(bin, env = process.env) {
+export function listOpenCodeProjects(
+	bin: string,
+	env: NodeJS.ProcessEnv = process.env,
+): OpenCodeProject[] {
 	const res = spawnSync(bin, ['api', 'get', '/api/project'], {
 		encoding: 'utf8',
 		timeout: 15000,
@@ -61,11 +104,11 @@ export function listOpenCodeProjects(bin, env = process.env) {
 	})
 	if (res.error || res.status !== 0) return []
 	try {
-		const parsed = JSON.parse(res.stdout)
+		const parsed: unknown = JSON.parse(res.stdout)
 		if (!Array.isArray(parsed)) return []
-		return parsed
+		return (parsed as Array<Record<string, unknown>>)
 			.map((p) => ({
-				id: p.id || null,
+				id: p.id ? String(p.id) : null,
 				directory: String(p.canonical || p.worktree || ''),
 			}))
 			.filter((p) => p.directory)
@@ -74,9 +117,12 @@ export function listOpenCodeProjects(bin, env = process.env) {
 	}
 }
 
-export function resolveProjectDirectory(cwd, projects = []) {
+export function resolveProjectDirectory(
+	cwd: unknown,
+	projects: OpenCodeProject[] = [],
+): OpenCodeProject | null {
 	const target = path.resolve(String(cwd || ''))
-	let best = null
+	let best: OpenCodeProject | null = null
 	for (const project of projects) {
 		if (!project || !project.directory) continue
 		const dir = path.resolve(project.directory)
@@ -88,7 +134,7 @@ export function resolveProjectDirectory(cwd, projects = []) {
 	return best
 }
 
-export function findRepoRoot(dir) {
+export function findRepoRoot(dir: unknown): string | null {
 	if (!dir) return null
 	let cur = path.resolve(String(dir))
 	while (true) {
@@ -103,8 +149,12 @@ export function suggestOpenCodeDirectory({
 	cwds = [],
 	projects = [],
 	fallback = null,
-} = {}) {
-	const counts = new Map()
+}: {
+	cwds?: Array<string | null | undefined>
+	projects?: OpenCodeProject[]
+	fallback?: string | null
+} = {}): OpenCodeDirectorySuggestion {
+	const counts = new Map<string, number>()
 	for (const cwd of cwds) {
 		if (!cwd) continue
 		const project = resolveProjectDirectory(cwd, projects)
@@ -117,7 +167,7 @@ export function suggestOpenCodeDirectory({
 		dir = path.resolve(dir)
 		counts.set(dir, (counts.get(dir) || 0) + 1)
 	}
-	let bestDir = null
+	let bestDir: string | null = null
 	let bestCount = -1
 	for (const [dir, count] of counts) {
 		if (count > bestCount) {
@@ -142,7 +192,12 @@ export function suggestOpenCodeDirectory({
 	}
 }
 
-function cleanCliError(stderr, stdout, code, timedOut) {
+function cleanCliError(
+	stderr: string,
+	stdout: string,
+	code: number | null,
+	timedOut: boolean,
+): string {
 	if (timedOut) return 'OpenCode не ответил вовремя'
 	const lines = `${stderr || ''}\n${stdout || ''}`
 		.split('\n')
@@ -155,7 +210,10 @@ function cleanCliError(stderr, stdout, code, timedOut) {
 	return line.replace(/^Error:\s*/i, '')
 }
 
-export function importOpenCodeSession(exportData, options = {}) {
+export function importOpenCodeSession(
+	exportData: unknown,
+	options: OpenCodeImportOptions,
+): Promise<OpenCodeImportResult> {
 	const {
 		directory,
 		bin = 'opencode',
@@ -163,39 +221,44 @@ export function importOpenCodeSession(exportData, options = {}) {
 		timeoutMs = 180000,
 		standalone = false,
 	} = options
-	return new Promise((resolve, reject) => {
-		let tmpDir = null
+	return new Promise<OpenCodeImportResult>((resolve, reject) => {
+		let tmpDir: string | null = null
+		let sessionFile = ''
 		let settled = false
-		const finish = (fn, value) => {
+		const cleanup = () => {
+			if (!tmpDir) return
+			try {
+				fs.rmSync(tmpDir, { recursive: true, force: true })
+			} catch {}
+		}
+		const finishResolve = (value: OpenCodeImportResult) => {
 			if (settled) return
 			settled = true
-			if (tmpDir) {
-				try {
-					fs.rmSync(tmpDir, { recursive: true, force: true })
-				} catch {}
-			}
-			fn(value)
+			cleanup()
+			resolve(value)
+		}
+		const finishReject = (err: unknown) => {
+			if (settled) return
+			settled = true
+			cleanup()
+			reject(err)
 		}
 		try {
 			tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-viewer-opencode-'))
-			const file = path.join(tmpDir, 'session.json')
-			fs.writeFileSync(file, JSON.stringify(exportData), { mode: 0o600 })
+			sessionFile = path.join(tmpDir, 'session.json')
+			fs.writeFileSync(sessionFile, JSON.stringify(exportData), { mode: 0o600 })
 		} catch (err) {
-			return finish(reject, err)
+			finishReject(err)
+			return
 		}
-		const args = [
-			'session',
-			'import',
-			path.join(tmpDir, 'session.json'),
-			'--directory',
-			directory,
-		]
+		const args = ['session', 'import', sessionFile, '--directory', directory]
 		if (standalone) args.push('--standalone')
 		let child
 		try {
 			child = spawn(bin, args, { env, stdio: ['ignore', 'pipe', 'pipe'] })
 		} catch (err) {
-			return finish(reject, err)
+			finishReject(err)
+			return
 		}
 		let stdout = ''
 		let stderr = ''
@@ -206,31 +269,38 @@ export function importOpenCodeSession(exportData, options = {}) {
 				child.kill('SIGKILL')
 			} catch {}
 		}, timeoutMs)
-		child.stdout.on('data', (chunk) => {
+		child.stdout?.on('data', (chunk: Buffer) => {
 			stdout += chunk.toString('utf8')
 		})
-		child.stderr.on('data', (chunk) => {
+		child.stderr?.on('data', (chunk: Buffer) => {
 			stderr += chunk.toString('utf8')
 		})
-		child.on('error', (err) => {
+		child.on('error', (err: NodeJS.ErrnoException) => {
 			clearTimeout(timer)
-			if (err && err.code === 'ENOENT')
-				return finish(reject, new Error('OpenCode CLI не найден: ' + bin))
-			finish(reject, err)
+			if (err && err.code === 'ENOENT') {
+				finishReject(new Error('OpenCode CLI не найден: ' + bin))
+				return
+			}
+			finishReject(err)
 		})
 		child.on('close', (code) => {
 			clearTimeout(timer)
 			const combined = `${stdout}\n${stderr}`
 			const imported = stdout.match(/Imported session:\s*(\S+)/)
-			if (imported)
-				return finish(resolve, { status: 'imported', openCodeSessionId: imported[1] })
-			if (/Session already exists/i.test(combined)) {
-				return finish(resolve, {
-					status: 'exists',
-					openCodeSessionId: exportData?.info?.id || null,
-				})
+			if (imported) {
+				finishResolve({ status: 'imported', openCodeSessionId: imported[1] })
+				return
 			}
-			finish(reject, new Error(cleanCliError(stderr, stdout, code, timedOut)))
+			if (/Session already exists/i.test(combined)) {
+				const sessionId =
+					(exportData as { info?: { id?: string } } | null)?.info?.id || null
+				finishResolve({
+					status: 'exists',
+					openCodeSessionId: sessionId,
+				})
+				return
+			}
+			finishReject(new Error(cleanCliError(stderr, stdout, code, timedOut)))
 		})
 	})
 }

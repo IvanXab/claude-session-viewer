@@ -5,11 +5,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { Store, resolveRootPaths } from './store.js'
+import type { ArchiveRoot, SessionMeta } from './store.js'
 import {
 	convertSessionToOpenCode,
 	parseOpenCodeModel,
 	formatOpenCodeModel,
 } from './opencode-format.js'
+import type { OpenCodeModel } from './opencode-format.js'
 import {
 	defaultOpenCodeModelSpec,
 	detectOpenCode,
@@ -17,6 +19,7 @@ import {
 	listOpenCodeProjects,
 	suggestOpenCodeDirectory,
 } from './opencode-cli.js'
+import type { OpenCodeProject } from './opencode-cli.js'
 
 const HELP = [
 	'Экспорт сессий Claude Code в OpenCode',
@@ -49,8 +52,43 @@ const HELP = [
 	'',
 ].join('\n')
 
-function parseArgs(argv) {
-	const opts = {
+interface ExportCliOptions {
+	roots: string[]
+	sessions: string[]
+	directory: string
+	model: string
+	dryRun: boolean
+	out: string
+	json: boolean
+	help: boolean
+	paths: string[]
+}
+
+interface SelectedSession {
+	root: ArchiveRoot
+	meta: SessionMeta
+}
+
+interface ExportCliResult {
+	root: string
+	sessionId: string
+	title: string
+	openCodeSessionId: string | null
+	status: 'written' | 'imported' | 'exists' | 'error'
+	file?: string
+	error?: string
+}
+
+function errorMessage(err: unknown): string {
+	const message =
+		err && typeof err === 'object' && 'message' in err
+			? (err as { message?: unknown }).message
+			: null
+	return String(message || err)
+}
+
+function parseArgs(argv: string[]): ExportCliOptions {
+	const opts: ExportCliOptions = {
 		roots: [],
 		sessions: [],
 		directory: '',
@@ -87,14 +125,14 @@ function parseArgs(argv) {
 	return opts
 }
 
-function expandHome(p) {
+function expandHome(p: string): string {
 	if (!p) return p
 	if (p === '~') return os.homedir()
 	if (p.startsWith('~/')) return path.join(os.homedir(), p.slice(2))
 	return p
 }
 
-async function main() {
+async function main(): Promise<void> {
 	const opts = parseArgs(process.argv.slice(2))
 	if (opts.help) {
 		process.stdout.write(HELP)
@@ -110,7 +148,7 @@ async function main() {
 	const store = new Store(resolveRootPaths(opts.paths))
 	store.scanAll()
 
-	let selectedRoots
+	let selectedRoots: ArchiveRoot[]
 	if (opts.roots.length) {
 		selectedRoots = []
 		for (const value of opts.roots) {
@@ -133,11 +171,11 @@ async function main() {
 		selectedRoots = store.roots
 	}
 
-	let selected = []
+	const selected: SelectedSession[] = []
 	if (opts.sessions.length) {
-		const seenKeys = new Set()
+		const seenKeys = new Set<string>()
 		for (const token of opts.sessions) {
-			const matches = []
+			const matches: SelectedSession[] = []
 			for (const root of selectedRoots) {
 				for (const meta of root.sessions) {
 					if (meta.id === token || meta.id.startsWith(token)) matches.push({ root, meta })
@@ -161,13 +199,16 @@ async function main() {
 		}
 	}
 	selected.sort(
-		(a, b) => (Date.parse(a.meta.endedAt) || 0) - (Date.parse(b.meta.endedAt) || 0),
+		(a, b) =>
+			(Date.parse(a.meta.endedAt || '') || 0) - (Date.parse(b.meta.endedAt || '') || 0),
 	)
 
 	const env = process.env
 	const detected = detectOpenCode(env)
-	const projects = detected.available ? listOpenCodeProjects(detected.bin, env) : []
-	let directory
+	const projects = detected.available
+		? listOpenCodeProjects(detected.bin || 'opencode', env)
+		: []
+	let directory: string
 	if (opts.directory) {
 		directory = path.resolve(expandHome(opts.directory))
 	} else {
@@ -179,7 +220,7 @@ async function main() {
 		directory = suggestion.directory
 	}
 	if (!opts.dryRun) {
-		let stat = null
+		let stat: fs.Stats | null = null
 		try {
 			stat = fs.statSync(directory)
 		} catch {
@@ -200,11 +241,11 @@ async function main() {
 	}
 
 	const modelInput = opts.model || defaultOpenCodeModelSpec(env)
-	const model = parseOpenCodeModel(modelInput)
-	const project =
+	const model: OpenCodeModel = parseOpenCodeModel(modelInput)
+	const project: OpenCodeProject | null =
 		projects.find((p) => p.directory && path.resolve(p.directory) === directory) || null
 
-	const results = []
+	const results: ExportCliResult[] = []
 	if (opts.dryRun) {
 		const outDir = path.resolve(expandHome(opts.out || 'opencode-export'))
 		fs.mkdirSync(outDir, { recursive: true })
@@ -229,7 +270,7 @@ async function main() {
 		}
 	} else {
 		for (const { root, meta } of selected) {
-			const item = {
+			const item: ExportCliResult = {
 				root: root.id,
 				sessionId: meta.id,
 				title: meta.title,
@@ -247,7 +288,7 @@ async function main() {
 				item.openCodeSessionId = payload.info.id
 				const imported = await importOpenCodeSession(payload, {
 					directory,
-					bin: detected.bin,
+					bin: detected.bin || 'opencode',
 					env,
 					standalone: env.OPENCODE_IMPORT_STANDALONE === '1',
 				})
@@ -255,7 +296,7 @@ async function main() {
 					item.openCodeSessionId = imported.openCodeSessionId
 				item.status = imported.status === 'exists' ? 'exists' : 'imported'
 			} catch (err) {
-				item.error = err?.message || String(err)
+				item.error = errorMessage(err)
 			}
 			results.push(item)
 		}
@@ -307,9 +348,9 @@ async function main() {
 	if (summary.failed > 0) process.exitCode = 1
 }
 
-function runCli() {
+function runCli(): void {
 	main().catch((err) => {
-		console.error(err?.message || err)
+		console.error(errorMessage(err))
 		process.exitCode = 1
 	})
 }

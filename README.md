@@ -20,19 +20,21 @@ npm install
 npm start
 ```
 
-`npm start` собирает клиент в `public/` и запускает сервер. Откройте в браузере: **http://127.0.0.1:4173**
+`npm start` собирает клиент в `public/`, компилирует сервер в `dist/server/` и запускает сервер. Откройте в браузере: **http://127.0.0.1:4173**
 
 Требуется Node.js 20.19+ (проверено на Node 24).
 
 ### Разработка клиента
 
 ```bash
-npm run dev:api   # API-сервер на http://127.0.0.1:4173
+npm run dev:api   # API-сервер на http://127.0.0.1:4173 с tsx watch (перезапуск при изменениях)
 npm run dev       # Vite dev-сервер на http://127.0.0.1:5173 (проксирует /api на 127.0.0.1:4173 или $PORT)
-npm run build     # проверка типов (клиент + тесты) и сборка клиента в public/
-npm run typecheck # только проверка типов (vue-tsc)
+npm run build     # проверка типов (клиент, тесты, сервер), сборка клиента в public/ и сервера в dist/server/
+npm run typecheck # только проверка типов (vue-tsc и tsc)
 npm run format    # форматирование кода Prettier
 ```
+
+Серверный код написан на TypeScript и компилируется в `dist/server/` через `tsc` (команда `npm run build:server`). Для прямого запуска `node server.js` или `node export-opencode.js` сервер должен быть собран; `npm run export:opencode` собирает его автоматически.
 
 ### Свои каталоги и порт
 
@@ -135,13 +137,15 @@ node export-opencode.js --root legalcrm-backup-1 --model opencode-go/claude-haik
 ## Структура проекта
 
 ```
-server.js                  точка входа сервера (тонкая обёртка)
-export-opencode.js         точка входа CLI-экспорта (тонкая обёртка)
-src/server/server.js       HTTP-сервер и REST API (без зависимостей)
-src/server/export-opencode.js CLI-экспорт сессий в OpenCode / JSON-файлы
-src/server/store.js        сканирование архивов, парсинг .jsonl, поиск
-src/server/opencode-format.js конвертер транскрипта Claude Code → формат OpenCode V2
-src/server/opencode-cli.js поиск CLI OpenCode, проектов и запуск session import
+server.js                  точка входа сервера (запускает dist/server/server.js)
+export-opencode.js         точка входа CLI-экспорта (запускает dist/server/export-opencode.js)
+src/server/server.ts       HTTP-сервер и REST API (без runtime-зависимостей)
+src/server/export-opencode.ts CLI-экспорт сессий в OpenCode / JSON-файлы
+src/server/store.ts        сканирование архивов, парсинг .jsonl, поиск
+src/server/opencode-format.ts конвертер транскрипта Claude Code → формат OpenCode V2
+src/server/opencode-cli.ts поиск CLI OpenCode, проектов и запуск session import
+tsconfig.server.json       компиляция серверного TypeScript в dist/server
+dist/server/               собранный серверный JS (генерируется tsc)
 src/client/index.html          HTML-оболочка Vite
 src/client/src/App.vue         корневой компонент и hash-роутинг
 src/client/src/components/     компоненты Vue: ui/, layout/, home/, memory/, session/, search/, export/
@@ -151,7 +155,7 @@ src/client/src/markdown.ts     безопасный рендер Markdown
 src/client/src/styles.css      глобальные стили (темы, база, общие примитивы; стили компонентов — в их <style scoped>)
 src/client/src/assets/logo.svg логотип проекта (фавикон, интерфейс, README)
 public/                    собранный клиент (генерируется vite build)
-test/                      тесты Vitest (парсер, поиск, API, Markdown, клиент, экспорт)
+test/                      тесты Vitest (парсер, поиск, API, Markdown, клиент, экспорт, точки входа)
 ```
 
 ## Безопасность и ограничения
@@ -169,4 +173,4 @@ test/                      тесты Vitest (парсер, поиск, API, Mar
 npm test
 ```
 
-31 тест на Vitest: парсер и поиск по архивам, HTTP API, Markdown-рендер, конвертер в формат OpenCode, потоковый импорт через подменный CLI (реальный OpenCode при тестах не изменяется), клиентские утилиты, компоненты Vue и интеграционные сценарии приложения. Перед запуском тестов клиент собирается (`pretest`).
+34 теста на Vitest: парсер и поиск по архивам, HTTP API, Markdown-рендер, конвертер в формат OpenCode, потоковый импорт через подменный CLI (реальный OpenCode при тестах не изменяется), клиентские утилиты, компоненты Vue, интеграционные сценарии приложения и smoke-тесты корневых точек входа и запуска из `dist/server`. Перед запуском тестов собираются клиент и сервер (`pretest`).

@@ -4,6 +4,30 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { Store, resolveRootPaths } from '../src/server/store.js'
+import type {
+	CompactItem,
+	SystemItem,
+	TimelineItem,
+	ToolItem,
+	ToolResult,
+	UserItem,
+} from '../src/server/store.js'
+
+function requireFound<T>(value: T | undefined | null, what: string): T {
+	if (value == null) throw new Error(`${what} not found`)
+	return value
+}
+
+function findTool(items: TimelineItem[], id: string): ToolItem {
+	return requireFound(
+		items.find((item): item is ToolItem => item.kind === 'tool' && item.id === id),
+		`tool ${id}`,
+	)
+}
+
+function requireToolResult(tool: ToolItem): ToolResult {
+	return requireFound(tool.result, `result of ${tool.id}`)
+}
 
 function expectStatus(fn: () => unknown, status: number): void {
 	let caught: unknown
@@ -284,7 +308,10 @@ test('scan builds root summary, memory and session metadata', () => {
 	])
 	expect(data.memory.map((m) => m.name)).toEqual(['MEMORY.md', 'rule.md'])
 
-	const a = data.sessions.find((s) => s.id === fixture.sessionA)
+	const a = requireFound(
+		data.sessions.find((s) => s.id === fixture.sessionA),
+		'session A',
+	)
 	expect(a.title).toBe('Пользовательский заголовок')
 	expect(a.aiTitle).toBe('AI заголовок')
 	expect(a.firstPrompt).toBe('Найди иголку в стоге')
@@ -298,7 +325,10 @@ test('scan builds root summary, memory and session metadata', () => {
 	expect(a.startedAt).toBe('2026-10-01T10:00:01.000Z')
 	expect(a.endedAt).toBe('2026-10-01T10:00:14.000Z')
 
-	const c = data.sessions.find((s) => s.id === fixture.sessionC)
+	const c = requireFound(
+		data.sessions.find((s) => s.id === fixture.sessionC),
+		'session C',
+	)
 	expect(c.title).toBe('Без заголовка')
 	fs.rmSync(fixture.dir, { recursive: true, force: true })
 })
@@ -323,34 +353,48 @@ test('getSession pairs tool calls with results and extracts media', () => {
 		'system',
 	])
 
-	const user = items[0]
+	const user = items[0] as UserItem
+	expect(user.kind).toBe('user')
 	expect(user.uuid).toBe('u-1')
 	expect(user.text).toMatch(/Найди иголку/)
-	const bash = items.find((i) => i.kind === 'tool' && i.id === 'toolu_1')
+	const bash = findTool(items, 'toolu_1')
 	expect(bash.name).toBe('Bash')
-	expect(bash.result.uuid).toBe('u-result-1')
-	expect(bash.result.isError).toBe(false)
-	expect(bash.result.persisted.file).toBe('toolu_1.txt')
-	expect(bash.result.persisted.sizeLabel).toBe('12KB')
-	expect(bash.result.persisted.available).toBe(true)
-	expect(bash.result.text).toMatch(/фрагмент вывода/)
-	const edit = items.find((i) => i.kind === 'tool' && i.id === 'toolu_2')
+	const bashResult = requireToolResult(bash)
+	expect(bashResult.uuid).toBe('u-result-1')
+	expect(bashResult.isError).toBe(false)
+	expect(bashResult.persisted?.file).toBe('toolu_1.txt')
+	expect(bashResult.persisted?.sizeLabel).toBe('12KB')
+	expect(bashResult.persisted?.available).toBe(true)
+	expect(bashResult.text).toMatch(/фрагмент вывода/)
+	const edit = findTool(items, 'toolu_2')
 	expect(edit.input.old_string).toBe('oldValue')
-	expect(edit.result.text).toBe('ok')
+	expect(requireToolResult(edit).text).toBe('ok')
 
-	const read = items.find((i) => i.kind === 'tool' && i.id === 'toolu_3')
-	expect(read.result.media.length).toBe(1)
-	expect(read.result.media[0].type).toBe('image')
-	const media = store.getMedia('backup-test', fixture.sessionA, read.result.media[0].id)
+	const read = findTool(items, 'toolu_3')
+	const readResult = requireToolResult(read)
+	expect(readResult.media.length).toBe(1)
+	const mediaRef = requireFound(readResult.media[0], 'media ref')
+	expect(mediaRef.type).toBe('image')
+	if (mediaRef.type === 'link') throw new Error('expected attachment')
+	const media = requireFound(
+		store.getMedia('backup-test', fixture.sessionA, mediaRef.id),
+		'media',
+	)
 	expect(media.mediaType).toBe('image/png')
 	expect(media.base64).toBe(fixture.pngBase64)
 
-	const compact = items.find((i) => i.kind === 'compact')
+	const compact = requireFound(
+		items.find((item): item is CompactItem => item.kind === 'compact'),
+		'compact',
+	)
 	expect(compact.preTokens).toBe(1000)
 	expect(compact.postTokens).toBe(200)
 	expect(compact.trigger).toBe('auto')
 
-	const sys = items.find((i) => i.kind === 'system')
+	const sys = requireFound(
+		items.find((item): item is SystemItem => item.kind === 'system'),
+		'system',
+	)
 	expect(sys.command).toBe('status')
 	expect(sys.subtype).toBe('local_command')
 	expect(items.some((i) => i.uuid === 'sys-noise')).toBe(false)
