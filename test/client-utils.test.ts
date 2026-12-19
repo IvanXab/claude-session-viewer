@@ -1,15 +1,7 @@
 import { test, expect } from 'vitest'
 
 import { parseRoute } from '@/router'
-import {
-	cleanUserText,
-	fmtBytes,
-	fmtCost,
-	isHttpUrl,
-	plural,
-	previewText,
-	shortPath,
-} from '@/utils/format'
+import { cleanUserText, fmtBytes, fmtCost, isHttpUrl, plural, previewText, shortPath } from '@/utils/format'
 import { toolIconName, toolSummary } from '@/utils/tool'
 import type { ToolItem } from '@/types'
 
@@ -46,9 +38,7 @@ test('formatting helpers match Russian UI rules', () => {
 	expect(fmtCost(null)).toBe('')
 	expect(fmtBytes(1024)).toBe('1,0 КБ')
 	expect(shortPath('/a/b/c/d', 2)).toBe('…/c/d')
-	expect(cleanUserText('<pasted_content id="x">\nПривет\n</pasted_content>')).toBe(
-		'Привет',
-	)
+	expect(cleanUserText('<pasted_content id="x">\nПривет\n</pasted_content>')).toBe('Привет')
 	expect(previewText('# Заголовок\n\n**текст**')).toBe('Заголовок текст')
 	expect(isHttpUrl('https://example.com')).toBe(true)
 	expect(isHttpUrl('http://example.com')).toBe(true)
@@ -69,25 +59,17 @@ function tool(overrides: Partial<ToolItem>): ToolItem {
 }
 
 test('toolSummary and toolIconName cover built-in tools', () => {
-	expect(
-		toolSummary(tool({ name: 'Bash', input: { description: 'Список файлов' } })),
-	).toBe('Список файлов')
-	expect(toolSummary(tool({ name: 'Bash', input: { command: 'ls -la\npwd' } }))).toBe(
-		'ls -la',
+	expect(toolSummary(tool({ name: 'Bash', input: { description: 'Список файлов' } }))).toBe('Список файлов')
+	expect(toolSummary(tool({ name: 'Bash', input: { command: 'ls -la\npwd' } }))).toBe('ls -la')
+	expect(toolSummary(tool({ name: 'Read', input: { file_path: '/repo/a.ts', offset: 10, limit: 5 } }))).toBe(
+		'/repo/a.ts · строки 10–14',
 	)
-	expect(
-		toolSummary(
-			tool({ name: 'Read', input: { file_path: '/repo/a.ts', offset: 10, limit: 5 } }),
-		),
-	).toBe('/repo/a.ts · строки 10–14')
-	expect(
-		toolSummary(
-			tool({ name: 'Edit', input: { file_path: '/repo/a.ts', replace_all: true } }),
-		),
-	).toBe('/repo/a.ts · все вхождения')
-	expect(
-		toolSummary(tool({ name: 'WebFetch', input: { url: 'https://example.com' } })),
-	).toBe('https://example.com')
+	expect(toolSummary(tool({ name: 'Edit', input: { file_path: '/repo/a.ts', replace_all: true } }))).toBe(
+		'/repo/a.ts · все вхождения',
+	)
+	expect(toolSummary(tool({ name: 'WebFetch', input: { url: 'https://example.com' } }))).toBe(
+		'https://example.com',
+	)
 	expect(toolSummary(tool({ name: 'ExitPlanMode' }))).toBe('план реализации')
 	expect(toolIconName('Bash')).toBe('terminal')
 	expect(toolIconName('UnknownTool')).toBe('wrench')

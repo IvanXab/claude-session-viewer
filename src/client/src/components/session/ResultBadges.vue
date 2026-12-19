@@ -25,13 +25,7 @@ const toolFileUrl = computed(() =>
 <template>
 	<span v-if="isError" class="badge badge-err">Ошибка</span>
 	<template v-if="hasPersisted">
-		<a
-			v-if="persistedAvailable"
-			class="badge badge-link"
-			:href="toolFileUrl"
-			target="_blank"
-			rel="noopener"
-		>
+		<a v-if="persistedAvailable" class="badge badge-link" :href="toolFileUrl" target="_blank" rel="noopener">
 			<AppIcon name="external" /><span>Полный вывод ({{ persistedSize }})</span>
 		</a>
 		<span v-else class="badge">

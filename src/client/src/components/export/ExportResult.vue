@@ -15,15 +15,14 @@ const resultItems = computed(() => {
 	if (Array.isArray(props.summary.results) && props.summary.results.length) {
 		return props.summary.results
 	}
+
 	return props.dialog.items
 })
 const resultErrors = computed(() => resultItems.value.filter((i) => i.status === 'error'))
-const singleItem = computed(() =>
-	props.dialog.kind === 'session' ? (resultItems.value[0] ?? null) : null,
-)
+const singleItem = computed(() => (props.dialog.kind === 'session' ? (resultItems.value[0] ?? null) : null))
+
 const resultHeading = computed(() => {
-	if (resultErrors.value.length || props.summary.failed)
-		return 'Импорт завершён с ошибками'
+	if (resultErrors.value.length || props.summary.failed) return 'Импорт завершён с ошибками'
 	if (!props.summary.imported) {
 		if (props.dialog.kind === 'session') return 'Сессия уже была импортирована ранее'
 		if (props.dialog.kind === 'all') return 'Все сессии уже были импортированы ранее'
@@ -56,9 +55,7 @@ const elapsedLabel = computed(() => {
 		</div>
 		<div class="export-hint" style="margin-top: 10px">
 			Проект OpenCode: <code>{{ summary.directory || dialog.directory || '' }}</code>
-			<template v-if="!summary.project">
-				· новый или неизвестный существующему списку</template
-			>
+			<template v-if="!summary.project"> · новый или неизвестный существующему списку</template>
 		</div>
 		<div
 			v-if="dialog.kind === 'session' && singleItem && singleItem.status === 'imported'"
@@ -66,10 +63,7 @@ const elapsedLabel = computed(() => {
 		>
 			Сессия в OpenCode: <code>{{ singleItem.openCodeSessionId || '' }}</code>
 		</div>
-		<div
-			v-if="dialog.kind === 'session' && singleItem && singleItem.status === 'exists'"
-			class="export-hint"
-		>
+		<div v-if="dialog.kind === 'session' && singleItem && singleItem.status === 'exists'" class="export-hint">
 			Эта сессия уже была импортирована ранее — повторный импорт ничего не меняет.
 		</div>
 		<div v-if="dialog.kind !== 'session' && summary.imported" class="export-hint">
@@ -84,9 +78,7 @@ const elapsedLabel = computed(() => {
 		<div v-if="elapsedLabel" class="export-hint">Время импорта: {{ elapsedLabel }}</div>
 	</div>
 	<div class="modal-actions">
-		<button class="btn btn-accent" type="button" @click="closeExportDialog()">
-			Готово
-		</button>
+		<button class="btn btn-accent" type="button" @click="closeExportDialog()">Готово</button>
 	</div>
 </template>
 

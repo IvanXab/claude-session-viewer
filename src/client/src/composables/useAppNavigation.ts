@@ -14,15 +14,13 @@ import { showToast } from '@/composables/useToast'
 import { useViewState } from '@/composables/useViewState'
 
 export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
-	const { roots, defaultRoot, currentRoot, rootData, refreshing, loadState, loadRoot } =
-		useArchives()
+	const { roots, defaultRoot, currentRoot, rootData, refreshing, loadState, loadRoot } = useArchives()
 	const { route, routeTick, startRouter, stopRouter } = useRouter()
 	const { setCurrentSession } = useSessions()
 	const { filter } = useSessionFilter()
 	const { ensureSelectionRoot, pruneSelection } = useSelection()
 	const { dialog, closeExportDialog } = useExport()
-	const { view, viewNonce, showToTop, setView, onMainScroll, scrollToTop } =
-		useViewState(mainRef)
+	const { view, viewNonce, showToTop, setView, onMainScroll, scrollToTop } = useViewState(mainRef)
 
 	let routeSeq = 0
 	let lastRouteName: string | null = null
@@ -32,6 +30,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 		const seq = ++routeSeq
 		const currentRoute = route.value
 		if (currentRoute.name === 'boot') return
+
 		const prevName = lastRouteName
 		lastRouteName = currentRoute.name
 		if (dialog.value && !dialog.value.busy) closeExportDialog(true)
@@ -45,11 +44,8 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 		setCurrentSession(null)
 
 		let rootId: string | null = null
-		if (
-			currentRoute.name === 'home' ||
-			currentRoute.name === 'session' ||
-			currentRoute.name === 'memory'
-		) {
+
+		if (currentRoute.name === 'home' || currentRoute.name === 'session' || currentRoute.name === 'memory') {
 			rootId = currentRoute.rootId
 		} else if (currentRoute.name === 'search') {
 			rootId =
@@ -57,7 +53,9 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 					? currentRoute.scope
 					: currentRoot.value || defaultRoot.value
 		}
+
 		if (!rootId) rootId = defaultRoot.value || roots.value[0]?.id || null
+
 		if (!rootId) {
 			setView({
 				kind: 'error',
@@ -66,6 +64,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 			})
 			return
 		}
+
 		if (!roots.value.some((r) => r.id === rootId)) {
 			setView({
 				kind: 'error',
@@ -83,6 +82,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 		}
 
 		let loadedData: RootData
+
 		try {
 			loadedData = await loadRoot(rootId)
 		} catch (err) {
@@ -94,15 +94,19 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 			})
 			return
 		}
+
 		if (seq !== routeSeq) return
 		pruneSelection()
 
 		if (currentRoute.name === 'session') {
 			const sessionId = currentRoute.sessionId
+
 			if (!hasCachedSession(rootId, sessionId)) {
 				setView({ kind: 'loading', text: 'Загрузка сессии…' })
 			}
+
 			let sessionData: SessionData
+
 			try {
 				sessionData = await fetchSession(rootId, sessionId)
 			} catch (err) {
@@ -115,6 +119,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 				})
 				return
 			}
+
 			if (seq !== routeSeq) return
 			setCurrentSession(sessionData)
 			setView({
@@ -129,6 +134,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 
 		if (currentRoute.name === 'memory') {
 			const file = (loadedData.memory || []).find((f) => f.name === currentRoute.file)
+
 			if (!file) {
 				setView({
 					kind: 'error',
@@ -137,6 +143,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 				})
 				return
 			}
+
 			setView({
 				kind: 'memory',
 				rootId,
@@ -150,6 +157,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 		if (currentRoute.name === 'search') {
 			const q = (currentRoute.q || '').trim()
 			const scope = currentRoute.scope || 'all'
+
 			setView({
 				kind: 'search',
 				rootId,
@@ -159,6 +167,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 				tooShort: false,
 				data: null,
 			})
+
 			if (q.length < 2) {
 				setView({
 					kind: 'search',
@@ -171,6 +180,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 				})
 				return
 			}
+
 			try {
 				const result = await fetchSearch(q, scope, 300)
 				if (seq !== routeSeq) return
@@ -187,6 +197,7 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 				if (seq !== routeSeq) return
 				setView({ kind: 'error', title: 'Ошибка поиска', message: errorMessage(err) })
 			}
+
 			return
 		}
 
@@ -196,7 +207,9 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 	async function refreshCurrentRoot(): Promise<void> {
 		const rootId = currentRoot.value
 		if (!rootId || refreshing.value) return
+
 		refreshing.value = true
+
 		try {
 			const data = await loadRoot(rootId, { force: true })
 			await handleRoute()
@@ -213,12 +226,14 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 	watchEffect(() => {
 		const v = view.value
 		if (v.kind === 'loading') return
+
 		let title = 'Просмотр сессий'
 		if (v.kind === 'error') title = 'Ошибка — Просмотр сессий'
 		else if (v.kind === 'home') title = `${v.data.root.name} — Просмотр сессий`
 		else if (v.kind === 'session') title = `${v.data.meta.title} — Просмотр сессий`
 		else if (v.kind === 'memory') title = `${v.file.name} — Память`
 		else if (v.kind === 'search') title = `Поиск: ${v.q} — Просмотр сессий`
+
 		document.title = title
 	})
 
@@ -228,12 +243,14 @@ export function useAppNavigation(mainRef: Ref<HTMLElement | null>) {
 
 	onMounted(async () => {
 		startRouter()
+
 		try {
 			await loadState()
 		} catch (err) {
 			setView({ kind: 'error', title: 'Сервер недоступен', message: errorMessage(err) })
 			return
 		}
+
 		ready = true
 		await handleRoute()
 	})

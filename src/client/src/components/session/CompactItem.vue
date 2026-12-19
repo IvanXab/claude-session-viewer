@@ -17,6 +17,7 @@ const label = computed(() => {
 	}
 	if (props.item.trigger === 'auto') bits.push('автоматически')
 	else if (props.item.trigger === 'manual') bits.push('вручную')
+
 	return bits.join(' · ')
 })
 </script>

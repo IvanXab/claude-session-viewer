@@ -7,53 +7,50 @@ function cssEscape(value: string): string {
 	return value.replace(/["\\]/g, '\\$&')
 }
 
-export function useTimelineFocus(
-	timelineRef: Ref<HTMLElement | null>,
-	toolCards: ToolCardsContext,
-) {
+export function useTimelineFocus(timelineRef: Ref<HTMLElement | null>, toolCards: ToolCardsContext) {
 	let flashTimer: ReturnType<typeof setTimeout> | null = null
 	let flashTarget: HTMLElement | null = null
 
 	function locate(atUuid: string | null, toolId: string | null): HTMLElement | null {
 		const root = timelineRef.value
 		if (!root) return null
+
 		if (toolId) {
-			const byTool = root.querySelector<HTMLElement>(
-				`.item[data-tool-id="${cssEscape(toolId)}"]`,
-			)
+			const byTool = root.querySelector<HTMLElement>(`.item[data-tool-id="${cssEscape(toolId)}"]`)
 			if (byTool) return byTool
 		}
+
 		if (atUuid) {
-			const byUuid = root.querySelector<HTMLElement>(
-				`.item[data-uuid="${cssEscape(atUuid)}"]`,
-			)
+			const byUuid = root.querySelector<HTMLElement>(`.item[data-uuid="${cssEscape(atUuid)}"]`)
 			if (byUuid) return byUuid
-			const byResult = root.querySelector<HTMLElement>(
-				`.item[data-result-uuid="${cssEscape(atUuid)}"]`,
-			)
+
+			const byResult = root.querySelector<HTMLElement>(`.item[data-result-uuid="${cssEscape(atUuid)}"]`)
 			if (byResult) return byResult
 		}
+
 		return null
 	}
 
-	async function focusTarget(
-		atUuid: string | null,
-		toolId: string | null,
-	): Promise<void> {
+	async function focusTarget(atUuid: string | null, toolId: string | null): Promise<void> {
 		let target = locate(atUuid, toolId)
 		if (!target) return
+
 		const targetToolId = target.dataset.toolId
+
 		if (targetToolId && !toolCards.isOpen(targetToolId)) {
 			toolCards.openTool(targetToolId)
 			await nextTick()
 			target = locate(atUuid, toolId) ?? target
 		}
+
 		target.scrollIntoView({ block: 'center', behavior: 'auto' })
 		if (flashTarget && flashTarget !== target) flashTarget.classList.remove('flash')
+
 		target.classList.remove('flash')
 		void target.offsetWidth
 		target.classList.add('flash')
 		flashTarget = target
+
 		if (flashTimer !== null) clearTimeout(flashTimer)
 		flashTimer = setTimeout(() => {
 			target?.classList.remove('flash')

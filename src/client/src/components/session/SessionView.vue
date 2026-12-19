@@ -17,8 +17,7 @@ const props = defineProps<{
 }>()
 
 type TimelineRow =
-	| { kind: 'day'; key: string; ts: string | null }
-	| { kind: 'item'; key: string; item: TimelineItemType }
+	{ kind: 'day'; key: string; ts: string | null } | { kind: 'item'; key: string; item: TimelineItemType }
 
 const { currentRootData } = useArchives()
 const { openExportDialog } = useExport()
@@ -26,13 +25,9 @@ const { openExportDialog } = useExport()
 const meta = computed(() => props.session.meta)
 const items = computed(() => props.session.items)
 const rootName = computed(() => currentRootData.value?.root.name || props.rootId)
-const rawUrl = computed(
-	() => `/api/roots/${enc(props.rootId)}/sessions/${enc(meta.value.id)}/raw`,
-)
+const rawUrl = computed(() => `/api/roots/${enc(props.rootId)}/sessions/${enc(meta.value.id)}/raw`)
 const altTitle = computed(() =>
-	meta.value.aiTitle &&
-	meta.value.customTitle &&
-	meta.value.aiTitle !== meta.value.customTitle
+	meta.value.aiTitle && meta.value.customTitle && meta.value.aiTitle !== meta.value.customTitle
 		? meta.value.aiTitle
 		: '',
 )
@@ -49,20 +44,25 @@ const { focusTarget } = useTimelineFocus(timelineRef, toolCards)
 const rows = computed<TimelineRow[]>(() => {
 	const out: TimelineRow[] = []
 	let lastDay = ''
+
 	items.value.forEach((item, index) => {
 		const key = item.ts ? dayKey(item.ts) : ''
+
 		if (key && key !== lastDay) {
 			out.push({ kind: 'day', key: `day-${key}-${index}`, ts: item.ts })
 			lastDay = key
 		}
+
 		const discriminator = item.kind === 'tool' ? item.id : (item.uuid ?? 'item')
 		out.push({ kind: 'item', key: `${item.kind}-${discriminator}-${index}`, item })
 	})
+
 	return out
 })
 
 function scheduleFocus(): void {
 	if (!props.at && !props.tool) return
+
 	requestAnimationFrame(() => {
 		void focusTarget(props.at, props.tool)
 	})
@@ -95,10 +95,7 @@ watch(
 				>
 				<span class="mchip">
 					<AppIcon name="message" />
-					<span
-						>{{ meta.userTurns }}
-						{{ plural(meta.userTurns, 'запрос', 'запроса', 'запросов') }}</span
-					>
+					<span>{{ meta.userTurns }} {{ plural(meta.userTurns, 'запрос', 'запроса', 'запросов') }}</span>
 				</span>
 				<span class="mchip">
 					<AppIcon name="sparkles" />
@@ -117,11 +114,7 @@ watch(
 				<span v-if="meta.costUSD != null" class="mchip mchip-cost">
 					<AppIcon name="dollar" /><span>{{ fmtCost(meta.costUSD) }}</span>
 				</span>
-				<span
-					v-if="meta.models && meta.models.length"
-					class="mchip mchip-mono"
-					title="Модель"
-				>
+				<span v-if="meta.models && meta.models.length" class="mchip mchip-mono" title="Модель">
 					{{ meta.models.join(', ') }}
 				</span>
 				<span v-if="meta.gitBranch" class="mchip">
@@ -133,12 +126,7 @@ watch(
 			</div>
 		</header>
 		<div class="toolbar" id="session-toolbar">
-			<button
-				class="btn"
-				type="button"
-				:hidden="!toolItems.length"
-				@click="toggleAllTools"
-			>
+			<button class="btn" type="button" :hidden="!toolItems.length" @click="toggleAllTools">
 				<AppIcon :name="anyClosed ? 'chevronsDown' : 'chevronsUp'" />
 				<span>{{ anyClosed ? 'Развернуть инструменты' : 'Свернуть инструменты' }}</span>
 			</button>
@@ -160,21 +148,11 @@ watch(
 			>
 				<AppIcon name="upload" /><span>В OpenCode</span>
 			</button>
-			<a
-				class="btn"
-				:href="rawUrl"
-				target="_blank"
-				rel="noopener"
-				title="Открыть исходный файл .jsonl"
-			>
+			<a class="btn" :href="rawUrl" target="_blank" rel="noopener" title="Открыть исходный файл .jsonl">
 				<AppIcon name="fileCode" /><span>.jsonl</span>
 			</a>
 		</div>
-		<div
-			ref="timelineRef"
-			class="timeline"
-			:class="{ 'hide-thinking': !thinkingVisible }"
-		>
+		<div ref="timelineRef" class="timeline" :class="{ 'hide-thinking': !thinkingVisible }">
 			<template v-for="row in rows" :key="row.key">
 				<div v-if="row.kind === 'day'" class="day-sep">
 					<span>{{ fmtDayLong(row.ts) }}</span>

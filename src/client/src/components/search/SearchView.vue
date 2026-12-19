@@ -22,9 +22,7 @@ const normalizedScope = computed(() => props.scope || 'all')
 const dataRef = computed(() => props.data)
 const { groups, metaLine } = useSearchResults(dataRef)
 
-const rootLabel = computed(
-	() => roots.value.find((r) => r.id === props.rootId)?.name || props.rootId,
-)
+const rootLabel = computed(() => roots.value.find((r) => r.id === props.rootId)?.name || props.rootId)
 const backHref = computed(() => `#/root/${enc(props.rootId)}`)
 
 function searchHref(scope: string): string {
@@ -39,6 +37,7 @@ function hitHref(g: SearchGroup, hit: SearchHit): string {
 	const params: string[] = []
 	if (hit.uuid) params.push(`at=${enc(hit.uuid)}`)
 	if (hit.toolUseId) params.push(`tool=${enc(hit.toolUseId)}`)
+
 	return `${sessionHref(g)}${params.length ? '?' + params.join('&') : ''}`
 }
 
@@ -71,29 +70,17 @@ function hitKindLabel(hit: SearchHit): string {
 		<div class="eyebrow">Поиск по тексту</div>
 		<h1>{{ q ? `«${q}»` : 'Поиск' }}</h1>
 		<div class="search-toolbar">
-			<a
-				class="btn"
-				:class="{ active: normalizedScope === rootId }"
-				:href="searchHref(rootId)"
-			>
+			<a class="btn" :class="{ active: normalizedScope === rootId }" :href="searchHref(rootId)">
 				<AppIcon name="folder" /><span>{{ rootLabel }}</span>
 			</a>
-			<a
-				class="btn"
-				:class="{ active: normalizedScope === 'all' }"
-				:href="searchHref('all')"
-			>
+			<a class="btn" :class="{ active: normalizedScope === 'all' }" :href="searchHref('all')">
 				<AppIcon name="layers" /><span>Все хранилища</span>
 			</a>
 			<span class="spacer"></span>
-			<a class="btn" :href="backHref"
-				><AppIcon name="arrowLeft" /><span>К хранилищу</span></a
-			>
+			<a class="btn" :href="backHref"><AppIcon name="arrowLeft" /><span>К хранилищу</span></a>
 		</div>
 		<div id="search-body">
-			<div v-if="loading" class="loading">
-				<span class="spinner"></span><span>Ищем по тексту…</span>
-			</div>
+			<div v-if="loading" class="loading"><span class="spinner"></span><span>Ищем по тексту…</span></div>
 			<EmptyState
 				v-else-if="tooShort"
 				icon="search"

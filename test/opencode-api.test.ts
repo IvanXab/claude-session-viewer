@@ -11,6 +11,7 @@ function makeFixture() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-viewer-oc-api-'))
 	const rootDir = path.join(dir, 'root')
 	const projectDir = path.join(dir, 'project')
+
 	fs.mkdirSync(rootDir, { recursive: true })
 	fs.mkdirSync(projectDir, { recursive: true })
 
@@ -98,6 +99,7 @@ process.exit(2);
 
 async function readNdjson(res: Response): Promise<Array<Record<string, any>>> {
 	const text = await res.text()
+
 	return text
 		.split('\n')
 		.map((l) => l.trim())
@@ -108,8 +110,10 @@ async function readNdjson(res: Response): Promise<Array<Record<string, any>>> {
 test('opencode status, download and streaming import endpoints', async () => {
 	const fx = makeFixture()
 	const saved = {}
+
 	for (const key of ['OPENCODE_BIN', 'FAKE_PROJECT_DIR', 'FAKE_LOG', 'FAKE_SEEN'])
 		saved[key] = process.env[key]
+
 	process.env.OPENCODE_BIN = fx.fakeBin
 	process.env.FAKE_PROJECT_DIR = fx.projectDir
 	process.env.FAKE_LOG = fx.log
@@ -117,17 +121,21 @@ test('opencode status, download and streaming import endpoints', async () => {
 
 	const store = new Store([fx.rootDir])
 	store.scanAll()
+
 	const server = createServer(store)
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()))
+
 	const address = server.address()
-	if (!address || typeof address === 'string')
-		throw new Error('Unexpected server address')
+	if (!address || typeof address === 'string') throw new Error('Unexpected server address')
+
 	const { port } = address
 	const base = `http://127.0.0.1:${port}`
+
 	try {
 		let res = await fetch(`${base}/api/opencode/status?root=root&session=sess-api-1`)
 		expect(res.status).toBe(200)
 		const status = await res.json()
+
 		expect(status.available).toBe(true)
 		expect(status.version).toBe('opencode v2.5.0')
 		expect(status.projects).toEqual([{ id: 'proj-test', directory: fx.projectDir }])
@@ -150,10 +158,9 @@ test('opencode status, download and streaming import endpoints', async () => {
 			`${base}/api/roots/root/sessions/sess-api-1/opencode?directory=${encodeURIComponent(fx.projectDir)}`,
 		)
 		expect(res.status).toBe(200)
-		expect(res.headers.get('content-disposition') || '').toMatch(
-			/sess-api-1\.opencode\.json/,
-		)
+		expect(res.headers.get('content-disposition') || '').toMatch(/sess-api-1\.opencode\.json/)
 		const downloaded = await res.json()
+
 		expect(downloaded.info.id).toBe(openCodeSessionId('root', 'sess-api-1'))
 		expect(downloaded.info.location.directory).toBe(fx.projectDir)
 		expect(downloaded.messages.map((m) => m.type)).toEqual(['user', 'assistant', 'idle'])
@@ -171,6 +178,7 @@ test('opencode status, download and streaming import endpoints', async () => {
 		expect(res.status).toBe(200)
 		expect(res.headers.get('content-type') || '').toMatch(/ndjson/)
 		let events = await readNdjson(res)
+
 		expect(events[0].type).toBe('start')
 		expect(events[0].total).toBe(1)
 		const itemEvent = events.find((e) => e.type === 'item')
@@ -207,6 +215,7 @@ test('opencode status, download and streaming import endpoints', async () => {
 			body: JSON.stringify({ root: 'root', directory: fx.projectDir }),
 		})
 		expect(res.status).toBe(200)
+
 		events = await readNdjson(res)
 		const items = events.filter((e) => e.type === 'item')
 		expect(items.length).toBe(2)
@@ -239,6 +248,7 @@ test('opencode status, download and streaming import endpoints', async () => {
 		expect((await res.json()).error).toMatch(/не найден/)
 	} finally {
 		await new Promise((resolve) => server.close(resolve))
+
 		for (const key of Object.keys(saved)) {
 			if (saved[key] === undefined) delete process.env[key]
 			else process.env[key] = saved[key]

@@ -28,27 +28,12 @@ useGlobalHotkeys()
 <template>
 	<div class="layout">
 		<AppSidebar @refresh="refreshCurrentRoot" />
-		<div
-			id="backdrop"
-			class="backdrop"
-			:class="{ show: mobileOpen }"
-			@click="closeMobileSidebar"
-		></div>
+		<div id="backdrop" class="backdrop" :class="{ show: mobileOpen }" @click="closeMobileSidebar"></div>
 		<div class="content-col">
 			<MobileHeader />
-			<main
-				id="main"
-				ref="mainRef"
-				class="main"
-				tabindex="-1"
-				@scroll.passive="onMainScroll"
-			>
+			<main id="main" ref="mainRef" class="main" tabindex="-1" @scroll.passive="onMainScroll">
 				<LoadingView v-if="view.kind === 'loading'" :text="view.text" />
-				<ErrorView
-					v-else-if="view.kind === 'error'"
-					:title="view.title"
-					:message="view.message"
-				/>
+				<ErrorView v-else-if="view.kind === 'error'" :title="view.title" :message="view.message" />
 				<HomeView
 					v-else-if="view.kind === 'home'"
 					:key="`home-${viewNonce}`"

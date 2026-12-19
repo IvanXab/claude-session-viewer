@@ -8,6 +8,7 @@ export function showToast(text: string): void {
 	message.value = text
 	visible.value = true
 	if (timer !== null) clearTimeout(timer)
+
 	timer = setTimeout(() => {
 		visible.value = false
 		timer = null

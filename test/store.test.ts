@@ -31,11 +31,13 @@ function requireToolResult(tool: ToolItem): ToolResult {
 
 function expectStatus(fn: () => unknown, status: number): void {
 	let caught: unknown
+
 	try {
 		fn()
 	} catch (err) {
 		caught = err
 	}
+
 	expect(caught).toBeInstanceOf(Error)
 	expect((caught as { status?: number }).status).toBe(status)
 }
@@ -47,12 +49,9 @@ function writeJsonl(file: string, records: unknown[]): void {
 function makeFixture() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-viewer-test-'))
 	const root = path.join(dir, 'backup-test')
+
 	fs.mkdirSync(path.join(root, 'memory'), { recursive: true })
-	fs.writeFileSync(
-		path.join(root, 'memory', 'MEMORY.md'),
-		'# Memory\n\n- [Правило](rule.md)\n',
-		'utf8',
-	)
+	fs.writeFileSync(path.join(root, 'memory', 'MEMORY.md'), '# Memory\n\n- [Правило](rule.md)\n', 'utf8')
 	fs.writeFileSync(path.join(root, 'memory', 'rule.md'), 'Отвечай кратко.\n', 'utf8')
 
 	const sessionA = 'aaaaaaaa-1111-4111-8111-111111111111'
@@ -285,6 +284,7 @@ function makeFixture() {
 test('resolveRootPaths resolves explicit directories and skips missing', () => {
 	const fixture = makeFixture()
 	const paths = resolveRootPaths([fixture.root, path.join(fixture.dir, 'missing')], {})
+
 	expect(paths).toEqual([path.resolve(fixture.root)])
 	fs.rmSync(fixture.dir, { recursive: true, force: true })
 })
@@ -293,6 +293,7 @@ test('scan builds root summary, memory and session metadata', () => {
 	const fixture = makeFixture()
 	const store = new Store([fixture.root])
 	store.scanAll()
+
 	const state = store.getState()
 	expect(state.roots.length).toBe(1)
 	expect(state.roots[0].id).toBe('backup-test')
@@ -301,11 +302,7 @@ test('scan builds root summary, memory and session metadata', () => {
 	expect(state.defaultRoot).toBe('backup-test')
 
 	const data = store.getSessions('backup-test')
-	expect(data.sessions.map((s) => s.id)).toEqual([
-		fixture.sessionB,
-		fixture.sessionA,
-		fixture.sessionC,
-	])
+	expect(data.sessions.map((s) => s.id)).toEqual([fixture.sessionB, fixture.sessionA, fixture.sessionC])
 	expect(data.memory.map((m) => m.name)).toEqual(['MEMORY.md', 'rule.md'])
 
 	const a = requireFound(
@@ -337,6 +334,7 @@ test('getSession pairs tool calls with results and extracts media', () => {
 	const fixture = makeFixture()
 	const store = new Store([fixture.root])
 	store.scanAll()
+
 	const { meta, items } = store.getSession('backup-test', fixture.sessionA)
 	expect(meta.title).toBe('Пользовательский заголовок')
 
@@ -357,6 +355,7 @@ test('getSession pairs tool calls with results and extracts media', () => {
 	expect(user.kind).toBe('user')
 	expect(user.uuid).toBe('u-1')
 	expect(user.text).toMatch(/Найди иголку/)
+
 	const bash = findTool(items, 'toolu_1')
 	expect(bash.name).toBe('Bash')
 	const bashResult = requireToolResult(bash)
@@ -366,6 +365,7 @@ test('getSession pairs tool calls with results and extracts media', () => {
 	expect(bashResult.persisted?.sizeLabel).toBe('12KB')
 	expect(bashResult.persisted?.available).toBe(true)
 	expect(bashResult.text).toMatch(/фрагмент вывода/)
+
 	const edit = findTool(items, 'toolu_2')
 	expect(edit.input.old_string).toBe('oldValue')
 	expect(requireToolResult(edit).text).toBe('ok')
@@ -376,10 +376,8 @@ test('getSession pairs tool calls with results and extracts media', () => {
 	const mediaRef = requireFound(readResult.media[0], 'media ref')
 	expect(mediaRef.type).toBe('image')
 	if (mediaRef.type === 'link') throw new Error('expected attachment')
-	const media = requireFound(
-		store.getMedia('backup-test', fixture.sessionA, mediaRef.id),
-		'media',
-	)
+
+	const media = requireFound(store.getMedia('backup-test', fixture.sessionA, mediaRef.id), 'media')
 	expect(media.mediaType).toBe('image/png')
 	expect(media.base64).toBe(fixture.pngBase64)
 
@@ -444,21 +442,14 @@ test('raw and persisted tool files are resolved safely', () => {
 	const fixture = makeFixture()
 	const store = new Store([fixture.root])
 	store.scanAll()
+
 	const raw = store.getRawFile('backup-test', fixture.sessionA)
 	expect(raw.file).toBe(path.join(fixture.root, `${fixture.sessionA}.jsonl`))
 
 	const toolFile = store.getToolFile('backup-test', fixture.sessionA, 'toolu_1.txt')
-	expect(toolFile.file).toBe(
-		path.join(fixture.root, fixture.sessionA, 'tool-results', 'toolu_1.txt'),
-	)
-	expectStatus(
-		() => store.getToolFile('backup-test', fixture.sessionA, '../memory/MEMORY.md'),
-		400,
-	)
-	expectStatus(
-		() => store.getToolFile('backup-test', fixture.sessionA, 'missing.txt'),
-		404,
-	)
+	expect(toolFile.file).toBe(path.join(fixture.root, fixture.sessionA, 'tool-results', 'toolu_1.txt'))
+	expectStatus(() => store.getToolFile('backup-test', fixture.sessionA, '../memory/MEMORY.md'), 400)
+	expectStatus(() => store.getToolFile('backup-test', fixture.sessionA, 'missing.txt'), 404)
 	expectStatus(() => store.getSessions('nope'), 404)
 	fs.rmSync(fixture.dir, { recursive: true, force: true })
 })

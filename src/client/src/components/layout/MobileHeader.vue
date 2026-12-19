@@ -10,12 +10,7 @@ const { isDark, toggleTheme } = useTheme()
 
 <template>
 	<header class="mobile-header">
-		<button
-			class="icon-btn"
-			type="button"
-			aria-label="Открыть меню"
-			@click="openMobileSidebar"
-		>
+		<button class="icon-btn" type="button" aria-label="Открыть меню" @click="openMobileSidebar">
 			<AppIcon name="menu" />
 		</button>
 		<BrandLogo :size="24" />

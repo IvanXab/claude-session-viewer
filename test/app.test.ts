@@ -83,6 +83,7 @@ let mounted: VueWrapper[] = []
 function mountApp(): VueWrapper {
 	const wrapper = mount(App, { attachTo: document.body })
 	mounted.push(wrapper)
+
 	return wrapper
 }
 
@@ -96,8 +97,10 @@ beforeEach(() => {
 	resetSidebar()
 	resetSessionFilter()
 	resetToast()
+
 	searchShouldFail = false
 	window.location.hash = '#/root/backup/session/sess-1'
+
 	vi.stubGlobal(
 		'fetch',
 		vi.fn(async (input: RequestInfo | URL) => {
@@ -171,13 +174,16 @@ beforeEach(() => {
 afterEach(() => {
 	for (const wrapper of mounted) wrapper.unmount()
 	mounted = []
+
 	resetRouter()
 	vi.unstubAllGlobals()
+
 	if (originalScrollIntoView) {
 		Element.prototype.scrollIntoView = originalScrollIntoView
 	} else {
 		Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
 	}
+
 	window.location.hash = ''
 	document.body.innerHTML = ''
 })
@@ -200,9 +206,7 @@ test('App opens the OpenCode export dialog for the current session', async () =>
 	const wrapper = mountApp()
 	await vi.waitFor(() => expect(wrapper.find('.session-head h1').exists()).toBe(true))
 
-	const exportButton = wrapper
-		.findAll('button')
-		.find((b) => b.text().includes('В OpenCode'))
+	const exportButton = wrapper.findAll('button').find((b) => b.text().includes('В OpenCode'))
 	expect(exportButton).toBeTruthy()
 	await exportButton!.trigger('click')
 	await vi.waitFor(() => expect(wrapper.find('#export-directory').exists()).toBe(true))

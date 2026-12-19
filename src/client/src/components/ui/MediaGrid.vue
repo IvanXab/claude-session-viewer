@@ -26,7 +26,9 @@ function mediaUrl(rootId: string, sessionId: string, mediaId: string): string {
 
 const entries = computed<MediaEntry[]>(() => {
 	if (!props.media || !props.media.length) return []
+
 	const out: MediaEntry[] = []
+
 	for (const m of props.media) {
 		if (m.type === 'link') {
 			const url = String(m.url || '')
@@ -47,6 +49,7 @@ const entries = computed<MediaEntry[]>(() => {
 			})
 		}
 	}
+
 	return out
 })
 </script>

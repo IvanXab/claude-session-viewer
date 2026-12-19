@@ -21,19 +21,17 @@ const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | null = null
 
 async function onCopy(): Promise<void> {
-	const text =
-		props.copyText ??
-		preRef.value?.innerText ??
-		preRef.value?.textContent ??
-		props.text ??
-		''
+	const text = props.copyText ?? preRef.value?.innerText ?? preRef.value?.textContent ?? props.text ?? ''
 	const ok = await copyToClipboard(text)
+
 	if (!ok) {
 		showToast('Не удалось скопировать')
 		return
 	}
+
 	copied.value = true
 	if (timer !== null) clearTimeout(timer)
+
 	timer = setTimeout(() => {
 		copied.value = false
 		timer = null
@@ -53,9 +51,7 @@ onBeforeUnmount(() => {
 				<span class="code-actions">
 					<slot name="badges" />
 					<button class="copy-btn" :class="{ copied }" type="button" @click="onCopy">
-						<AppIcon name="copy" /><span>{{
-							copied ? 'Скопировано' : 'Копировать'
-						}}</span>
+						<AppIcon name="copy" /><span>{{ copied ? 'Скопировано' : 'Копировать' }}</span>
 					</button>
 				</span>
 			</div>

@@ -23,12 +23,8 @@ test('parseOpenCodeModel handles provider/model#variant specs', () => {
 		providerID: 'opencode',
 	})
 	expect(parseOpenCodeModel('')).toEqual(parseOpenCodeModel(DEFAULT_OPENCODE_MODEL_SPEC))
-	expect(parseOpenCodeModel('garbage')).toEqual(
-		parseOpenCodeModel(DEFAULT_OPENCODE_MODEL_SPEC),
-	)
-	expect(formatOpenCodeModel({ id: 'm', providerID: 'p', variant: 'high' })).toBe(
-		'p/m#high',
-	)
+	expect(parseOpenCodeModel('garbage')).toEqual(parseOpenCodeModel(DEFAULT_OPENCODE_MODEL_SPEC))
+	expect(formatOpenCodeModel({ id: 'm', providerID: 'p', variant: 'high' })).toBe('p/m#high')
 })
 
 test('openCodeSessionId is deterministic and has OpenCode id shape', () => {
@@ -67,6 +63,7 @@ function sampleParsed() {
 			},
 		],
 	])
+
 	const meta = {
 		id: 'sess-1',
 		title: 'Тестовая сессия',
@@ -75,6 +72,7 @@ function sampleParsed() {
 		costUSD: 0.25,
 		cwd: '/repo',
 	}
+
 	const items = [
 		{
 			kind: 'user',
@@ -102,9 +100,7 @@ function sampleParsed() {
 				ts: '2026-10-01T10:00:04.000Z',
 				isError: false,
 				text: 'file.txt',
-				media: [
-					{ id: 'm1', type: 'image', mediaType: 'image/png', name: 'shot.png', size: 4 },
-				],
+				media: [{ id: 'm1', type: 'image', mediaType: 'image/png', name: 'shot.png', size: 4 }],
 			},
 		},
 		{
@@ -141,9 +137,7 @@ function sampleParsed() {
 				ts: '2026-10-01T10:00:08.000Z',
 				isError: false,
 				text: '',
-				media: [
-					{ id: 'm1', type: 'image', mediaType: 'image/png', name: 'shot.png', size: 4 },
-				],
+				media: [{ id: 'm1', type: 'image', mediaType: 'image/png', name: 'shot.png', size: 4 }],
 			},
 		},
 		{
@@ -225,6 +219,7 @@ test('convertSessionToOpenCode maps Claude transcript into OpenCode messages', (
 		directory: '/repo',
 		model: 'opencode-go/deepseek-v4.1-flash#max',
 	})
+
 	expect(out.info.id).toBe(openCodeSessionId('root', 'sess-1'))
 	expect(out.info.title).toBe('Тестовая сессия')
 	expect(out.info.location.directory).toBe('/repo')
@@ -339,9 +334,11 @@ test('suggestOpenCodeDirectory prefers an existing project matching session cwd'
 	const web = path.join(crm, 'apps', 'web')
 	const tests = path.join(crm, 'tests')
 	const unknown = path.join(dir, 'unknown-project')
+
 	fs.mkdirSync(web, { recursive: true })
 	fs.mkdirSync(tests, { recursive: true })
 	fs.mkdirSync(unknown, { recursive: true })
+
 	const projects = [
 		{ id: 'p-home', directory: dir },
 		{ id: 'p-crm', directory: crm },

@@ -17,13 +17,12 @@ export function useToolCards(items: ComputedRef<TimelineItem[]>): ToolCardsConte
 	const openIds = reactive(new Set<string>())
 	const renderedIds = reactive(new Set<string>())
 
-	const toolItems = computed(() =>
-		items.value.filter((item): item is ToolItem => item.kind === 'tool'),
-	)
+	const toolItems = computed(() => items.value.filter((item): item is ToolItem => item.kind === 'tool'))
 
 	function reset(): void {
 		openIds.clear()
 		renderedIds.clear()
+
 		for (const item of toolItems.value) {
 			if (item.name === 'AskUserQuestion' || item.name === 'ExitPlanMode') {
 				openIds.add(item.id)
@@ -59,6 +58,7 @@ export function useToolCards(items: ComputedRef<TimelineItem[]>): ToolCardsConte
 
 	function toggleAllTools(): void {
 		const anyClosedNow = toolItems.value.some((item) => !openIds.has(item.id))
+
 		if (anyClosedNow) {
 			for (const item of toolItems.value) openTool(item.id)
 		} else {

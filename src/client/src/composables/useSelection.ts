@@ -20,16 +20,14 @@ function isSessionSelected(id: string): boolean {
 function toggleSessionSelection(id: string, checked: boolean): void {
 	ensureSelectionRoot(currentRoot.value)
 	if (!id) return
+
 	if (checked) selectedIds.add(id)
 	else selectedIds.delete(id)
 }
 
 const selectedCount = computed(() => {
 	if (selectionRootId.value !== currentRoot.value) return 0
-	return currentRootSessions.value.reduce(
-		(count, s) => count + (selectedIds.has(s.id) ? 1 : 0),
-		0,
-	)
+	return currentRootSessions.value.reduce((count, s) => count + (selectedIds.has(s.id) ? 1 : 0), 0)
 })
 
 const allSelected = computed(() => {
@@ -44,6 +42,7 @@ function selectionSelectAll(): void {
 	ensureSelectionRoot(currentRoot.value)
 	const allIds = currentRootSessions.value.map((s) => s.id)
 	if (!allIds.length) return
+
 	const all = allIds.every((id) => selectedIds.has(id))
 	if (all) selectedIds.clear()
 	else for (const id of allIds) selectedIds.add(id)
@@ -56,12 +55,14 @@ function clearSelection(): void {
 
 function removeSelectedSessions(rootId: string, ids: string[]): void {
 	if (selectionRootId.value !== rootId) return
+
 	for (const id of ids) selectedIds.delete(id)
 }
 
 function pruneSelection(): void {
 	ensureSelectionRoot(currentRoot.value)
 	const valid = new Set(currentRootSessions.value.map((s) => s.id))
+
 	for (const id of Array.from(selectedIds)) {
 		if (!valid.has(id)) selectedIds.delete(id)
 	}

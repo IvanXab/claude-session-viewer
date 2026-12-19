@@ -57,9 +57,11 @@ export function fmtBytes(n: unknown): string {
 export function plural(n: number, one: string, few: string, many: string): string {
 	const a = Math.abs(Number(n) || 0) % 100
 	const b = a % 10
+
 	if (a > 10 && a < 20) return many
 	if (b > 1 && b < 5) return few
 	if (b === 1) return one
+
 	return many
 }
 
@@ -71,16 +73,14 @@ export function fmtTime(value: unknown): string {
 export function fmtDayShort(value: unknown): string {
 	const d = toDate(value)
 	if (!d) return ''
-	const fmt =
-		d.getFullYear() === new Date().getFullYear() ? dtfDayShortCurrent : dtfDayShortOther
+	const fmt = d.getFullYear() === new Date().getFullYear() ? dtfDayShortCurrent : dtfDayShortOther
 	return fmt.format(d)
 }
 
 export function fmtDayLong(value: unknown): string {
 	const d = toDate(value)
 	if (!d) return ''
-	const fmt =
-		d.getFullYear() === new Date().getFullYear() ? dtfDayLongCurrent : dtfDayLongOther
+	const fmt = d.getFullYear() === new Date().getFullYear() ? dtfDayLongCurrent : dtfDayLongOther
 	return fmt.format(d).replace(/\s*г\.$/, '')
 }
 
@@ -95,9 +95,11 @@ export function fmtRange(start: unknown, end: unknown): string {
 	const b = toDate(end)
 	if (!a) return ''
 	if (!b) return fmtDateTime(a)
+
 	if (a.toDateString() === b.toDateString()) {
 		return `${fmtDayLong(a)}, ${dtfTime.format(a)} – ${dtfTime.format(b)}`
 	}
+
 	return `${fmtDateTime(a)} — ${fmtDateTime(b)}`
 }
 
@@ -106,6 +108,7 @@ export function fmtDayRange(start: unknown, end: unknown): string {
 	const b = toDate(end)
 	if (!a) return ''
 	if (!b || a.toDateString() === b.toDateString()) return fmtDayLong(a)
+
 	return `${fmtDayShort(a)} — ${fmtDayShort(b)}`
 }
 
@@ -123,8 +126,10 @@ export function firstMatch(text: unknown, re: RegExp): string {
 export function shortPath(p: unknown, keep = 3): string {
 	const s = String(p || '')
 	if (!s) return ''
+
 	const parts = s.split('/').filter(Boolean)
 	if (parts.length <= keep) return s
+
 	return '…/' + parts.slice(-keep).join('/')
 }
 

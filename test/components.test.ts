@@ -17,6 +17,7 @@ afterEach(() => {
 	} else {
 		Reflect.deleteProperty(navigator, 'clipboard')
 	}
+
 	vi.restoreAllMocks()
 })
 
@@ -50,6 +51,7 @@ test('CodeBlock renders content and copies text', async () => {
 		value: { writeText },
 		configurable: true,
 	})
+
 	const wrapper = mount(CodeBlock, {
 		props: { label: 'ts', text: 'const a = 1;' },
 	})
@@ -68,6 +70,7 @@ test('DiffBlock copies explicit diff text including signs', async () => {
 		value: { writeText },
 		configurable: true,
 	})
+
 	const wrapper = mount(DiffBlock, {
 		props: { label: 'Было', text: 'old\nline', sign: '−', cls: 'del' },
 	})

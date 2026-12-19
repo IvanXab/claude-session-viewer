@@ -15,10 +15,13 @@ export function useSearchResults(data: Ref<SearchResponse | null>) {
 	const groups = computed<SearchGroup[]>(() => {
 		const res = data.value
 		if (!res || !res.hits) return []
+
 		const map = new Map<string, SearchGroup>()
+
 		for (const hit of res.hits) {
 			const key = `${hit.root}/${hit.sessionId}`
 			let group = map.get(key)
+
 			if (!group) {
 				group = {
 					root: hit.root,
@@ -34,16 +37,16 @@ export function useSearchResults(data: Ref<SearchResponse | null>) {
 			group.count += 1
 		}
 		return Array.from(map.values()).sort(
-			(a, b) =>
-				(Date.parse(b.sessionEndedAt || '') || 0) -
-				(Date.parse(a.sessionEndedAt || '') || 0),
+			(a, b) => (Date.parse(b.sessionEndedAt || '') || 0) - (Date.parse(a.sessionEndedAt || '') || 0),
 		)
 	})
 
 	const metaLine = computed(() => {
 		const res = data.value
 		if (!res) return ''
+
 		const elapsed = `${(res.elapsedMs / 1000).toFixed(2).replace('.', ',')} с`
+
 		if (res.truncated) {
 			return `Показаны первые ${fmtNum(res.hits.length)} совпадений. Всего найдено: ${fmtNum(res.totalMatches)}. Затронуто ${fmtNum(res.sessionsMatched)} ${plural(res.sessionsMatched, 'сессия', 'сессии', 'сессий')}. Время: ${elapsed}.`
 		}

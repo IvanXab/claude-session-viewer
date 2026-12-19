@@ -1,11 +1,6 @@
 import { reactive, shallowRef } from 'vue'
 import { errorMessage, fetchOpenCodeStatus, streamOpenCodeImport } from '@/api'
-import type {
-	ExportDialogState,
-	ExportKind,
-	OpenCodeImportRequest,
-	OpenCodeImportSummary,
-} from '@/types'
+import type { ExportDialogState, ExportKind, OpenCodeImportRequest, OpenCodeImportSummary } from '@/types'
 import { enc } from '@/utils/format'
 import { useArchives } from '@/composables/useArchives'
 import { useRouter } from '@/composables/useRouter'
@@ -41,16 +36,20 @@ async function openExportDialog(kind: ExportKind): Promise<void> {
 	const rootId = currentRoot.value
 	const rootData = currentRootData.value
 	if (!rootId || !rootData) return
+
 	let sessionId: string | null = null
 	let selectedIds: string[] | null = null
+
 	if (kind === 'session') {
 		const currentRoute = route.value
 		if (currentRoute.name !== 'session' || !currentSession.value) return
 		sessionId = currentRoute.sessionId
 	}
+
 	const sessionsCount = (rootData.sessions || []).length
 	let total: number
 	let dlgTitle: string
+
 	if (kind === 'session') {
 		total = 1
 		dlgTitle = currentSession.value?.meta?.title || sessionId || ''
@@ -60,14 +59,15 @@ async function openExportDialog(kind: ExportKind): Promise<void> {
 			.filter((s) => selection.selectedIds.has(s.id))
 			.sort(
 				(a, b) =>
-					(Date.parse(a.endedAt || '') || a.mtimeMs || 0) -
-					(Date.parse(b.endedAt || '') || b.mtimeMs || 0),
+					(Date.parse(a.endedAt || '') || a.mtimeMs || 0) - (Date.parse(b.endedAt || '') || b.mtimeMs || 0),
 			)
 			.map((s) => s.id)
+
 		if (!selectedIds.length) {
 			showToast('Сначала выберите сессии')
 			return
 		}
+
 		total = selectedIds.length
 		dlgTitle = `${rootData.root.name} — выбранные сессии`
 	} else {
@@ -75,9 +75,11 @@ async function openExportDialog(kind: ExportKind): Promise<void> {
 			showToast('В этом хранилище нет сессий')
 			return
 		}
+
 		total = sessionsCount
 		dlgTitle = `${rootData.root.name} — все сессии`
 	}
+
 	const meta = kind === 'session' ? currentSession.value?.meta : null
 	const newDialog = reactive<ExportDialogState>({
 		kind,
@@ -98,14 +100,18 @@ async function openExportDialog(kind: ExportKind): Promise<void> {
 	})
 	dialog.value = newDialog
 	closeMobileSidebar()
+
 	try {
 		const params = new URLSearchParams({ root: rootId })
 		if (sessionId) params.set('session', sessionId)
 		else if (selectedIds) params.set('sessions', selectedIds.join(','))
+
 		const status = await fetchOpenCodeStatus(params)
 		if (dialog.value !== newDialog) return
+
 		newDialog.status = status
 		newDialog.loading = false
+
 		const suggested = status.suggested?.directory || ''
 		newDialog.directory = suggested || meta?.cwd || ''
 		newDialog.model = status.defaultModel || ''
@@ -136,11 +142,14 @@ async function startExport(): Promise<void> {
 	const { removeSelectedSessions } = useSelection()
 	const dlg = dialog.value
 	if (!dlg || dlg.busy) return
+
 	const directory = String(dlg.directory || '').trim()
+
 	if (!directory) {
 		showToast('Укажите каталог проекта OpenCode')
 		return
 	}
+
 	dlg.busy = true
 	dlg.error = ''
 	dlg.result = null
@@ -150,6 +159,7 @@ async function startExport(): Promise<void> {
 		total: dlg.kind === 'session' ? 1 : dlg.count || 0,
 		current: '',
 	}
+
 	const body: OpenCodeImportRequest = {
 		root: dlg.rootId,
 		directory,
@@ -157,6 +167,7 @@ async function startExport(): Promise<void> {
 	}
 	if (dlg.kind === 'session' && dlg.sessionId) body.sessionIds = [dlg.sessionId]
 	else if (dlg.kind === 'selected') body.sessionIds = dlg.sessionIds || []
+
 	try {
 		await streamOpenCodeImport(body, (event) => {
 			if (dialog.value !== dlg) return
@@ -176,8 +187,10 @@ async function startExport(): Promise<void> {
 				if (dlg.progress) dlg.progress.done = event.total ?? dlg.progress.done
 			}
 		})
+
 		if (dialog.value !== dlg) return
 		dlg.busy = false
+
 		if (!dlg.result) {
 			const summary: OpenCodeImportSummary = {
 				total: dlg.items.length,
@@ -202,11 +215,13 @@ async function startExport(): Promise<void> {
 function downloadOpenCodeJson(): void {
 	const dlg = dialog.value
 	if (!dlg || dlg.kind !== 'session' || !dlg.sessionId) return
+
 	const directory = String(dlg.directory || '').trim()
 	const model = String(dlg.model || '').trim()
 	const params = new URLSearchParams()
 	if (directory) params.set('directory', directory)
 	if (model) params.set('model', model)
+
 	const qs = params.toString()
 	window.location.href = `/api/roots/${enc(dlg.rootId)}/sessions/${enc(dlg.sessionId)}/opencode${qs ? '?' + qs : ''}`
 }

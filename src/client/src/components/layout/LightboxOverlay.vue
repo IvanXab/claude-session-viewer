@@ -15,19 +15,10 @@ const { lightboxOpen, lightboxSrc, lightboxCaption, closeLightbox } = useLightbo
 		aria-label="Просмотр изображения"
 		@click="closeLightbox"
 	>
-		<button
-			class="lightbox-close"
-			type="button"
-			aria-label="Закрыть"
-			@click.stop="closeLightbox"
-		>
+		<button class="lightbox-close" type="button" aria-label="Закрыть" @click.stop="closeLightbox">
 			<AppIcon name="x" :size="22" />
 		</button>
-		<img
-			:src="lightboxOpen ? lightboxSrc : undefined"
-			:alt="lightboxCaption"
-			@click="closeLightbox"
-		/>
+		<img :src="lightboxOpen ? lightboxSrc : undefined" :alt="lightboxCaption" @click="closeLightbox" />
 		<div id="lightbox-caption" class="lightbox-caption">{{ lightboxCaption }}</div>
 	</div>
 </template>

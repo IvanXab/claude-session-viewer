@@ -62,21 +62,12 @@ test('renderMarkdown handles links safely and marks memory links', () => {
 
 test('renderMarkdown renders tables and task lists', () => {
 	const html = renderMarkdown(
-		[
-			'| Имя | Число |',
-			'|-----|------:|',
-			'| `a` | **1** |',
-			'',
-			'- [x] готово',
-			'- [ ] нет',
-		].join('\n'),
+		['| Имя | Число |', '|-----|------:|', '| `a` | **1** |', '', '- [x] готово', '- [ ] нет'].join('\n'),
 	)
 	expect(html).toMatch(
 		/<table><thead><tr><th>Имя<\/th><th style="text-align:right">Число<\/th><\/tr><\/thead>/,
 	)
-	expect(html).toMatch(
-		/<td><code>a<\/code><\/td><td style="text-align:right"><strong>1<\/strong><\/td>/,
-	)
+	expect(html).toMatch(/<td><code>a<\/code><\/td><td style="text-align:right"><strong>1<\/strong><\/td>/)
 	expect(html).toMatch(/<li>☑ готово<\/li>/)
 	expect(html).toMatch(/<li>☐ нет<\/li>/)
 })

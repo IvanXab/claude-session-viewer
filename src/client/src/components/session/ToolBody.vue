@@ -29,15 +29,12 @@ const planRest = computed(() => {
 })
 const planRestJson = computed(() => JSON.stringify(planRest.value, null, 2))
 const hasPlanRest = computed(() => Object.keys(planRest.value).length > 0)
+
 const inputJson = computed(() => JSON.stringify(inp.value, null, 2))
 const hasInput = computed(() => Object.keys(inp.value).length > 0)
 const writeContent = computed(() => String(inp.value.content ?? ''))
-const writeLines = computed(() =>
-	writeContent.value ? writeContent.value.split('\n').length : 0,
-)
-const timeoutSeconds = computed(() =>
-	inp.value.timeout ? Math.round(Number(inp.value.timeout) / 1000) : 0,
-)
+const writeLines = computed(() => (writeContent.value ? writeContent.value.split('\n').length : 0))
+const timeoutSeconds = computed(() => (inp.value.timeout ? Math.round(Number(inp.value.timeout) / 1000) : 0))
 const webFetchUrl = computed(() => String(inp.value.url ?? ''))
 const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 </script>
@@ -61,12 +58,7 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 		</div>
 		<DiffBlock label="Было" :text="inp.old_string ?? ''" sign="−" cls="del" />
 		<DiffBlock label="Стало" :text="inp.new_string ?? ''" sign="+" cls="add" />
-		<ResultSection
-			:item="item"
-			label="Результат"
-			:root-id="rootId"
-			:session-id="sessionId"
-		/>
+		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else-if="name === 'Write'">
@@ -78,12 +70,7 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 			</span>
 		</div>
 		<CodeBlock label="Содержимое файла" :text="writeContent" />
-		<ResultSection
-			:item="item"
-			label="Результат"
-			:root-id="rootId"
-			:session-id="sessionId"
-		/>
+		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else-if="name === 'Read'">
@@ -92,12 +79,7 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 			<span v-if="inp.offset" class="badge">с строки {{ inp.offset }}</span>
 			<span v-if="inp.limit" class="badge">лимит {{ inp.limit }}</span>
 		</div>
-		<ResultSection
-			:item="item"
-			label="Содержимое"
-			:root-id="rootId"
-			:session-id="sessionId"
-		/>
+		<ResultSection :item="item" label="Содержимое" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else-if="name === 'AskUserQuestion'">
@@ -125,12 +107,7 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 			<CodeBlock v-if="hasPlanRest" label="Параметры" :text="planRestJson" />
 		</template>
 		<CodeBlock v-else label="Входные данные" :text="inputJson" />
-		<ResultSection
-			:item="item"
-			label="Результат"
-			:root-id="rootId"
-			:session-id="sessionId"
-		/>
+		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else>
@@ -160,12 +137,7 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 			</div>
 		</template>
 		<CodeBlock v-else-if="hasInput" label="Входные данные" :text="inputJson" />
-		<ResultSection
-			:item="item"
-			label="Результат"
-			:root-id="rootId"
-			:session-id="sessionId"
-		/>
+		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
 	</template>
 </template>
 

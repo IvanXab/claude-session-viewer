@@ -23,12 +23,14 @@ const memory = computed(() => props.data.memory || [])
 const period = computed(() => {
 	let minStart: string | null = null
 	let maxEnd: string | null = null
+
 	for (const s of sessions.value) {
 		const a = s.startedAt || s.endedAt
 		const b = s.endedAt || s.startedAt
 		if (a && (!minStart || a < minStart)) minStart = a
 		if (b && (!maxEnd || b > maxEnd)) maxEnd = b
 	}
+
 	return minStart ? fmtDayRange(minStart, maxEnd) : ''
 })
 
@@ -37,9 +39,7 @@ const stats = computed(() => {
 	const totalUser = list.reduce((a, s) => a + (s.userTurns || 0), 0)
 	const totalAsst = list.reduce((a, s) => a + (s.assistantMessages || 0), 0)
 	const totalTools = list.reduce((a, s) => a + (s.toolCalls || 0), 0)
-	const costs = list
-		.map((s) => s.costUSD)
-		.filter((v): v is number => typeof v === 'number')
+	const costs = list.map((s) => s.costUSD).filter((v): v is number => typeof v === 'number')
 	const totalCost = costs.reduce((a, b) => a + b, 0)
 	const totalBytes = list.reduce((a, s) => a + (s.size || 0), 0)
 	const result: Array<{ label: string; value: string }> = [
@@ -48,8 +48,10 @@ const stats = computed(() => {
 		{ label: 'Ответов', value: fmtNum(totalAsst) },
 		{ label: 'Инструментов', value: fmtNum(totalTools) },
 	]
+
 	if (costs.length) result.push({ label: 'Стоимость', value: fmtCost(totalCost) })
 	result.push({ label: 'Размер архивов', value: fmtBytes(totalBytes) })
+
 	return result
 })
 </script>
@@ -85,25 +87,14 @@ const stats = computed(() => {
 			<div class="section-head">
 				<h2>Сессии</h2>
 				<span class="dim">{{ sessions.length }}</span><span class="spacer"></span>
-				<button
-					v-if="sessions.length"
-					class="btn btn-sm"
-					type="button"
-					@click="selectionSelectAll"
-				>
-					<AppIcon name="checkSquare" /><span>{{
-						allSelected ? 'Снять выбор' : 'Выбрать все'
-					}}</span>
+				<button v-if="sessions.length" class="btn btn-sm" type="button" @click="selectionSelectAll">
+					<AppIcon name="checkSquare" /><span>{{ allSelected ? 'Снять выбор' : 'Выбрать все' }}</span>
 				</button>
 			</div>
 			<div v-if="sessions.length" class="cards">
 				<SessionCard v-for="s in sessions" :key="s.id" :session="s" :root-id="rootId" />
 			</div>
-			<EmptyState
-				v-else
-				icon="message"
-				title="В этом хранилище пока нет сессий"
-			/>
+			<EmptyState v-else icon="message" title="В этом хранилище пока нет сессий" />
 		</section>
 		<section v-if="memory.length">
 			<div class="section-head">

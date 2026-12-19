@@ -12,9 +12,7 @@ const props = defineProps<{
 
 const { isSessionSelected, toggleSessionSelection } = useSelection()
 
-const href = computed(
-	() => `#/root/${enc(props.rootId)}/session/${enc(props.session.id)}`,
-)
+const href = computed(() => `#/root/${enc(props.rootId)}/session/${enc(props.session.id)}`)
 const prompt = computed(() => {
 	const s = props.session
 	if (s.firstPrompt && s.firstPrompt !== s.title) return s.firstPrompt
@@ -28,6 +26,7 @@ const selected = computed(() => isSessionSelected(props.session.id))
 
 function onChange(event: Event): void {
 	const checked = event.target instanceof HTMLInputElement ? event.target.checked : false
+
 	toggleSessionSelection(props.session.id, checked)
 }
 </script>
@@ -44,23 +43,16 @@ function onChange(event: Event): void {
 				<span class="cmeta">
 					<AppIcon name="message" />
 					<span
-						>{{ session.userTurns }}
-						{{ plural(session.userTurns, 'запрос', 'запроса', 'запросов') }}</span
+						>{{ session.userTurns }} {{ plural(session.userTurns, 'запрос', 'запроса', 'запросов') }}</span
 					>
 				</span>
 				<span class="cmeta"
 					><AppIcon name="wrench" /><span>{{ session.toolCalls }}</span></span
 				>
-				<span
-					v-if="typeof session.costUSD === 'number' && session.costUSD > 0"
-					class="cmeta"
-					>{{ fmtCost(session.costUSD) }}</span
-				>
-				<span
-					v-if="session.gitBranch"
-					class="cmeta cmeta-branch"
-					:title="session.gitBranch"
-				>
+				<span v-if="typeof session.costUSD === 'number' && session.costUSD > 0" class="cmeta">{{
+					fmtCost(session.costUSD)
+				}}</span>
+				<span v-if="session.gitBranch" class="cmeta cmeta-branch" :title="session.gitBranch">
 					<AppIcon name="gitBranch" /><span>{{ session.gitBranch }}</span>
 				</span>
 			</div>

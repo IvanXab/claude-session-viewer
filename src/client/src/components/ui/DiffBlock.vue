@@ -10,9 +10,7 @@ const props = defineProps<{
 }>()
 
 const lines = computed(() => String(props.text ?? '').split('\n'))
-const copyText = computed(() =>
-	lines.value.map((line) => `${props.sign}${line || ' '}`).join('\n'),
-)
+const copyText = computed(() => lines.value.map((line) => `${props.sign}${line || ' '}`).join('\n'))
 </script>
 
 <template>

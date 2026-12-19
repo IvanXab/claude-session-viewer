@@ -14,9 +14,7 @@ const currentRootData = computed<RootData | null>(() =>
 )
 const currentRootSessions = computed(() => currentRootData.value?.sessions ?? [])
 const currentRootMemory = computed(() => currentRootData.value?.memory ?? [])
-const currentRootName = computed(
-	() => currentRootData.value?.root.name || currentRoot.value || '',
-)
+const currentRootName = computed(() => currentRootData.value?.root.name || currentRoot.value || '')
 
 export function resetArchives(): void {
 	roots.value = []
@@ -32,24 +30,26 @@ async function loadState(): Promise<void> {
 	defaultRoot.value = st.defaultRoot || st.roots?.[0]?.id || null
 }
 
-async function loadRoot(
-	rootId: string,
-	options: { force?: boolean } = {},
-): Promise<RootData> {
+async function loadRoot(rootId: string, options: { force?: boolean } = {}): Promise<RootData> {
 	const force = Boolean(options.force)
+
 	if (!force) {
 		const existing = rootData.get(rootId)
 		if (existing) return existing
 	}
+
 	const data = await fetchRootData(rootId, force)
 	rootData.set(rootId, data)
+
 	const meta = roots.value.find((r) => r.id === rootId)
+
 	if (meta) {
 		meta.sessionCount = data.sessions.length
 		meta.memoryCount = data.memory.length
 		meta.name = data.root.name
 		meta.path = data.root.path
 	}
+
 	if (force) clearSessionsForRoot(rootId)
 	return data
 }

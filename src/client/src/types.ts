@@ -189,13 +189,7 @@ export interface OrphanResultItem {
 }
 
 export type TimelineItem =
-	| UserItem
-	| AssistantItem
-	| ThinkingItem
-	| ToolItem
-	| CompactItem
-	| SystemItem
-	| OrphanResultItem
+	UserItem | AssistantItem | ThinkingItem | ToolItem | CompactItem | SystemItem | OrphanResultItem
 
 export interface SessionData {
 	meta: SessionMeta
@@ -284,8 +278,7 @@ export interface OpenCodeImportDoneEvent extends OpenCodeImportSummary {
 	type: 'done'
 }
 
-export type OpenCodeImportEvent =
-	OpenCodeImportStartEvent | OpenCodeImportItemEvent | OpenCodeImportDoneEvent
+export type OpenCodeImportEvent = OpenCodeImportStartEvent | OpenCodeImportItemEvent | OpenCodeImportDoneEvent
 
 export interface OpenCodeImportRequest {
 	root: string

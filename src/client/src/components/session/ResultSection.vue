@@ -21,9 +21,7 @@ const hasMedia = computed(() => Boolean(res.value?.media && res.value.media.leng
 const hasText = computed(() => Boolean(res.value?.text))
 const text = computed(() => res.value?.text ?? '')
 const isError = computed(() => Boolean(res.value?.isError))
-const hasBadges = computed(() =>
-	Boolean(res.value && (res.value.isError || res.value.persisted)),
-)
+const hasBadges = computed(() => Boolean(res.value && (res.value.isError || res.value.persisted)))
 const media = computed(() => res.value?.media ?? [])
 </script>
 

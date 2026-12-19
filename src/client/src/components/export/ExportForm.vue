@@ -10,18 +10,13 @@ const props = defineProps<{
 	status: OpenCodeStatus
 }>()
 
-const {
-	closeExportDialog,
-	pickDirectory,
-	startExport,
-	downloadOpenCodeJson,
-	setDirectory,
-	setModel,
-} = useExport()
+const { closeExportDialog, pickDirectory, startExport, downloadOpenCodeJson, setDirectory, setModel } =
+	useExport()
 
 const advancedOpen = ref(false)
 
 const projects = computed(() => props.status.projects || [])
+
 const note = computed(() => {
 	const dlg = props.dialog
 	if (dlg.kind === 'session') return 'Сессия добавится в выбранный проект OpenCode.'
@@ -39,9 +34,7 @@ const startLabel = computed(() => {
 watch(
 	() => props.status,
 	(status) => {
-		advancedOpen.value = Boolean(
-			props.dialog.model && props.dialog.model !== status.defaultModel,
-		)
+		advancedOpen.value = Boolean(props.dialog.model && props.dialog.model !== status.defaultModel)
 	},
 	{ immediate: true },
 )
@@ -61,8 +54,7 @@ function onDetailsToggle(event: Event): void {
 
 <template>
 	<div class="export-note">
-		{{ note }} Существующие сессии OpenCode не изменяются; уже импортированные ранее
-		пропускаются.
+		{{ note }} Существующие сессии OpenCode не изменяются; уже импортированные ранее пропускаются.
 	</div>
 	<label class="field-label" for="export-directory">Каталог проекта OpenCode</label>
 	<input
@@ -96,8 +88,7 @@ function onDetailsToggle(event: Event): void {
 		</div>
 	</template>
 	<div v-else class="export-hint">
-		Если проекта для этого каталога ещё нет, OpenCode создаст его при импорте. Каталог
-		должен существовать.
+		Если проекта для этого каталога ещё нет, OpenCode создаст его при импорте. Каталог должен существовать.
 	</div>
 	<details class="export-advanced" :open="advancedOpen" @toggle="onDetailsToggle">
 		<summary>Модель для продолжения</summary>
@@ -112,19 +103,13 @@ function onDetailsToggle(event: Event): void {
 			@input="onModelInput"
 		/>
 		<div class="export-hint">
-			Формат <code>provider/model#variant</code>. Нужна для продолжения диалога в
-			OpenCode; на просмотр истории не влияет.
+			Формат <code>provider/model#variant</code>. Нужна для продолжения диалога в OpenCode; на просмотр
+			истории не влияет.
 		</div>
 	</details>
 	<div v-if="dialog.error" class="export-warning">{{ dialog.error }}</div>
 	<div class="modal-actions">
-		<button
-			id="export-start"
-			class="btn btn-accent"
-			type="button"
-			:disabled="!canStart"
-			@click="startExport"
-		>
+		<button id="export-start" class="btn btn-accent" type="button" :disabled="!canStart" @click="startExport">
 			<AppIcon name="upload" /><span>{{ startLabel }}</span>
 		</button>
 		<button

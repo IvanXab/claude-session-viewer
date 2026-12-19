@@ -27,6 +27,7 @@ function ensureServerBuilt(): void {
 				)
 			})
 	if (fresh) return
+
 	const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 	const result = spawnSync(npm, ['run', 'build:server'], {
 		cwd: rootDir,
@@ -69,20 +70,22 @@ async function waitForResponse(
 ): Promise<Response> {
 	const deadline = Date.now() + timeoutMs
 	let lastError: unknown
+
 	while (Date.now() < deadline) {
 		if (child.exitCode !== null) {
 			throw new Error(`Сервер завершился с кодом ${child.exitCode}`)
 		}
+
 		try {
 			return await fetch(url)
 		} catch (err) {
 			lastError = err
 		}
+
 		await new Promise((resolve) => setTimeout(resolve, 50))
 	}
-	throw new Error(
-		`Сервер не ответил: ${lastError instanceof Error ? lastError.message : String(lastError)}`,
-	)
+
+	throw new Error(`Сервер не ответил: ${lastError instanceof Error ? lastError.message : String(lastError)}`)
 }
 
 test('root entry points run compiled scripts', () => {
@@ -100,15 +103,13 @@ test('compiled server starts from dist and serves API', async () => {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-viewer-entrypoints-'))
 	const root = path.join(dir, 'root')
 	fs.mkdirSync(root, { recursive: true })
+
 	const port = await getFreePort()
-	const child = spawn(
-		process.execPath,
-		[path.join(rootDir, 'server.js'), '--port', String(port), root],
-		{
-			cwd: rootDir,
-			stdio: ['ignore', 'pipe', 'pipe'],
-		},
-	)
+	const child = spawn(process.execPath, [path.join(rootDir, 'server.js'), '--port', String(port), root], {
+		cwd: rootDir,
+		stdio: ['ignore', 'pipe', 'pipe'],
+	})
+
 	let output = ''
 	child.stdout?.on('data', (chunk: Buffer) => {
 		output += chunk.toString('utf8')

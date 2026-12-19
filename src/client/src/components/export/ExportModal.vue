@@ -75,16 +75,11 @@ const summary = computed<OpenCodeImportSummary | null>(() => dialog.value?.resul
 			<template v-else-if="!status.available">
 				<div class="export-warning">
 					OpenCode CLI не найден. Нужна команда <code>opencode</code> в PATH или файл
-					<code>~/.opencode/bin/opencode</code> (можно задать путь в переменной
-					<code>OPENCODE_BIN</code> и перезапустить сервер просмотра).
+					<code>~/.opencode/bin/opencode</code> (можно задать путь в переменной <code>OPENCODE_BIN</code> и
+					перезапустить сервер просмотра).
 				</div>
 				<div class="modal-actions">
-					<button
-						v-if="dialog.kind === 'session'"
-						class="btn"
-						type="button"
-						@click="downloadOpenCodeJson"
-					>
+					<button v-if="dialog.kind === 'session'" class="btn" type="button" @click="downloadOpenCodeJson">
 						<AppIcon name="download" /><span>Скачать .json</span>
 					</button>
 					<span class="spacer"></span>

@@ -9,16 +9,18 @@ export function openMemoryLink(raw: string): void {
 	const { showToast } = useToast()
 
 	let target = String(raw || '').split('#')[0]
+
 	try {
 		target = decodeURIComponent(target)
 	} catch {
 		// keep raw target
 	}
+
 	target = target.replace(/^\.\//, '')
 	const memory = currentRootData.value?.memory || []
 	const base = target.split('/').pop() || ''
-	const file =
-		memory.find((f) => f.name === target) || memory.find((f) => f.name === base)
+	const file = memory.find((f) => f.name === target) || memory.find((f) => f.name === base)
+
 	if (file && currentRoot.value) {
 		navigate(`#/root/${enc(currentRoot.value)}/memory/${enc(file.name)}`)
 	} else {

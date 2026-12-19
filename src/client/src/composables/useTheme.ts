@@ -6,27 +6,28 @@ const theme = ref<Theme>('dark')
 let initialized = false
 
 function applyTheme(): void {
-	if (typeof document !== 'undefined')
-		document.documentElement.dataset.theme = theme.value
+	if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme.value
 }
 
 export function initTheme(): void {
 	if (initialized) return
 	initialized = true
+
 	let saved: string | null = null
+
 	try {
 		saved = localStorage.getItem('sv-theme')
 	} catch {
 		// localStorage may be unavailable
 	}
+
 	if (saved === 'light' || saved === 'dark') {
 		theme.value = saved
 	} else {
 		theme.value =
-			window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-				? 'light'
-				: 'dark'
+			window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 	}
+
 	applyTheme()
 }
 
@@ -41,11 +42,13 @@ export function useTheme() {
 
 	function toggleTheme(): void {
 		theme.value = theme.value === 'dark' ? 'light' : 'dark'
+
 		try {
 			localStorage.setItem('sv-theme', theme.value)
 		} catch {
 			// ignore storage errors
 		}
+
 		applyTheme()
 	}
 

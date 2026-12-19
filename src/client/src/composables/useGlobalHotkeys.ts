@@ -15,22 +15,22 @@ export function useGlobalHotkeys(): void {
 			else closeMobileSidebar()
 			return
 		}
+
 		if (dialog.value) return
+
 		if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey) {
 			const active = document.activeElement
+
 			if (active instanceof HTMLElement) {
 				const tag = active.tagName
-				if (
-					tag === 'INPUT' ||
-					tag === 'TEXTAREA' ||
-					tag === 'SELECT' ||
-					active.isContentEditable
-				) {
+				if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
 					return
 				}
 			}
+
 			if (window.innerWidth <= 900) openMobileSidebar()
 			event.preventDefault()
+
 			const input = document.getElementById('search-input') as HTMLInputElement | null
 			if (input) {
 				input.focus()

@@ -21,19 +21,19 @@ export function resetSessions(): void {
 	currentSession.value = null
 }
 
-export async function fetchSession(
-	rootId: string,
-	sessionId: string,
-): Promise<SessionData> {
+export async function fetchSession(rootId: string, sessionId: string): Promise<SessionData> {
 	const key = `${rootId}/${sessionId}`
 	const cached = sessionCache.get(key)
+
 	if (cached) {
 		sessionCache.delete(key)
 		sessionCache.set(key, cached)
 		return cached
 	}
+
 	const data = await fetchSessionData(rootId, sessionId)
 	sessionCache.set(key, data)
+
 	while (sessionCache.size > SESSION_CACHE_MAX) {
 		const oldest = sessionCache.keys().next().value
 		if (oldest === undefined) break

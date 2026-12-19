@@ -15,17 +15,10 @@ const emit = defineEmits<{
 	(e: 'refresh'): void
 }>()
 
-const {
-	roots,
-	currentRoot,
-	currentRootData,
-	currentRootMemory,
-	currentRootSessions,
-	refreshing,
-} = useArchives()
+const { roots, currentRoot, currentRootData, currentRootMemory, currentRootSessions, refreshing } =
+	useArchives()
 const { route, navigate } = useRouter()
-const { isSessionSelected, toggleSessionSelection, selectionSelectAll, allSelected } =
-	useSelection()
+const { isSessionSelected, toggleSessionSelection, selectionSelectAll, allSelected } = useSelection()
 const { filter } = useSessionFilter()
 const { mobileOpen, closeMobileSidebar } = useSidebar()
 const { isDark, toggleTheme } = useTheme()
@@ -34,29 +27,30 @@ const { showToast } = useToast()
 const searchInputRef = ref<HTMLInputElement | null>(null)
 const scrollRef = ref<HTMLElement | null>(null)
 
-const activeSessionId = computed(() =>
-	route.value.name === 'session' ? route.value.sessionId : null,
-)
-const activeMemoryFile = computed(() =>
-	route.value.name === 'memory' ? route.value.file : null,
-)
+const activeSessionId = computed(() => (route.value.name === 'session' ? route.value.sessionId : null))
+const activeMemoryFile = computed(() => (route.value.name === 'memory' ? route.value.file : null))
 const normalizedFilter = computed(() =>
 	route.value.name === 'search' ? '' : filter.value.trim().toLowerCase(),
 )
+
 const filteredSessions = computed(() => {
 	const all = currentRootSessions.value
 	const f = normalizedFilter.value
 	if (!f) return all
+
 	return all.filter((s) => {
 		const hay =
 			`${s.title} ${s.firstPrompt || ''} ${s.lastPrompt || ''} ${s.id} ${s.gitBranch || ''} ${Object.keys(s.toolCounts || {}).join(' ')}`.toLowerCase()
 		return hay.includes(f)
 	})
 })
+
 const sessionCountLabel = computed(() => {
 	if (!currentRootData.value) return ''
+
 	const all = currentRootSessions.value
 	const shown = filteredSessions.value
+
 	return normalizedFilter.value && shown.length !== all.length
 		? `${shown.length} из ${all.length}`
 		: String(all.length)
@@ -77,10 +71,12 @@ function onFilterInput(event: Event): void {
 
 function startSearchFromInput(): void {
 	const q = filter.value.trim()
+
 	if (q.length < 2) {
 		showToast('Введите минимум 2 символа для поиска')
 		return
 	}
+
 	const scope = currentRoot.value || 'all'
 	closeMobileSidebar()
 	navigate(`#/search?q=${enc(q)}&scope=${enc(scope)}`)
@@ -92,6 +88,7 @@ function onSearchKeydown(event: KeyboardEvent): void {
 		startSearchFromInput()
 	} else if (event.key === 'Escape') {
 		filter.value = ''
+
 		if (event.target instanceof HTMLInputElement) {
 			event.target.value = ''
 			event.target.blur()
@@ -101,25 +98,31 @@ function onSearchKeydown(event: KeyboardEvent): void {
 
 async function clearSearch(): Promise<void> {
 	filter.value = ''
+
 	if (route.value.name === 'search' && currentRoot.value) {
 		navigate(`#/root/${enc(currentRoot.value)}`)
 	}
+
 	await nextTick()
 	searchInputRef.value?.focus()
 }
 
 function onSelectChange(id: string, event: Event): void {
 	const checked = event.target instanceof HTMLInputElement ? event.target.checked : false
+
 	toggleSessionSelection(id, checked)
 }
 
 function ensureActiveSidebarVisible(): void {
 	const scroll = scrollRef.value
 	if (!scroll) return
+
 	const active = scroll.querySelector<HTMLElement>('.session-link.active')
 	if (!active) return
+
 	const sr = scroll.getBoundingClientRect()
 	const ar = active.getBoundingClientRect()
+
 	if (ar.top < sr.top + 8) scroll.scrollTop -= sr.top + 8 - ar.top
 	else if (ar.bottom > sr.bottom - 8) scroll.scrollTop += ar.bottom - sr.bottom + 8
 }
@@ -135,12 +138,7 @@ watch(
 </script>
 
 <template>
-	<aside
-		id="sidebar"
-		class="sidebar"
-		:class="{ open: mobileOpen }"
-		aria-label="Навигация"
-	>
+	<aside id="sidebar" class="sidebar" :class="{ open: mobileOpen }" aria-label="Навигация">
 		<div class="brand">
 			<BrandLogo :size="34" />
 			<div>
@@ -159,9 +157,7 @@ watch(
 					:href="`#/root/${enc(r.id)}`"
 					:data-root-id="r.id"
 				>
-					<AppIcon name="folder" /><span class="root-name" :title="r.path">{{
-						r.name
-					}}</span>
+					<AppIcon name="folder" /><span class="root-name" :title="r.path">{{ r.name }}</span>
 					<span class="root-count">{{ r.sessionCount }}</span>
 				</a>
 			</div>
@@ -207,9 +203,7 @@ watch(
 			</div>
 			<div class="side-label">
 				<span>Сессии</span>
-				<span
-					style="margin-left: auto; display: inline-flex; align-items: center; gap: 2px"
-				>
+				<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 2px">
 					<span id="session-count" class="count">{{ sessionCountLabel }}</span>
 					<button
 						id="select-all-btn"
@@ -288,9 +282,7 @@ watch(
 				<span class="theme-ico"><AppIcon :name="isDark ? 'sun' : 'moon'" /></span>
 				<span>{{ isDark ? 'Светлая тема' : 'Тёмная тема' }}</span>
 			</button>
-			<span
-				class="local-note"
-				title="Сервер слушает только этот компьютер — данные никуда не отправляются"
+			<span class="local-note" title="Сервер слушает только этот компьютер — данные никуда не отправляются"
 				>local</span
 			>
 		</div>
@@ -581,12 +573,7 @@ watch(
 	height: 44px;
 	border-radius: 9px;
 	margin-bottom: 6px;
-	background: linear-gradient(
-		90deg,
-		var(--hover) 25%,
-		var(--bg-elev) 50%,
-		var(--hover) 75%
-	);
+	background: linear-gradient(90deg, var(--hover) 25%, var(--bg-elev) 50%, var(--hover) 75%);
 	background-size: 200% 100%;
 	animation: shimmer 1.3s infinite linear;
 }

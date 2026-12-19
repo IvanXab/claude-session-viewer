@@ -9,6 +9,7 @@ import { createServer } from '../src/server/server.js'
 function fixture() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-viewer-server-'))
 	const root = path.join(dir, 'root')
+
 	fs.mkdirSync(path.join(root, 'memory'), { recursive: true })
 	fs.mkdirSync(path.join(root, 'sess-1', 'tool-results'), { recursive: true })
 	fs.writeFileSync(path.join(root, 'memory', 'MEMORY.md'), '# Память\n')
@@ -61,10 +62,7 @@ function fixture() {
 		},
 		{ type: 'cost-state', totalCostUSD: 0.5 },
 	]
-	fs.writeFileSync(
-		path.join(root, 'sess-1.jsonl'),
-		records.map((r) => JSON.stringify(r)).join('\n') + '\n',
-	)
+	fs.writeFileSync(path.join(root, 'sess-1.jsonl'), records.map((r) => JSON.stringify(r)).join('\n') + '\n')
 	return { dir, root, png }
 }
 
@@ -72,35 +70,36 @@ test('http api serves state, sessions, media, raw, toolfile, search and static',
 	const fx = fixture()
 	const store = new Store([fx.root])
 	store.scanAll()
+
 	const server = createServer(store)
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()))
+
 	const address = server.address()
-	if (!address || typeof address === 'string')
-		throw new Error('Unexpected server address')
+	if (!address || typeof address === 'string') throw new Error('Unexpected server address')
+
 	const { port } = address
 	const base = `http://127.0.0.1:${port}`
+
 	try {
 		let res = await fetch(`${base}/api/state`)
 		expect(res.status).toBe(200)
 		const state = await res.json()
+
 		expect(state.roots[0].id).toBe('root')
 		expect(state.roots[0].sessionCount).toBe(1)
 
 		res = await fetch(`${base}/api/roots/root/sessions`)
 		const sessions = await res.json()
+
 		expect(sessions.sessions[0].title).toBe('Тестовая сессия')
 		expect(sessions.memory[0].name).toBe('MEMORY.md')
 
 		res = await fetch(`${base}/api/roots/root/sessions/sess-1`)
 		const session = await res.json()
+
 		expect(session.meta.title).toBe('Тестовая сессия')
-		expect(session.items.find((i) => i.kind === 'tool').result.media[0].type).toBe(
-			'image',
-		)
-		expect(
-			JSON.stringify(session).includes(fx.png),
-			'session payload must not embed base64',
-		).toBe(false)
+		expect(session.items.find((i) => i.kind === 'tool').result.media[0].type).toBe('image')
+		expect(JSON.stringify(session).includes(fx.png), 'session payload must not embed base64').toBe(false)
 
 		res = await fetch(`${base}/api/roots/root/sessions/sess-1/media/m1`)
 		expect(res.status).toBe(200)
@@ -110,26 +109,28 @@ test('http api serves state, sessions, media, raw, toolfile, search and static',
 		res = await fetch(`${base}/api/roots/root/sessions/sess-1/raw`)
 		expect(res.status).toBe(200)
 		expect(await res.text()).toMatch(/"aiTitle":"Тестовая сессия"/)
+
 		res = await fetch(`${base}/api/roots/root/sessions/sess-1/toolfile/out.txt`)
 		expect(res.status).toBe(200)
 		expect(await res.text()).toBe('persisted text')
 
-		res = await fetch(
-			`${base}/api/roots/root/sessions/sess-1/toolfile/..%2F..%2Fsess-1.jsonl`,
-		)
+		res = await fetch(`${base}/api/roots/root/sessions/sess-1/toolfile/..%2F..%2Fsess-1.jsonl`)
 		expect(res.status).toBe(400)
 
 		res = await fetch(`${base}/api/search?q=${encodeURIComponent('слона')}&scope=all`)
 		const search = await res.json()
+
 		expect(search.totalMatches).toBe(1)
 		expect(search.hits[0].uuid).toBe('u1')
 
 		res = await fetch(`${base}/api/roots/missing/sessions`)
 		expect(res.status).toBe(404)
 		expect((await res.json()).error).toMatch(/не найдено/)
+
 		res = await fetch(`${base}/`)
 		expect(res.status).toBe(200)
 		const html = await res.text()
+
 		expect(html).toMatch(/Просмотр сессий/)
 		const iconTag = html.match(/<link[^>]*rel="icon"[^>]*>/)?.[0] ?? ''
 		const faviconHref = iconTag.match(/href="([^"]+)"/)?.[1]

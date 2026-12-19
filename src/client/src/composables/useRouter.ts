@@ -33,6 +33,7 @@ export function useRouter() {
 			window.addEventListener('hashchange', onHashChange)
 			started = true
 		}
+
 		syncRoute()
 	}
 

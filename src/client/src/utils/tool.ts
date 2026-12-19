@@ -68,9 +68,7 @@ export function toolSummary(item: ToolItem): string {
 			return [inp.method, inp.path].filter(Boolean).join(' · ') || 'design'
 		case 'Artifact':
 			return (
-				[inp.action, inp.description || shortPath(inp.file_path)]
-					.filter(Boolean)
-					.join(' · ') || 'артефакт'
+				[inp.action, inp.description || shortPath(inp.file_path)].filter(Boolean).join(' · ') || 'артефакт'
 			)
 		default:
 			return ''

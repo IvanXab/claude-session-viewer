@@ -17,15 +17,13 @@ export function escapeHtml(value: unknown): string {
 const COPY_ICON =
 	'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
 
-export function codeBlockHtml(
-	label: string,
-	text: string,
-	opts: CodeBlockOptions = {},
-): string {
+export function codeBlockHtml(label: string, text: string, opts: CodeBlockOptions = {}): string {
 	const classes = ['codeblock']
 	if (opts.wrap) classes.push('wrap')
 	if (opts.error) classes.push('error')
+
 	const body = opts.html != null ? opts.html : escapeHtml(text ?? '')
+
 	return `<div class="tblock">
 		<div class="${classes.join(' ')}">
 			<div class="code-head">
@@ -38,42 +36,35 @@ export function codeBlockHtml(
 }
 
 function linkifyEscaped(escaped: string): string {
-	return escaped.replace(
-		/(^|[\s(«"])(https?:\/\/[^\s<]+)/g,
-		(m, pre: string, url: string) => {
-			let clean = url
-			let tail = ''
-			while (/[.,;:!?)]$/.test(clean)) {
-				if (clean.endsWith(')')) {
-					const opens = (clean.match(/\(/g) || []).length
-					const closes = (clean.match(/\)/g) || []).length
-					if (opens >= closes) break
-				}
-				tail = clean.slice(-1) + tail
-				clean = clean.slice(0, -1)
+	return escaped.replace(/(^|[\s(«"])(https?:\/\/[^\s<]+)/g, (m, pre: string, url: string) => {
+		let clean = url
+		let tail = ''
+
+		while (/[.,;:!?)]$/.test(clean)) {
+			if (clean.endsWith(')')) {
+				const opens = (clean.match(/\(/g) || []).length
+				const closes = (clean.match(/\)/g) || []).length
+				if (opens >= closes) break
 			}
-			if (!clean) return m
-			return `${pre}<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>${tail}`
-		},
-	)
+
+			tail = clean.slice(-1) + tail
+			clean = clean.slice(0, -1)
+		}
+
+		if (!clean) return m
+		return `${pre}<a href="${clean}" target="_blank" rel="noopener noreferrer">${clean}</a>${tail}`
+	})
 }
 
 export function renderPlainText(text: unknown): string {
 	return linkifyEscaped(escapeHtml(text ?? ''))
 }
 
-function stashOnEscape(
-	source: string,
-	stash: (lang: string, code: string) => string,
-): string {
+function stashOnEscape(source: string, stash: (lang: string, code: string) => string): string {
 	let text = String(source ?? '').replace(/\r\n?/g, '\n')
 
-	text = text.replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_m, lang: string, code: string) =>
-		stash(lang, code),
-	)
-	text = text.replace(/```([^\n`]*)\n([\s\S]*)$/, (_m, lang: string, code: string) =>
-		stash(lang, code),
-	)
+	text = text.replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_m, lang: string, code: string) => stash(lang, code))
+	text = text.replace(/```([^\n`]*)\n([\s\S]*)$/, (_m, lang: string, code: string) => stash(lang, code))
 
 	return text
 }
@@ -124,6 +115,7 @@ export function renderMarkdown(source: unknown): string {
 			return `\u0001${holders.length - 1}\u0001`
 		}
 		let s = escapeHtml(line)
+
 		s = s.replace(/\u0000B(\d+)\u0000/g, (_m, n: string) => put(blockHtml(Number(n))))
 		s = s.replace(/`([^`\n]+)`/g, (_m, code: string) => put(`<code>${code}</code>`))
 		s = s.replace(
@@ -133,26 +125,32 @@ export function renderMarkdown(source: unknown): string {
 		s = s.replace(/(^|[\s(«"])(https?:\/\/[^\s<]+)/g, (m, pre: string, url: string) => {
 			let clean = url
 			let tail = ''
+
 			while (/[.,;:!?)]$/.test(clean)) {
 				if (clean.endsWith(')')) {
 					const opens = (clean.match(/\(/g) || []).length
 					const closes = (clean.match(/\)/g) || []).length
 					if (opens >= closes) break
 				}
+
 				tail = clean.slice(-1) + tail
 				clean = clean.slice(0, -1)
 			}
+
 			if (!clean) return m
 			return `${pre}${put(makeLink(clean, clean))}${tail}`
 		})
+
 		s = s.replace(/\*\*([^\n]+?)\*\*/g, '<strong>$1</strong>')
 		s = s.replace(/__([^_\n]+?)__/g, '<strong>$1</strong>')
 		s = s.replace(/~~([^~\n]+?)~~/g, '<del>$1</del>')
 		s = s.replace(/(^|[^\w*])\*([^\s*][^*\n]*?)\*(?=$|[^\w*])/g, '$1<em>$2</em>')
 		s = s.replace(/(^|[\s(])_([^_\n]+?)_(?=$|[\s).,;:!?])/g, '$1<em>$2</em>')
+
 		for (let pass = 0; pass < 5 && /\u0001\d+\u0001/.test(s); pass++) {
 			s = s.replace(/\u0001(\d+)\u0001/g, (_m, n: string) => holders[Number(n)] ?? '')
 		}
+
 		return s
 	}
 
@@ -160,6 +158,7 @@ export function renderMarkdown(source: unknown): string {
 		let s = line.trim()
 		if (s.startsWith('|')) s = s.slice(1)
 		if (s.endsWith('|')) s = s.slice(0, -1)
+
 		return s.split('|').map((c) => c.trim())
 	}
 
@@ -171,13 +170,7 @@ export function renderMarkdown(source: unknown): string {
 
 	function renderTable(header: string[], sep: string[], rows: string[][]): string {
 		const aligns = sep.map((c) =>
-			/^:-+:$/.test(c)
-				? 'center'
-				: /^-+:$/.test(c)
-					? 'right'
-					: /^:-+$/.test(c)
-						? 'left'
-						: '',
+			/^:-+:$/.test(c) ? 'center' : /^-+:$/.test(c) ? 'right' : /^:-+$/.test(c) ? 'left' : '',
 		)
 		const cell = (tag: string, value: string, idx: number): string => {
 			const align = aligns[idx] ? ` style="text-align:${aligns[idx]}"` : ''
@@ -204,6 +197,7 @@ export function renderMarkdown(source: unknown): string {
 			return `<li>${renderInline(t)}</li>`
 		}
 		let i = 0
+
 		while (i < lines.length) {
 			const line = lines[i]
 			const trimmed = line.trim()
@@ -215,11 +209,13 @@ export function renderMarkdown(source: unknown): string {
 				i += 1
 				continue
 			}
+
 			if (!trimmed) {
 				flushPara()
 				i += 1
 				continue
 			}
+
 			const heading = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/)
 			if (heading) {
 				flushPara()
@@ -228,56 +224,66 @@ export function renderMarkdown(source: unknown): string {
 				i += 1
 				continue
 			}
+
 			if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
 				flushPara()
 				out += '<hr>'
 				i += 1
 				continue
 			}
+
 			if (/^\s{0,3}>\s?/.test(line)) {
 				flushPara()
 				const quoteLines: string[] = []
+
 				while (i < lines.length && /^\s{0,3}>\s?/.test(lines[i])) {
 					quoteLines.push(lines[i].replace(/^\s{0,3}>\s?/, ''))
 					i += 1
 				}
+
 				out += `<blockquote>${renderLines(quoteLines.join('\n'))}</blockquote>`
 				continue
 			}
+
 			if (trimmed.includes('|') && i + 1 < lines.length && lines[i + 1].includes('-')) {
 				const sepCandidate = lines[i + 1]
+
 				if (isTableSeparator(sepCandidate)) {
 					const header = splitTableRow(line)
 					const sep = splitTableRow(sepCandidate)
-					if (
-						header.length === sep.length &&
-						(line.includes('|') || sepCandidate.includes('|'))
-					) {
+
+					if (header.length === sep.length && (line.includes('|') || sepCandidate.includes('|'))) {
 						flushPara()
 						i += 2
 						const rows: string[][] = []
+
 						while (i < lines.length && lines[i].trim() && lines[i].includes('|')) {
 							rows.push(splitTableRow(lines[i]))
 							i += 1
 						}
+
 						out += renderTable(header, sep, rows)
 						continue
 					}
 				}
 			}
+
 			const listMatch = line.match(/^\s*([-*+]|\d+[.)])\s+(.*)$/)
 			if (listMatch) {
 				flushPara()
 				const ordered = /^\d/.test(listMatch[1])
 				const items: string[] = []
+
 				while (i < lines.length) {
 					const lm = lines[i].match(/^\s*([-*+]|\d+[.)])\s+(.*)$/)
+
 					if (lm) {
 						if (/^\d/.test(lm[1]) !== ordered) break
 						items.push(lm[2])
 						i += 1
 						continue
 					}
+
 					if (
 						items.length &&
 						lines[i].trim() &&
@@ -288,15 +294,19 @@ export function renderMarkdown(source: unknown): string {
 						i += 1
 						continue
 					}
+
 					break
 				}
+
 				const tag = ordered ? 'ol' : 'ul'
 				out += `<${tag}>${items.map((t) => listItem(t)).join('')}</${tag}>`
 				continue
 			}
+
 			para.push(line.replace(/^\s+/, ''))
 			i += 1
 		}
+
 		flushPara()
 		return out
 	}

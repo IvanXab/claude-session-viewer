@@ -21,11 +21,13 @@ const resolvedTag = computed(() => (props.tag === 'article' ? 'article' : 'div')
 function onClick(event: MouseEvent): void {
 	const target = event.target
 	if (!(target instanceof Element)) return
+
 	const copyBtn = target.closest('.copy-btn')
 	if (copyBtn instanceof HTMLElement) {
 		void copyFromButton(copyBtn, () => showToast('Не удалось скопировать'))
 		return
 	}
+
 	const memLink = target.closest('[data-memory-link]')
 	if (memLink) {
 		event.preventDefault()

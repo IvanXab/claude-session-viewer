@@ -11,9 +11,7 @@ defineProps<{
 }>()
 
 const { currentRoot } = useArchives()
-const backHref = computed(() =>
-	currentRoot.value ? `#/root/${enc(currentRoot.value)}` : '',
-)
+const backHref = computed(() => (currentRoot.value ? `#/root/${enc(currentRoot.value)}` : ''))
 </script>
 
 <template>

@@ -22,16 +22,9 @@ defineProps<{
 		</div>
 		<header class="session-head">
 			<h1>{{ file.name }}</h1>
-			<div class="path">
-				{{ rootPath }}/memory/{{ file.name }} · {{ fmtBytes(file.size) }}
-			</div>
+			<div class="path">{{ rootPath }}/memory/{{ file.name }} · {{ fmtBytes(file.size) }}</div>
 		</header>
-		<MarkdownBlock
-			:source="file.content"
-			tag="article"
-			class="memory-md"
-			style="margin-top: 22px"
-		/>
+		<MarkdownBlock :source="file.content" tag="article" class="memory-md" style="margin-top: 22px" />
 	</div>
 </template>
 

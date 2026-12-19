@@ -46,12 +46,7 @@ export function useViewState(mainRef: Ref<HTMLElement | null>): ViewStateApi {
 	function setView(next: ViewState): void {
 		view.value = next
 		viewNonce.value += 1
-		if (
-			next.kind === 'home' ||
-			next.kind === 'session' ||
-			next.kind === 'memory' ||
-			next.kind === 'search'
-		) {
+		if (next.kind === 'home' || next.kind === 'session' || next.kind === 'memory' || next.kind === 'search') {
 			void nextTick(() => {
 				if (mainRef.value) {
 					mainRef.value.scrollTop = 0
