@@ -1,6 +1,10 @@
 # Просмотр сессий Claude Code
 
 <p align="center">
+	<img src="src/client/src/assets/logo.svg" width="96" height="96" alt="Логотип проекта: логотип Claude Code внутри лупы" />
+</p>
+
+<p align="center">
 	<kbd>🇷🇺 Русский</kbd> &nbsp;·&nbsp; <a href="README.en.md"><kbd>🇬🇧 English</kbd></a>
 </p>
 
@@ -145,6 +149,7 @@ src/client/src/composables/    общие composables (навигация, да�
 src/client/src/utils/          форматирование, утилиты инструментов, буфер обмена, ссылки памяти
 src/client/src/markdown.ts     безопасный рендер Markdown
 src/client/src/styles.css      глобальные стили (темы, база, общие примитивы; стили компонентов — в их <style scoped>)
+src/client/src/assets/logo.svg логотип проекта (фавикон, интерфейс, README)
 public/                    собранный клиент (генерируется vite build)
 test/                      тесты Vitest (парсер, поиск, API, Markdown, клиент, экспорт)
 ```

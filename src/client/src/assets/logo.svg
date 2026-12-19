@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="brand-logo-title">
+	<title id="brand-logo-title">Просмотр сессий Claude Code</title>
+	<defs>
+		<linearGradient id="brand-logo-tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#29262e" />
+			<stop offset="1" stop-color="#141318" />
+		</linearGradient>
+	</defs>
+	<rect width="64" height="64" rx="15" fill="url(#brand-logo-tile)" />
+	<rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#fff" stroke-opacity="0.09" stroke-width="1.5" />
+	<circle cx="27.5" cy="27.5" r="16.5" fill="#fff" fill-opacity="0.05" stroke="#f5ede3" stroke-width="4.2" />
+	<path d="M41.9 41.9 53.1 53.1" stroke="#f5ede3" stroke-width="5.4" stroke-linecap="round" />
+	<path transform="translate(16.22 15.75) scale(0.94)" fill="#d97757" fill-rule="evenodd" clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" />
+</svg>

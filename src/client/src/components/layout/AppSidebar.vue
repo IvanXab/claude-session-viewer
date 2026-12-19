@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 import { enc, fmtCost, fmtDayShort, plural } from '@/utils/format'
 import { useArchives } from '@/composables/useArchives'
 import { useRouter } from '@/composables/useRouter'
@@ -141,7 +142,7 @@ watch(
 		aria-label="Навигация"
 	>
 		<div class="brand">
-			<div class="brand-logo"><AppIcon name="logo" /></div>
+			<BrandLogo :size="34" />
 			<div>
 				<div class="brand-title">Просмотр сессий</div>
 				<div class="brand-sub">Claude Code · локальный архив</div>
@@ -313,18 +314,6 @@ watch(
 	align-items: center;
 	gap: 11px;
 	padding: 17px 16px 13px;
-	flex: none;
-}
-
-.brand-logo {
-	width: 34px;
-	height: 34px;
-	border-radius: 10px;
-	background: linear-gradient(135deg, #5b6cf7, #7d5cf5);
-	color: #fff;
-	display: grid;
-	place-items: center;
-	box-shadow: 0 4px 14px rgba(91, 108, 247, 0.35);
 	flex: none;
 }
 

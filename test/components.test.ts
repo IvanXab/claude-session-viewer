@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 
 import AppIcon from '@/components/ui/AppIcon.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import DiffBlock from '@/components/ui/DiffBlock.vue'
 import MarkdownBlock from '@/components/ui/MarkdownBlock.vue'
@@ -31,6 +32,16 @@ test('AppIcon accepts a custom size', () => {
 	const wrapper = mount(AppIcon, { props: { name: 'x', size: 22 } })
 	expect(wrapper.find('svg').attributes('width')).toBe('22')
 	expect(wrapper.find('svg').attributes('height')).toBe('22')
+})
+
+test('BrandLogo renders the project logo image with the requested size', () => {
+	const wrapper = mount(BrandLogo, { props: { size: 24 } })
+	const img = wrapper.find('img')
+	expect(img.exists()).toBe(true)
+	expect(img.attributes('width')).toBe('24')
+	expect(img.attributes('height')).toBe('24')
+	expect(img.attributes('src')).toMatch(/logo|data:image\/svg\+xml/)
+	expect(img.attributes('alt')).toBe('')
 })
 
 test('CodeBlock renders content and copies text', async () => {

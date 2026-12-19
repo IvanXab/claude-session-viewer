@@ -126,7 +126,15 @@ test('http api serves state, sessions, media, raw, toolfile, search and static',
 		expect((await res.json()).error).toMatch(/не найдено/)
 		res = await fetch(`${base}/`)
 		expect(res.status).toBe(200)
-		expect(await res.text()).toMatch(/Просмотр сессий/)
+		const html = await res.text()
+		expect(html).toMatch(/Просмотр сессий/)
+		const iconTag = html.match(/<link[^>]*rel="icon"[^>]*>/)?.[0] ?? ''
+		const faviconHref = iconTag.match(/href="([^"]+)"/)?.[1]
+		expect(faviconHref).toMatch(/\.svg$/)
+		res = await fetch(`${base}${faviconHref}`)
+		expect(res.status).toBe(200)
+		expect(res.headers.get('content-type')).toBe('image/svg+xml')
+		expect(await res.text()).toContain('<svg')
 		res = await fetch(`${base}/../server.js`)
 		expect(res.status).toBe(404)
 	} finally {

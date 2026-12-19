@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '@/components/ui/AppIcon.vue'
+import BrandLogo from '@/components/ui/BrandLogo.vue'
 import { useSidebar } from '@/composables/useSidebar'
 import { useTheme } from '@/composables/useTheme'
 
@@ -17,6 +18,7 @@ const { isDark, toggleTheme } = useTheme()
 		>
 			<AppIcon name="menu" />
 		</button>
+		<BrandLogo :size="24" />
 		<div id="mobile-title" class="mobile-title">Просмотр сессий</div>
 		<button
 			class="icon-btn"
