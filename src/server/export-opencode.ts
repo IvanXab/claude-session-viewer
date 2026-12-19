@@ -42,8 +42,8 @@ const HELP = [
 	'повторный запуск пропускает уже импортированные сессии.',
 	'',
 	'Примеры:',
-	'  node export-opencode.js --root legalcrm-backup-2 --dry-run --out ./export',
-	'  node export-opencode.js --root legalcrm-backup-1 --directory ~/Projects/Everyteka/legalcrm',
+	'  node export-opencode.js --root claude-backup-2 --dry-run --out ./export',
+	'  node export-opencode.js --root claude-backup-1 --directory ~/Projects/my-app',
 	'  node export-opencode.js --session 052a0e23-4a3f-4a7d-bf50-63a87b7b9325',
 	'',
 ].join('\n')

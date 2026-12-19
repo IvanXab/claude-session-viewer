@@ -30,7 +30,7 @@
 - `vite.config.ts` — корень `src/client/`, сборка в `public/`, прокси `/api` для dev-сервера на `127.0.0.1:$PORT` (по умолчанию 4173). `vitest.config.ts` — конфигурация Vitest с проектами `node` и `dom` (jsdom).
 - `tsconfig.json` — строгая проверка типов клиента; `tsconfig.node.json` — проверка тестов и конфигов; `tsconfig.server.json` — строгая проверка и компиляция серверного TypeScript в `dist/server/` (та же версия TypeScript, что и у клиента, `tsx` используется только для dev watch). `npm run typecheck` проверяет все три конфига.
 - `public/` и `dist/` — сгенерированные сборки клиента и сервера (в `.gitignore`); не редактировать вручную, собирать через `npm run build`. `public/` нужна серверу для статики.
-- `test/` — тесты Vitest с самодостаточными временными фикстурами. Интеграция с OpenCode тестируется через подменный скрипт, заданный в `OPENCODE_BIN`, в `test/opencode-api.test.ts`; тесты не должны зависеть от реального `opencode` или архивов `~/Downloads/legalcrm-backup-*`.
+- `test/` — тесты Vitest с самодостаточными временными фикстурами. Интеграция с OpenCode тестируется через подменный скрипт, заданный в `OPENCODE_BIN`, в `test/opencode-api.test.ts`; тесты не должны зависеть от реального `opencode` или реальных архивов в `~/Downloads`.
 
 ## Ограничения и подводные камни
 

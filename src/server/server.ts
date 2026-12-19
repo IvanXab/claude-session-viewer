@@ -48,11 +48,11 @@ const HELP = [
 	'  -h, --help           Показать эту справку',
 	'',
 	'Если пути не указаны, берутся переменная TRANSCRIPT_ROOTS (через :) или',
-	'стандартные каталоги ~/Downloads/legalcrm-backup-1 и ~/Downloads/legalcrm-backup-2.',
+	'стандартные каталоги claude-backup-1 и claude-backup-2 в ~/Downloads (или ~/Download).',
 	'',
 	'Примеры:',
 	'  npm start',
-	'  node server.js ~/Downloads/legalcrm-backup-1 ~/Downloads/legalcrm-backup-2',
+	'  node server.js ~/Downloads/claude-backup-1 ~/Downloads/claude-backup-2',
 	'  node server.js --port 8080 ~/backups/my-sessions',
 	'',
 ].join('\n')
@@ -786,7 +786,7 @@ function main(): void {
 
 	if (!rootPaths.length) {
 		console.error('Не найдено ни одного каталога с архивами.')
-		console.error('Укажите путь: node server.js ~/Downloads/legalcrm-backup-1 ...')
+		console.error('Укажите путь: node server.js ~/Downloads/claude-backup-1 ...')
 		process.exit(1)
 	}
 

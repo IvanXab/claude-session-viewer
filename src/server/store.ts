@@ -235,10 +235,10 @@ interface ParseContext {
 }
 
 const DEFAULT_ROOT_CANDIDATES = [
-	['Downloads', 'legalcrm-backup-1'],
-	['Downloads', 'legalcrm-backup-2'],
-	['Download', 'legalcrm-backup-1'],
-	['Download', 'legalcrm-backup-2'],
+	['Downloads', 'claude-backup-1'],
+	['Downloads', 'claude-backup-2'],
+	['Download', 'claude-backup-1'],
+	['Download', 'claude-backup-2'],
 ]
 
 const MAX_SESSION_CACHE = 4
