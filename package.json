@@ -2,6 +2,7 @@
 	"name": "claude-session-viewer",
 	"version": "1.0.0",
 	"private": true,
+	"license": "MIT",
 	"description": "Локальный веб-просмотрщик архивов сессий Claude Code (.jsonl)",
 	"type": "module",
 	"scripts": {

@@ -178,3 +178,7 @@ npm test
 ```
 
 34 Vitest tests: parser and archive search, HTTP API, Markdown rendering, conversion to OpenCode format, streaming import via a mock CLI (real OpenCode is not modified during tests), client utilities, Vue components, application integration scenarios, and smoke tests for root entry points and starting from `dist/server`. The client and server are built before running tests (`pretest`).
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
