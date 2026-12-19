@@ -131,11 +131,13 @@ Environment variables: `OPENCODE_BIN` — path to the CLI, `OPENCODE_MODEL` / `O
 ## Project structure
 
 ```
-server.js                  HTTP server and REST API (no dependencies)
-export-opencode.js         CLI export of sessions to OpenCode / JSON files
-src/store.js               archive scanning, .jsonl parsing, search
-src/opencode-format.js     Claude Code transcript → OpenCode V2 format converter
-src/opencode-cli.js        finding OpenCode CLI and projects, running session import
+server.js                  server entry point (thin wrapper)
+export-opencode.js         CLI export entry point (thin wrapper)
+src/server/server.js       HTTP server and REST API (no dependencies)
+src/server/export-opencode.js CLI export of sessions to OpenCode / JSON files
+src/server/store.js        archive scanning, .jsonl parsing, search
+src/server/opencode-format.js Claude Code transcript → OpenCode V2 format converter
+src/server/opencode-cli.js finding OpenCode CLI and projects, running session import
 src/client/index.html          Vite HTML shell
 src/client/src/App.vue         root component and hash routing
 src/client/src/components/     Vue components: ui/, layout/, home/, memory/, session/, search/, export/

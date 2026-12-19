@@ -9,8 +9,8 @@ import {
 	openCodeSessionId,
 	parseOpenCodeModel,
 	DEFAULT_OPENCODE_MODEL_SPEC,
-} from '../src/opencode-format.js'
-import { suggestOpenCodeDirectory } from '../src/opencode-cli.js'
+} from '../src/server/opencode-format.js'
+import { suggestOpenCodeDirectory } from '../src/server/opencode-cli.js'
 
 test('parseOpenCodeModel handles provider/model#variant specs', () => {
 	expect(parseOpenCodeModel('opencode-go/deepseek-v4.1-flash#max')).toEqual({

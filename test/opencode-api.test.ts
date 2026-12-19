@@ -3,9 +3,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { Store } from '../src/store.js'
-import { createServer } from '../server.js'
-import { openCodeSessionId } from '../src/opencode-format.js'
+import { Store } from '../src/server/store.js'
+import { createServer } from '../src/server/server.js'
+import { openCodeSessionId } from '../src/server/opencode-format.js'
 
 function makeFixture() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'session-viewer-oc-api-'))

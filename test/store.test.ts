@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { Store, resolveRootPaths } from '../src/store.js'
+import { Store, resolveRootPaths } from '../src/server/store.js'
 
 function expectStatus(fn: () => unknown, status: number): void {
 	let caught: unknown

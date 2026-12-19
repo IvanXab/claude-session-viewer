@@ -19,11 +19,12 @@
 
 ## Структура
 
-- `server.js` — HTTP-сервер, REST API, статика из `public/`. Экспортирует `createServer(store)` и `parseArgs`; `main()` запускается только при прямом вызове файла. Потоковый импорт (`POST /api/opencode/import?stream=1`) отдаёт NDJSON-события `start` / `item` / `done`.
-- `src/store.js` — сканирование архивов, парсинг `.jsonl`, поиск, разрешение media/toolfile, кэш сессий. ID хранилищ — это слагизованные имена каталогов (`-2` при совпадении); в URL API используются ID, а не пути.
-- `src/opencode-format.js` — чистый конвертер транскрипта Claude в payload OpenCode V2. ID сессий детерминированы (`openCodeSessionId(rootId, sessionId)` → `ses_…`), поэтому повторный импорт идемпотентен (ответ «Session already exists» считается статусом `exists`, а не ошибкой). Модель по умолчанию — `opencode-go/deepseek-v4.1-flash#max`.
-- `src/opencode-cli.js` — ищет `opencode` (`OPENCODE_BIN`, `PATH`, `~/.opencode/bin/opencode`), получает проекты через `opencode api get /api/project`, импортирует через `opencode session import <tmpfile> --directory <dir>` (`--standalone` при `OPENCODE_IMPORT_STANDALONE=1`). `detectOpenCode` кэширует результат на 15 с по ключу `OPENCODE_BIN|PATH`; при изменении окружения в тестах передавайте `{force:true}`.
-- `export-opencode.js` — CLI-экспорт, переиспользующий те же модули; экспорт всех сессий идёт от старых к новым и завершается с ненулевым кодом, если какая-то сессия не удалась.
+- `src/server/` — весь серверный код и CLI-экспорт; `server.js` и `export-opencode.js` в корне — тонкие точки входа для `npm start` / `npm run export:opencode`, делегирующие в этот слой.
+- `src/server/server.js` — HTTP-сервер, REST API, статика из `public/`. Экспортирует `createServer(store)`, `parseArgs` и `main()`; `main()` запускается при прямом вызове файла или из корневой точки входа `server.js`. Потоковый импорт (`POST /api/opencode/import?stream=1`) отдаёт NDJSON-события `start` / `item` / `done`.
+- `src/server/store.js` — сканирование архивов, парсинг `.jsonl`, поиск, разрешение media/toolfile, кэш сессий. ID хранилищ — это слагизованные имена каталогов (`-2` при совпадении); в URL API используются ID, а не пути.
+- `src/server/opencode-format.js` — чистый конвертер транскрипта Claude в payload OpenCode V2. ID сессий детерминированы (`openCodeSessionId(rootId, sessionId)` → `ses_…`), поэтому повторный импорт идемпотентен (ответ «Session already exists» считается статусом `exists`, а не ошибкой). Модель по умолчанию — `opencode-go/deepseek-v4.1-flash#max`.
+- `src/server/opencode-cli.js` — ищет `opencode` (`OPENCODE_BIN`, `PATH`, `~/.opencode/bin/opencode`), получает проекты через `opencode api get /api/project`, импортирует через `opencode session import <tmpfile> --directory <dir>` (`--standalone` при `OPENCODE_IMPORT_STANDALONE=1`). `detectOpenCode` кэширует результат на 15 с по ключу `OPENCODE_BIN|PATH`; при изменении окружения в тестах передавайте `{force:true}`.
+- `src/server/export-opencode.js` — CLI-экспорт, переиспользующий те же модули; экспорт всех сессий идёт от старых к новым и завершается с ненулевым кодом, если какая-то сессия не удалась.
 - `src/client/` — исходники клиента Vue 3 + TypeScript: `index.html`, `src/App.vue` (тонкая оболочка, hash-роутинг вынесен в `useAppNavigation`), `src/components/` (все компоненты только Composition API, сгруппированы по доменам: `ui/`, `layout/`, `home/`, `memory/`, `session/`, `search/`, `export/`), `src/composables/` (состояние и общая логика: навигация, данные, роутер, выбор, поиск, экспорт, темы, хоткеи), `src/types.ts` (типы API), `src/utils/` (форматирование, утилиты инструментов, буфер обмена, ссылки памяти), `src/markdown.ts` (рендер Markdown, импортируется и браузером, и `test/markdown.test.ts`, поэтому не должен использовать встроенные модули Node), `src/styles.css`.
 - `vite.config.ts` — корень `src/client/`, сборка в `public/`, прокси `/api` для dev-сервера на `127.0.0.1:$PORT` (по умолчанию 4173). `vitest.config.ts` — конфигурация Vitest с проектами `node` и `dom` (jsdom).
 - `tsconfig.json` — строгая проверка типов клиента; `tsconfig.node.json` — проверка тестов и конфигов (JS-модули сервера не типизированы). `npm run typecheck` проверяет оба конфига.
@@ -37,3 +38,12 @@
 - Выбор модели: `--model` из запроса/CLI > `OPENCODE_MODEL` > `OPENCODE_IMPORT_MODEL` > модель по умолчанию.
 - Клиент: компоненты только в Composition API (`<script setup lang="ts">`), общую логику выносите в composables, типизируйте props/ответы API. После изменений клиента должны проходить `npm run typecheck` и `npm test`.
 - Полная таблица API, переменные окружения и поведение экспорта — в `README.md`.
+
+## Обязательное код-ревью
+
+После завершения любой задачи, которая изменяет код или конфигурационные файлы (и до того как сообщить пользователю о готовности), ты обязан:
+1. Вызвать субагента `reviewer` для проверки внесённых изменений.
+2. Если `reviewer` нашёл замечания уровня **Critical** или **Warning**, исправить их самостоятельно и кратко указать, что было исправлено.
+3. В финальном ответе пользователю всегда прикладывать краткий итог ревью (замечаний нет / что исправлено / оставшиеся `Suggestion`).
+
+Не пропускай этот шаг, если задача затрагивала код. Исключение — чисто справочные вопросы, где файлы не менялись.

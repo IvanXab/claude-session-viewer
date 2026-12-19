@@ -131,11 +131,13 @@ node export-opencode.js --root legalcrm-backup-1 --model opencode-go/claude-haik
 ## Структура проекта
 
 ```
-server.js                  HTTP-сервер и REST API (без зависимостей)
-export-opencode.js         CLI-экспорт сессий в OpenCode / JSON-файлы
-src/store.js               сканирование архивов, парсинг .jsonl, поиск
-src/opencode-format.js     конвертер транскрипта Claude Code → формат OpenCode V2
-src/opencode-cli.js        поиск CLI OpenCode, проектов и запуск session import
+server.js                  точка входа сервера (тонкая обёртка)
+export-opencode.js         точка входа CLI-экспорта (тонкая обёртка)
+src/server/server.js       HTTP-сервер и REST API (без зависимостей)
+src/server/export-opencode.js CLI-экспорт сессий в OpenCode / JSON-файлы
+src/server/store.js        сканирование архивов, парсинг .jsonl, поиск
+src/server/opencode-format.js конвертер транскрипта Claude Code → формат OpenCode V2
+src/server/opencode-cli.js поиск CLI OpenCode, проектов и запуск session import
 src/client/index.html          HTML-оболочка Vite
 src/client/src/App.vue         корневой компонент и hash-роутинг
 src/client/src/components/     компоненты Vue: ui/, layout/, home/, memory/, session/, search/, export/
