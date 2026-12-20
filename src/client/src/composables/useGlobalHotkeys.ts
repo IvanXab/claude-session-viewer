@@ -28,7 +28,7 @@ export function useGlobalHotkeys(): void {
 				}
 			}
 
-			if (window.innerWidth <= 900) openMobileSidebar()
+			if (window.innerWidth < 900) openMobileSidebar()
 			event.preventDefault()
 
 			const input = document.getElementById('search-input') as HTMLInputElement | null

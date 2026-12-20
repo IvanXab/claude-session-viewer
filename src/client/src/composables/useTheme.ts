@@ -6,7 +6,9 @@ const theme = ref<Theme>('dark')
 let initialized = false
 
 function applyTheme(): void {
-	if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme.value
+	if (typeof document === 'undefined') return
+	document.documentElement.dataset.theme = theme.value
+	document.documentElement.classList.toggle('dark', theme.value === 'dark')
 }
 
 export function initTheme(): void {

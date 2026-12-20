@@ -2,6 +2,11 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BrandLogo from '@/components/ui/BrandLogo.vue'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { enc, fmtCost, fmtDayShort, plural } from '@/utils/format'
 import { useArchives } from '@/composables/useArchives'
 import { useRouter } from '@/composables/useRouter'
@@ -24,7 +29,7 @@ const { mobileOpen, closeMobileSidebar } = useSidebar()
 const { isDark, toggleTheme } = useTheme()
 const { showToast } = useToast()
 
-const searchInputRef = ref<HTMLInputElement | null>(null)
+const searchInputRef = ref<InstanceType<typeof Input> | null>(null)
 const scrollRef = ref<HTMLElement | null>(null)
 
 const activeSessionId = computed(() => (route.value.name === 'session' ? route.value.sessionId : null))
@@ -64,9 +69,8 @@ function memoryHref(name: string): string {
 	return `#/root/${enc(currentRoot.value ?? '')}/memory/${enc(name)}`
 }
 
-function onFilterInput(event: Event): void {
-	const target = event.target
-	if (target instanceof HTMLInputElement) filter.value = target.value
+function onFilterInput(value: string | number): void {
+	filter.value = String(value)
 }
 
 function startSearchFromInput(): void {
@@ -104,12 +108,10 @@ async function clearSearch(): Promise<void> {
 	}
 
 	await nextTick()
-	searchInputRef.value?.focus()
+	searchInputRef.value?.$el?.focus()
 }
 
-function onSelectChange(id: string, event: Event): void {
-	const checked = event.target instanceof HTMLInputElement ? event.target.checked : false
-
+function onSelectChange(id: string, checked: boolean): void {
 	toggleSessionSelection(id, checked)
 }
 
@@ -138,32 +140,45 @@ watch(
 </script>
 
 <template>
-	<aside id="sidebar" class="sidebar" :class="{ open: mobileOpen }" aria-label="Навигация">
-		<div class="brand">
+	<aside
+		id="sidebar"
+		class="sidebar z-40 flex h-full w-[20.5rem] flex-none flex-col border-r bg-sidebar text-sidebar-foreground max-[900px]:fixed max-[900px]:inset-y-0 max-[900px]:left-0 max-[900px]:w-[min(88vw,21rem)] max-[900px]:shadow-lg max-[900px]:transition-transform"
+		:class="mobileOpen ? 'open max-[900px]:translate-x-0' : 'max-[900px]:-translate-x-[102%]'"
+		aria-label="Навигация"
+	>
+		<div class="flex flex-none items-center gap-3 px-4 py-4">
 			<BrandLogo :size="34" />
-			<div>
-				<div class="brand-title">Просмотр сессий</div>
-				<div class="brand-sub">Claude Code · локальный архив</div>
+			<div class="min-w-0">
+				<div class="truncate text-sm font-semibold tracking-tight">Просмотр сессий</div>
+				<div class="truncate text-xs text-muted-foreground">Claude Code · локальный архив</div>
 			</div>
 		</div>
-		<div id="sidebar-scroll" ref="scrollRef" class="sidebar-scroll">
-			<div class="side-label">Хранилища</div>
-			<div id="root-list" class="root-list">
+		<div id="sidebar-scroll" ref="scrollRef" class="flex-1 overflow-y-auto px-3 pb-4">
+			<div class="px-2 pt-2 pb-1.5 text-xs font-medium text-muted-foreground">Хранилища</div>
+			<div id="root-list" class="flex flex-col gap-0.5">
 				<a
 					v-for="r in roots"
 					:key="r.id"
-					class="root-item"
-					:class="{ active: r.id === currentRoot }"
+					class="root-item flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+					:class="
+						r.id === currentRoot ? 'active bg-sidebar-accent font-medium text-sidebar-accent-foreground' : ''
+					"
 					:href="`#/root/${enc(r.id)}`"
 					:data-root-id="r.id"
 				>
-					<AppIcon name="folder" /><span class="root-name" :title="r.path">{{ r.name }}</span>
-					<span class="root-count">{{ r.sessionCount }}</span>
+					<AppIcon name="folder" /><span class="root-name min-w-0 flex-1 truncate" :title="r.path">{{
+						r.name
+					}}</span>
+					<span class="root-count text-xs text-muted-foreground tabular-nums">{{ r.sessionCount }}</span>
 				</a>
 			</div>
-			<div class="search-wrap">
-				<span class="search-icon"><AppIcon name="search" /></span>
-				<input
+			<div class="relative my-3">
+				<span
+					class="pointer-events-none absolute top-1/2 left-3 inline-flex -translate-y-1/2 text-muted-foreground"
+				>
+					<AppIcon name="search" />
+				</span>
+				<Input
 					id="search-input"
 					ref="searchInputRef"
 					type="search"
@@ -171,13 +186,16 @@ watch(
 					spellcheck="false"
 					placeholder="Поиск"
 					aria-label="Поиск по сессиям"
-					:value="filter"
-					@input="onFilterInput"
+					:model-value="filter"
+					class="pr-8 pl-8 [&::-webkit-search-cancel-button]:hidden"
+					@update:model-value="onFilterInput"
 					@keydown="onSearchKeydown"
 				/>
-				<button
+				<Button
 					id="search-clear"
-					class="search-clear"
+					variant="ghost"
+					size="icon-xs"
+					class="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground"
 					type="button"
 					title="Очистить"
 					aria-label="Очистить"
@@ -185,543 +203,136 @@ watch(
 					@click="clearSearch"
 				>
 					<AppIcon name="x" />
-				</button>
+				</Button>
 			</div>
 			<div id="memory-section" :hidden="currentRootMemory.length === 0">
-				<div class="side-label">Память</div>
-				<div id="memory-list" class="memory-list">
+				<div class="px-2 pt-2 pb-1.5 text-xs font-medium text-muted-foreground">Память</div>
+				<div id="memory-list" class="flex flex-col gap-0.5">
 					<a
 						v-for="m in currentRootMemory"
 						:key="m.name"
-						class="memory-link"
-						:class="{ active: m.name === activeMemoryFile }"
+						class="memory-link flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+						:class="
+							m.name === activeMemoryFile
+								? 'active bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+								: ''
+						"
 						:href="memoryHref(m.name)"
 					>
-						<AppIcon name="fileText" /><span>{{ m.name }}</span>
+						<AppIcon name="fileText" /><span class="truncate">{{ m.name }}</span>
 					</a>
 				</div>
 			</div>
-			<div class="side-label">
+			<div
+				class="flex items-center justify-between gap-2 px-2 pt-3 pb-1.5 text-xs font-medium text-muted-foreground"
+			>
 				<span>Сессии</span>
-				<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 2px">
-					<span id="session-count" class="count">{{ sessionCountLabel }}</span>
-					<button
+				<span class="flex items-center gap-1">
+					<span id="session-count" class="count text-xs text-muted-foreground tabular-nums">{{
+						sessionCountLabel
+					}}</span>
+					<Button
 						id="select-all-btn"
-						class="icon-btn"
-						:class="{ active: allSelected }"
+						:variant="allSelected ? 'secondary' : 'ghost'"
+						size="icon-xs"
+						class="text-muted-foreground"
 						type="button"
 						title="Выбрать все сессии / снять выбор"
 						aria-label="Выбрать все сессии"
-						style="width: 22px; height: 22px"
 						@click="selectionSelectAll"
 					>
 						<AppIcon name="checkSquare" />
-					</button>
-					<button
+					</Button>
+					<Button
 						id="refresh-btn"
-						class="icon-btn"
+						variant="ghost"
+						size="icon-xs"
+						class="text-muted-foreground"
 						type="button"
 						title="Пересканировать файлы"
 						aria-label="Обновить"
-						style="width: 22px; height: 22px"
-						:style="refreshing ? { opacity: '0.4' } : undefined"
+						:disabled="refreshing"
 						@click="emit('refresh')"
 					>
 						<AppIcon name="refresh" />
-					</button>
+					</Button>
 				</span>
 			</div>
-			<div id="session-list" class="session-list">
+			<div id="session-list" class="flex flex-col gap-1">
 				<template v-if="!currentRootData">
-					<div v-for="n in 8" :key="n" class="skeleton-line"></div>
+					<Skeleton v-for="n in 8" :key="n" class="h-10 w-full rounded-md" />
 				</template>
-				<div v-else-if="!filteredSessions.length" class="side-empty">
+				<div
+					v-else-if="!filteredSessions.length"
+					class="side-empty px-2 py-4 text-center text-sm text-muted-foreground"
+				>
 					{{ normalizedFilter ? 'Ничего не найдено' : 'Сессий нет' }}
 				</div>
 				<template v-else>
 					<div
 						v-for="s in filteredSessions"
 						:key="s.id"
-						class="session-link-wrap"
+						class="session-link-wrap relative"
 						:class="{ selected: isSessionSelected(s.id) }"
 					>
 						<a
-							class="session-link"
-							:class="{ active: s.id === activeSessionId }"
+							class="session-link block rounded-md border border-transparent px-2 py-2 pr-8 transition-colors hover:bg-sidebar-accent/70"
+							:class="[
+								s.id === activeSessionId
+									? 'active border-border bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+									: '',
+								isSessionSelected(s.id) ? 'bg-accent/50' : '',
+							]"
 							:href="sessionHref(s.id)"
 							:title="s.title"
 						>
-							<div class="sl-title">{{ s.title }}</div>
-							<div class="sl-meta">
+							<div class="sl-title line-clamp-2 text-sm leading-snug [overflow-wrap:anywhere]">
+								{{ s.title }}
+							</div>
+							<div class="sl-meta mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
 								<span>{{ fmtDayShort(s.endedAt || s.startedAt || s.mtimeMs) }}</span>
-								<span class="dot">·</span>
+								<span class="opacity-50">·</span>
 								<span>
 									{{ s.userTurns }}
 									{{ plural(s.userTurns, 'сообщение', 'сообщения', 'сообщений') }}
 								</span>
 								<template v-if="typeof s.costUSD === 'number' && s.costUSD > 0">
-									<span class="dot">·</span><span>{{ fmtCost(s.costUSD) }}</span>
+									<span class="opacity-50">·</span><span>{{ fmtCost(s.costUSD) }}</span>
 								</template>
 							</div>
 						</a>
-						<label class="session-select" title="Выбрать сессию для экспорта">
-							<input
-								type="checkbox"
+						<div
+							class="session-select absolute top-2 right-1.5 z-10 flex items-center justify-center p-1"
+							title="Выбрать сессию для экспорта"
+						>
+							<Checkbox
+								:model-value="isSessionSelected(s.id)"
 								:data-select-session="s.id"
-								:checked="isSessionSelected(s.id)"
 								:aria-label="`Выбрать сессию ${s.title}`"
-								@change="onSelectChange(s.id, $event)"
+								@update:model-value="onSelectChange(s.id, $event === true)"
 							/>
-						</label>
+						</div>
 					</div>
 				</template>
 			</div>
 		</div>
-		<div class="sidebar-footer">
-			<button class="theme-btn" type="button" @click="toggleTheme">
-				<span class="theme-ico"><AppIcon :name="isDark ? 'sun' : 'moon'" /></span>
+		<div class="flex flex-none items-center justify-between gap-2 border-t px-3 py-2.5">
+			<Button
+				variant="ghost"
+				size="sm"
+				class="justify-start gap-2 px-2 text-muted-foreground hover:text-foreground"
+				type="button"
+				@click="toggleTheme"
+			>
+				<AppIcon :name="isDark ? 'sun' : 'moon'" />
 				<span>{{ isDark ? 'Светлая тема' : 'Тёмная тема' }}</span>
-			</button>
-			<span class="local-note" title="Сервер слушает только этот компьютер — данные никуда не отправляются"
-				>local</span
+			</Button>
+			<Badge
+				variant="outline"
+				class="text-[11px] font-normal text-muted-foreground"
+				title="Сервер слушает только этот компьютер — данные никуда не отправляются"
+				>local</Badge
 			>
 		</div>
 	</aside>
 </template>
-
-<style scoped>
-.sidebar {
-	width: var(--sidebar-w);
-	flex: 0 0 var(--sidebar-w);
-	background: var(--sidebar);
-	border-right: 1px solid var(--border);
-	display: flex;
-	flex-direction: column;
-	min-height: 0;
-	z-index: 40;
-}
-
-.brand {
-	display: flex;
-	align-items: center;
-	gap: 11px;
-	padding: 17px 16px 13px;
-	flex: none;
-}
-
-.brand-title {
-	font-size: 14.5px;
-	font-weight: 700;
-	letter-spacing: -0.01em;
-	line-height: 1.2;
-}
-
-.brand-sub {
-	font-size: 11.5px;
-	color: var(--muted);
-	margin-top: 2px;
-}
-
-.sidebar-scroll {
-	flex: 1;
-	min-height: 0;
-	overflow-y: auto;
-	padding: 0 12px 14px;
-	scrollbar-width: thin;
-	scrollbar-color: var(--border) transparent;
-}
-
-.sidebar-scroll::-webkit-scrollbar {
-	width: 10px;
-	height: 10px;
-}
-
-.sidebar-scroll::-webkit-scrollbar-thumb {
-	background: var(--border);
-	border-radius: 6px;
-	border: 2px solid transparent;
-	background-clip: content-box;
-}
-
-.side-label {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 0 6px;
-	margin: 13px 0 6px;
-	font-size: 10.5px;
-	font-weight: 700;
-	letter-spacing: 0.09em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
-.side-label .count {
-	font-weight: 600;
-	letter-spacing: 0.02em;
-	text-transform: none;
-	font-size: 11px;
-}
-
-.icon-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 26px;
-	height: 26px;
-	padding: 0;
-	border: 0;
-	border-radius: 7px;
-	background: transparent;
-	color: var(--muted);
-	cursor: pointer;
-	transition:
-		background 0.15s,
-		color 0.15s;
-}
-
-.icon-btn:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.icon-btn.active {
-	background: var(--accent-soft);
-	color: var(--accent-text);
-}
-
-.root-list {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
-.root-item {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	padding: 8px 10px;
-	border-radius: 9px;
-	color: var(--text-dim);
-	text-decoration: none;
-	font-size: 13px;
-	transition:
-		background 0.15s,
-		color 0.15s;
-}
-
-.root-item:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.root-item.active {
-	background: var(--accent-soft);
-	color: var(--text);
-	font-weight: 600;
-}
-
-.root-item.active svg {
-	color: var(--accent);
-}
-
-.root-name {
-	flex: 1;
-	min-width: 0;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.root-count {
-	font-size: 11.5px;
-	color: var(--muted);
-	font-variant-numeric: tabular-nums;
-}
-
-.search-wrap {
-	position: relative;
-	margin: 12px 0 4px;
-}
-
-.search-wrap input {
-	width: 100%;
-	padding: 9px 32px 9px 33px;
-	background: var(--input-bg);
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	color: var(--text);
-	font-size: 13px;
-	font-family: inherit;
-	outline: none;
-	transition:
-		border-color 0.15s,
-		box-shadow 0.15s;
-}
-
-.search-wrap input::placeholder {
-	color: var(--muted);
-}
-
-.search-wrap input:focus {
-	border-color: var(--accent-border);
-	box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.search-wrap input::-webkit-search-cancel-button {
-	display: none;
-}
-
-.search-icon {
-	position: absolute;
-	left: 10px;
-	top: 50%;
-	transform: translateY(-50%);
-	color: var(--muted);
-	display: inline-flex;
-	pointer-events: none;
-}
-
-.search-clear {
-	position: absolute;
-	right: 6px;
-	top: 50%;
-	transform: translateY(-50%);
-	width: 24px;
-	height: 24px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	color: var(--muted);
-	cursor: pointer;
-}
-
-.search-clear:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.session-list {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
-.session-link {
-	display: block;
-	padding: 8px 10px 9px;
-	border-radius: 9px;
-	color: inherit;
-	text-decoration: none;
-	transition: background 0.12s;
-	border: 1px solid transparent;
-}
-
-.session-link:hover {
-	background: var(--hover);
-}
-
-.session-link.active {
-	background: var(--accent-soft);
-	border-color: var(--accent-ring);
-}
-
-.sl-title {
-	font-size: 13px;
-	font-weight: 550;
-	line-height: 1.35;
-	color: var(--text);
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-	overflow-wrap: anywhere;
-}
-
-.session-link.active .sl-title {
-	color: var(--accent-text);
-	font-weight: 650;
-}
-
-.sl-meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 5px;
-	margin-top: 4px;
-	font-size: 11.5px;
-	color: var(--muted);
-	line-height: 1.35;
-}
-
-.sl-meta .dot {
-	opacity: 0.55;
-}
-
-.side-empty {
-	padding: 14px 8px;
-	font-size: 12.5px;
-	color: var(--muted);
-	text-align: center;
-}
-
-.skeleton-line {
-	height: 44px;
-	border-radius: 9px;
-	margin-bottom: 6px;
-	background: linear-gradient(90deg, var(--hover) 25%, var(--bg-elev) 50%, var(--hover) 75%);
-	background-size: 200% 100%;
-	animation: shimmer 1.3s infinite linear;
-}
-
-@keyframes shimmer {
-	0% {
-		background-position: 200% 0;
-	}
-	100% {
-		background-position: -200% 0;
-	}
-}
-
-.memory-list {
-	display: flex;
-	flex-direction: column;
-	gap: 1px;
-}
-
-.memory-link {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 7px 10px;
-	border-radius: 8px;
-	color: var(--text-dim);
-	text-decoration: none;
-	font-size: 12.5px;
-	transition:
-		background 0.12s,
-		color 0.12s;
-}
-
-.memory-link:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.memory-link.active {
-	background: var(--accent-soft);
-	color: var(--accent-text);
-}
-
-.memory-link span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.sidebar-footer {
-	flex: none;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 9px 12px;
-	border-top: 1px solid var(--border);
-}
-
-.theme-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	border: 0;
-	background: transparent;
-	color: var(--text-dim);
-	font-size: 12.5px;
-	padding: 6px 8px;
-	border-radius: 8px;
-	cursor: pointer;
-	transition:
-		background 0.15s,
-		color 0.15s;
-}
-
-.theme-btn:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.theme-ico {
-	display: inline-flex;
-	align-items: center;
-}
-
-.local-note {
-	font-size: 10.5px;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--muted);
-	border: 1px solid var(--border);
-	padding: 2px 7px;
-	border-radius: 999px;
-}
-
-.session-link-wrap {
-	position: relative;
-}
-
-.session-link-wrap .session-link {
-	display: block;
-	padding-right: 34px;
-}
-
-.session-link-wrap.selected .session-link {
-	background: var(--accent-soft);
-	border-color: var(--accent-ring);
-}
-
-.session-select {
-	position: absolute;
-	top: 9px;
-	right: 8px;
-	z-index: 2;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 3px;
-	border-radius: 6px;
-	cursor: pointer;
-}
-
-.session-select:hover {
-	background: var(--hover);
-}
-
-.session-select input {
-	width: 15px;
-	height: 15px;
-	margin: 0;
-	accent-color: var(--accent);
-	cursor: pointer;
-}
-
-@media (max-width: 900px) {
-	.sidebar {
-		position: fixed;
-		top: 0;
-		bottom: 0;
-		left: 0;
-		width: min(88vw, 342px);
-		transform: translateX(-102%);
-		transition: transform 0.22s ease;
-		box-shadow: var(--shadow);
-	}
-
-	.sidebar.open {
-		transform: none;
-	}
-}
-</style>

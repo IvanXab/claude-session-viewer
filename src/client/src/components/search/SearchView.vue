@@ -2,6 +2,10 @@
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Spinner } from '@/components/ui/spinner'
 import type { SearchHit, SearchResponse } from '@/types'
 import { enc, fmtDayShort, plural } from '@/utils/format'
 import { useArchives } from '@/composables/useArchives'
@@ -63,24 +67,51 @@ function hitKindLabel(hit: SearchHit): string {
 			return hit.kind || '—'
 	}
 }
+
+function hitKindVariant(hit: SearchHit): 'default' | 'secondary' | 'outline' {
+	switch (hit.kind) {
+		case 'user':
+			return 'default'
+		case 'assistant':
+			return 'secondary'
+		case 'tool':
+		case 'result':
+		case 'thinking':
+		case 'system':
+			return 'outline'
+		default:
+			return 'secondary'
+	}
+}
 </script>
 
 <template>
-	<div class="page search-page">
-		<div class="eyebrow">Поиск по тексту</div>
-		<h1>{{ q ? `«${q}»` : 'Поиск' }}</h1>
-		<div class="search-toolbar">
-			<a class="btn" :class="{ active: normalizedScope === rootId }" :href="searchHref(rootId)">
-				<AppIcon name="folder" /><span>{{ rootLabel }}</span>
-			</a>
-			<a class="btn" :class="{ active: normalizedScope === 'all' }" :href="searchHref('all')">
-				<AppIcon name="layers" /><span>Все хранилища</span>
-			</a>
-			<span class="spacer"></span>
-			<a class="btn" :href="backHref"><AppIcon name="arrowLeft" /><span>К хранилищу</span></a>
+	<div
+		class="search-page mx-auto w-full max-w-[1080px] px-9 pt-8 pb-24 max-[900px]:px-4 max-[900px]:pt-5 max-[900px]:pb-20"
+	>
+		<div class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Поиск по тексту</div>
+		<h1 class="mt-2 text-2xl font-semibold tracking-tight">{{ q ? `«${q}»` : 'Поиск' }}</h1>
+		<div class="search-toolbar mt-4 flex flex-wrap items-center gap-2">
+			<Button as-child :variant="normalizedScope === rootId ? 'secondary' : 'outline'" size="sm">
+				<a :href="searchHref(rootId)">
+					<AppIcon name="folder" /><span>{{ rootLabel }}</span>
+				</a>
+			</Button>
+			<Button as-child :variant="normalizedScope === 'all' ? 'secondary' : 'outline'" size="sm">
+				<a :href="searchHref('all')"> <AppIcon name="layers" /><span>Все хранилища</span> </a>
+			</Button>
+			<span class="flex-1"></span>
+			<Button as-child variant="outline" size="sm">
+				<a :href="backHref"><AppIcon name="arrowLeft" /><span>К хранилищу</span></a>
+			</Button>
 		</div>
 		<div id="search-body">
-			<div v-if="loading" class="loading"><span class="spinner"></span><span>Ищем по тексту…</span></div>
+			<div
+				v-if="loading"
+				class="flex items-center justify-center gap-2.5 py-16 text-sm text-muted-foreground"
+			>
+				<Spinner class="size-4" /><span>Ищем по тексту…</span>
+			</div>
 			<EmptyState
 				v-else-if="tooShort"
 				icon="search"
@@ -94,193 +125,55 @@ function hitKindLabel(hit: SearchHit): string {
 				text="Попробуйте изменить запрос или искать по всем хранилищам."
 			/>
 			<template v-else>
-				<div class="search-meta">{{ metaLine }}</div>
-				<div v-for="g in groups" :key="`${g.root}/${g.sessionId}`" class="search-group">
-					<a class="sg-head" :href="sessionHref(g)">
-						<div class="sg-title-wrap">
-							<div class="sg-title">{{ g.sessionTitle }}</div>
-							<div class="sg-sub">
+				<div class="search-meta mt-4 text-sm text-muted-foreground">{{ metaLine }}</div>
+				<Card
+					v-for="g in groups"
+					:key="`${g.root}/${g.sessionId}`"
+					class="search-group mt-4 gap-0 overflow-hidden py-0"
+				>
+					<a
+						class="sg-head flex items-center justify-between gap-3 border-b px-6 py-4 transition-colors hover:bg-accent/50"
+						:href="sessionHref(g)"
+					>
+						<div class="sg-title-wrap min-w-0">
+							<div class="sg-title text-sm leading-snug font-medium [overflow-wrap:anywhere]">
+								{{ g.sessionTitle }}
+							</div>
+							<div
+								class="sg-sub mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+							>
 								<span>{{ rootName(g.root) }}</span><span>·</span>
 								<span>{{ fmtDayShort(g.sessionEndedAt) }}</span>
 							</div>
 						</div>
-						<span class="sg-count">
+						<span class="sg-count shrink-0 text-xs text-muted-foreground tabular-nums">
 							{{ g.count }}
 							{{ plural(g.count, 'совпадение', 'совпадения', 'совпадений') }}
 						</span>
 					</a>
-					<a v-for="(hit, hi) in g.hits" :key="hi" class="hit" :href="hitHref(g, hit)">
-						<span class="hit-kind" :class="`k-${hit.kind}`">{{ hitKindLabel(hit) }}</span>
-						<span class="hit-text"
-							>{{ hit.before }}<mark>{{ hit.match }}</mark
+					<a
+						v-for="(hit, hi) in g.hits"
+						:key="hi"
+						class="hit flex items-start gap-3 border-b px-6 py-3 transition-colors last:border-b-0 hover:bg-accent/50 max-[900px]:flex-col max-[900px]:gap-1.5"
+						:href="hitHref(g, hit)"
+					>
+						<Badge
+							:variant="hitKindVariant(hit)"
+							class="hit-kind mt-0.5 max-w-[160px] shrink-0 truncate"
+							:class="hit.kind === 'thinking' ? 'border-dashed' : ''"
+							>{{ hitKindLabel(hit) }}</Badge
+						>
+						<span
+							class="hit-text min-w-0 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]"
+							>{{ hit.before
+							}}<mark class="rounded-sm bg-primary/15 px-0.5 font-medium text-foreground">{{
+								hit.match
+							}}</mark
 							>{{ hit.after }}</span
 						>
 					</a>
-				</div>
+				</Card>
 			</template>
 		</div>
 	</div>
 </template>
-
-<style scoped>
-.search-page h1 {
-	font-size: 24px;
-}
-
-.search-toolbar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 7px;
-	margin: 12px 0 4px;
-}
-
-.search-meta {
-	font-size: 12.5px;
-	color: var(--text-dim);
-	margin: 8px 0 2px;
-	line-height: 1.5;
-}
-
-.search-group {
-	background: var(--bg-elev);
-	border: 1px solid var(--border);
-	border-radius: 14px;
-	overflow: hidden;
-	margin-top: 12px;
-}
-
-.sg-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	padding: 11px 15px;
-	border-bottom: 1px solid var(--border-soft);
-	text-decoration: none;
-	color: inherit;
-	transition: background 0.12s;
-}
-
-.sg-head:hover {
-	background: var(--hover);
-}
-
-.sg-title-wrap {
-	min-width: 0;
-}
-
-.sg-title {
-	font-size: 14px;
-	font-weight: 650;
-	line-height: 1.35;
-	overflow-wrap: anywhere;
-}
-
-.sg-sub {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 5px 8px;
-	align-items: center;
-	font-size: 11.5px;
-	color: var(--muted);
-	margin-top: 3px;
-}
-
-.sg-count {
-	flex: none;
-	font-size: 11.5px;
-	color: var(--muted);
-	font-variant-numeric: tabular-nums;
-}
-
-.hit {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
-	padding: 9px 15px;
-	border-bottom: 1px solid var(--border-soft);
-	text-decoration: none;
-	color: inherit;
-	transition: background 0.12s;
-}
-
-.hit:last-child {
-	border-bottom: 0;
-}
-
-.hit:hover {
-	background: var(--hover);
-}
-
-.hit-kind {
-	flex: none;
-	margin-top: 1px;
-	font-size: 10.5px;
-	font-weight: 650;
-	padding: 1.5px 7px;
-	border-radius: 6px;
-	background: var(--chip-bg);
-	color: var(--text-dim);
-	white-space: nowrap;
-	max-width: 150px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.hit-kind.k-user {
-	background: var(--accent-soft);
-	color: var(--accent-text);
-}
-
-.hit-kind.k-assistant {
-	background: var(--ai-bg);
-	color: #fff;
-	opacity: 0.9;
-}
-
-.hit-kind.k-tool,
-.hit-kind.k-result {
-	background: var(--ok-soft);
-	color: var(--ok);
-}
-
-.hit-kind.k-thinking {
-	background: transparent;
-	border: 1px dashed var(--border);
-	color: var(--muted);
-}
-
-.hit-text {
-	font-size: 13px;
-	line-height: 1.55;
-	color: var(--text-dim);
-	overflow-wrap: anywhere;
-	min-width: 0;
-}
-
-.hit-text mark {
-	background: var(--mark-bg);
-	color: var(--mark-text);
-	border-radius: 3px;
-	padding: 0 2px;
-	font-weight: 600;
-}
-
-.loading {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
-	padding: 70px 20px;
-	color: var(--muted);
-	font-size: 13.5px;
-}
-
-@media (max-width: 900px) {
-	.hit {
-		flex-direction: column;
-		gap: 4px;
-	}
-}
-</style>

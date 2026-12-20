@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { Button } from '@/components/ui/button'
 import { copyToClipboard } from '@/utils/clipboard'
 import { useToast } from '@/composables/useToast'
 
@@ -44,137 +45,38 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<div class="tblock">
-		<div class="codeblock" :class="{ wrap, error }">
-			<div class="code-head">
-				<span class="code-lang">{{ label || 'код' }}</span>
-				<span class="code-actions">
+	<div class="tblock mt-2.5 first:mt-0">
+		<div
+			class="codeblock overflow-hidden rounded-lg border bg-muted/30"
+			:class="[wrap ? 'wrap' : '', error ? 'error border-destructive/50' : '']"
+		>
+			<div class="code-head flex min-h-9 items-center justify-between gap-2 border-b bg-muted/60 px-3 py-1.5">
+				<span
+					class="code-lang truncate font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase"
+					>{{ label || 'код' }}</span
+				>
+				<span class="code-actions inline-flex flex-wrap items-center justify-end gap-2">
 					<slot name="badges" />
-					<button class="copy-btn" :class="{ copied }" type="button" @click="onCopy">
+					<Button
+						variant="ghost"
+						size="xs"
+						class="copy-btn text-muted-foreground hover:text-foreground"
+						:class="copied ? 'text-success hover:text-success' : ''"
+						type="button"
+						@click.stop="onCopy"
+					>
 						<AppIcon name="copy" /><span>{{ copied ? 'Скопировано' : 'Копировать' }}</span>
-					</button>
+					</Button>
 				</span>
 			</div>
 			<pre
 				ref="preRef"
-				:class="{ wrap }"
+				class="m-0 max-h-[460px] overflow-auto p-3 font-mono text-xs leading-relaxed whitespace-pre [tab-size:2]"
+				:class="[
+					wrap ? 'wrap whitespace-pre-wrap [overflow-wrap:anywhere] break-words' : '',
+					error ? 'text-destructive' : '',
+				]"
 			><code><slot v-if="$slots.default" /><template v-else>{{ text ?? '' }}</template></code></pre>
 		</div>
 	</div>
 </template>
-
-<style scoped>
-.tblock {
-	margin-top: 10px;
-}
-
-.tblock:first-child {
-	margin-top: 0;
-}
-
-.codeblock {
-	border: 1px solid var(--border);
-	border-radius: 9px;
-	overflow: hidden;
-	background: var(--code-bg);
-	min-width: 0;
-}
-
-.code-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 4px 6px 4px 11px;
-	background: var(--code-head-bg);
-	border-bottom: 1px solid var(--border-soft);
-	min-height: 28px;
-}
-
-.code-lang {
-	font-family: var(--mono);
-	font-size: 10.5px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--muted);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.code-actions {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-}
-
-.copy-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 3px 7px;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	color: var(--muted);
-	font-size: 11px;
-	font-family: var(--font);
-	cursor: pointer;
-	transition:
-		background 0.12s,
-		color 0.12s;
-	white-space: nowrap;
-}
-
-.copy-btn:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.copy-btn.copied {
-	color: var(--ok);
-}
-
-.codeblock pre {
-	margin: 0;
-	padding: 10px 12px;
-	overflow: auto;
-	max-height: 460px;
-	font-family: var(--mono);
-	font-size: 12.5px;
-	line-height: 1.55;
-	color: var(--code-text);
-	tab-size: 2;
-	white-space: pre;
-}
-
-.codeblock pre::-webkit-scrollbar {
-	width: 10px;
-	height: 10px;
-}
-
-.codeblock pre::-webkit-scrollbar-thumb {
-	background: var(--border);
-	border-radius: 6px;
-	border: 2px solid transparent;
-	background-clip: content-box;
-}
-
-.codeblock.wrap pre,
-.codeblock pre.wrap {
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	word-break: break-word;
-}
-
-.codeblock.error {
-	border-color: rgba(255, 128, 128, 0.4);
-}
-
-.codeblock.error pre {
-	color: var(--err);
-}
-</style>

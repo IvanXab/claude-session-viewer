@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { Badge } from '@/components/ui/badge'
 import type { ToolResult } from '@/types'
 import { enc } from '@/utils/format'
 
@@ -23,45 +24,15 @@ const toolFileUrl = computed(() =>
 </script>
 
 <template>
-	<span v-if="isError" class="badge badge-err">Ошибка</span>
+	<Badge v-if="isError" variant="destructive" class="badge badge-err">Ошибка</Badge>
 	<template v-if="hasPersisted">
-		<a v-if="persistedAvailable" class="badge badge-link" :href="toolFileUrl" target="_blank" rel="noopener">
-			<AppIcon name="external" /><span>Полный вывод ({{ persistedSize }})</span>
-		</a>
-		<span v-else class="badge">
+		<Badge v-if="persistedAvailable" as-child variant="secondary" class="badge badge-link">
+			<a :href="toolFileUrl" target="_blank" rel="noopener">
+				<AppIcon name="external" /><span>Полный вывод ({{ persistedSize }})</span>
+			</a>
+		</Badge>
+		<Badge v-else variant="secondary" class="badge">
 			<AppIcon name="fileText" /><span>Сохранённый вывод ({{ persistedSize }})</span>
-		</span>
+		</Badge>
 	</template>
 </template>
-
-<style scoped>
-.badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 1.5px 7px;
-	border-radius: 6px;
-	background: var(--chip-bg);
-	color: var(--text-dim);
-	font-size: 11px;
-	font-weight: 550;
-	line-height: 1.5;
-	text-decoration: none;
-	white-space: nowrap;
-}
-
-a.badge:hover {
-	color: var(--text);
-	background: var(--bg-elev-2);
-}
-
-.badge-err {
-	background: var(--err-soft);
-	color: var(--err);
-}
-
-.badge-link {
-	background: var(--accent-soft);
-	color: var(--accent-text);
-}
-</style>

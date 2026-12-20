@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { Badge } from '@/components/ui/badge'
 import CodeBlock from '@/components/ui/CodeBlock.vue'
 import DiffBlock from '@/components/ui/DiffBlock.vue'
 import MarkdownBlock from '@/components/ui/MarkdownBlock.vue'
@@ -41,20 +42,25 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 
 <template>
 	<template v-if="name === 'Bash'">
-		<div v-if="inp.description" class="tool-desc">{{ inp.description }}</div>
+		<div v-if="inp.description" class="mb-2.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+			{{ inp.description }}
+		</div>
 		<CodeBlock label="Команда" :text="String(inp.command ?? '')">
 			<template #badges>
-				<span v-if="inp.run_in_background" class="badge">в фоне</span>
-				<span v-if="inp.timeout" class="badge">таймаут {{ timeoutSeconds }} с</span>
+				<Badge v-if="inp.run_in_background" variant="secondary">в фоне</Badge>
+				<Badge v-if="inp.timeout" variant="secondary">таймаут {{ timeoutSeconds }} с</Badge>
 			</template>
 		</CodeBlock>
 		<ResultSection :item="item" label="Вывод" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else-if="name === 'Edit'">
-		<div class="path-row">
-			<AppIcon name="filePen" /><span class="file-path">{{ inp.file_path || '' }}</span>
-			<span v-if="inp.replace_all" class="badge">все вхождения</span>
+		<div class="path-row mb-2.5 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+			<AppIcon name="filePen" /><span
+				class="file-path font-mono text-sm text-foreground [overflow-wrap:anywhere]"
+				>{{ inp.file_path || '' }}</span
+			>
+			<Badge v-if="inp.replace_all" variant="secondary">все вхождения</Badge>
 		</div>
 		<DiffBlock label="Было" :text="inp.old_string ?? ''" sign="−" cls="del" />
 		<DiffBlock label="Стало" :text="inp.new_string ?? ''" sign="+" cls="add" />
@@ -62,38 +68,46 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 	</template>
 
 	<template v-else-if="name === 'Write'">
-		<div class="path-row">
-			<AppIcon name="filePlus" /><span class="file-path">{{ inp.file_path || '' }}</span>
-			<span class="badge">
+		<div class="path-row mb-2.5 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+			<AppIcon name="filePlus" /><span
+				class="file-path font-mono text-sm text-foreground [overflow-wrap:anywhere]"
+				>{{ inp.file_path || '' }}</span
+			>
+			<Badge variant="secondary">
 				{{ writeLines }} {{ plural(writeLines, 'строка', 'строки', 'строк') }} ·
 				{{ fmtBytes(writeContent.length) }}
-			</span>
+			</Badge>
 		</div>
 		<CodeBlock label="Содержимое файла" :text="writeContent" />
 		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else-if="name === 'Read'">
-		<div class="path-row">
-			<AppIcon name="eye" /><span class="file-path">{{ inp.file_path || '' }}</span>
-			<span v-if="inp.offset" class="badge">с строки {{ inp.offset }}</span>
-			<span v-if="inp.limit" class="badge">лимит {{ inp.limit }}</span>
+		<div class="path-row mb-2.5 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+			<AppIcon name="eye" /><span
+				class="file-path font-mono text-sm text-foreground [overflow-wrap:anywhere]"
+				>{{ inp.file_path || '' }}</span
+			>
+			<Badge v-if="inp.offset" variant="secondary">с строки {{ inp.offset }}</Badge>
+			<Badge v-if="inp.limit" variant="secondary">лимит {{ inp.limit }}</Badge>
 		</div>
 		<ResultSection :item="item" label="Содержимое" :root-id="rootId" :session-id="sessionId" />
 	</template>
 
 	<template v-else-if="name === 'AskUserQuestion'">
-		<div v-if="questions.length" class="questions">
-			<div v-for="(q, qi) in questions" :key="qi" class="question">
-				<div class="q-head">
-					<span v-if="q.header" class="badge">{{ q.header }}</span>
-					<span v-if="q.multiSelect" class="badge">несколько вариантов</span>
+		<div v-if="questions.length" class="flex flex-col gap-3">
+			<div v-for="(q, qi) in questions" :key="qi" class="question rounded-lg border bg-card p-4">
+				<div class="q-head mb-1.5 flex flex-wrap gap-2">
+					<Badge v-if="q.header" variant="secondary">{{ q.header }}</Badge>
+					<Badge v-if="q.multiSelect" variant="secondary">несколько вариантов</Badge>
 				</div>
-				<div class="q-text">{{ q.question || '' }}</div>
-				<ul v-if="q.options && q.options.length" class="q-options">
-					<li v-for="(o, oi) in q.options" :key="oi">
-						<span class="q-opt-label">{{ o.label || '' }}</span>
-						<span v-if="o.description" class="q-opt-desc">{{ o.description }}</span>
+				<div class="q-text mb-1.5 text-sm font-medium [overflow-wrap:anywhere]">{{ q.question || '' }}</div>
+				<ul v-if="q.options && q.options.length" class="q-options m-0 flex list-none flex-col gap-1.5 p-0">
+					<li v-for="(o, oi) in q.options" :key="oi" class="rounded-md bg-muted px-3 py-1.5 text-sm">
+						<span class="q-opt-label font-medium">{{ o.label || '' }}</span>
+						<span v-if="o.description" class="q-opt-desc block text-xs text-muted-foreground">{{
+							o.description
+						}}</span>
 					</li>
 				</ul>
 			</div>
@@ -103,7 +117,7 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 
 	<template v-else-if="name === 'ExitPlanMode'">
 		<template v-if="planText">
-			<MarkdownBlock :source="planText" class="plan-md" />
+			<MarkdownBlock :source="planText" class="plan-md rounded-lg border bg-card p-4" />
 			<CodeBlock v-if="hasPlanRest" label="Параметры" :text="planRestJson" />
 		</template>
 		<CodeBlock v-else label="Входные данные" :text="inputJson" />
@@ -112,27 +126,29 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 
 	<template v-else>
 		<template v-if="name === 'WebFetch' && inp.url">
-			<div class="path-row">
+			<div class="path-row mb-2.5 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
 				<AppIcon name="globe" />
 				<a
 					v-if="webFetchIsLink"
-					class="ext-link"
+					class="ext-link font-mono text-sm text-primary underline underline-offset-4 [overflow-wrap:anywhere]"
 					:href="webFetchUrl"
 					target="_blank"
 					rel="noopener noreferrer"
 					>{{ webFetchUrl }}</a
 				>
-				<span v-else class="ext-link">{{ webFetchUrl }}</span>
+				<span v-else class="ext-link font-mono text-sm [overflow-wrap:anywhere]">{{ webFetchUrl }}</span>
 			</div>
-			<div v-if="inp.prompt" class="tool-desc">{{ inp.prompt }}</div>
+			<div v-if="inp.prompt" class="mb-2.5 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+				{{ inp.prompt }}
+			</div>
 		</template>
 		<template v-else-if="name === 'WebSearch' && inp.query">
-			<div class="path-row">
+			<div class="path-row mb-2.5 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
 				<AppIcon name="search" /><span>{{ inp.query }}</span>
 			</div>
 		</template>
 		<template v-else-if="name === 'ToolSearch' && inp.query">
-			<div class="path-row">
+			<div class="path-row mb-2.5 flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
 				<AppIcon name="wrench" /><span>{{ inp.query }}</span>
 			</div>
 		</template>
@@ -140,110 +156,3 @@ const webFetchIsLink = computed(() => isHttpUrl(webFetchUrl.value))
 		<ResultSection :item="item" label="Результат" :root-id="rootId" :session-id="sessionId" />
 	</template>
 </template>
-
-<style scoped>
-.tool-desc {
-	font-size: 13px;
-	color: var(--text-dim);
-	margin: 0 0 10px;
-	overflow-wrap: anywhere;
-}
-
-.path-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 7px;
-	margin-bottom: 10px;
-	color: var(--text-dim);
-	font-size: 12.5px;
-	min-width: 0;
-}
-
-.file-path {
-	font-family: var(--mono);
-	font-size: 12px;
-	color: var(--text);
-	overflow-wrap: anywhere;
-}
-
-.ext-link {
-	font-family: var(--mono);
-	font-size: 12px;
-	overflow-wrap: anywhere;
-}
-
-.badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 1.5px 7px;
-	border-radius: 6px;
-	background: var(--chip-bg);
-	color: var(--text-dim);
-	font-size: 11px;
-	font-weight: 550;
-	line-height: 1.5;
-	text-decoration: none;
-	white-space: nowrap;
-}
-
-.questions {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-
-.question {
-	border: 1px solid var(--border-soft);
-	border-radius: 10px;
-	padding: 11px 13px;
-	background: var(--bg-elev);
-}
-
-.q-head {
-	display: flex;
-	gap: 6px;
-	margin-bottom: 5px;
-}
-
-.q-text {
-	font-size: 13.5px;
-	font-weight: 550;
-	margin-bottom: 6px;
-	overflow-wrap: anywhere;
-}
-
-.q-options {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-}
-
-.q-options li {
-	font-size: 12.5px;
-	padding: 5px 9px;
-	border-radius: 7px;
-	background: var(--bg-elev-2);
-}
-
-.q-opt-label {
-	font-weight: 600;
-}
-
-.q-opt-desc {
-	display: block;
-	color: var(--text-dim);
-	font-size: 12px;
-}
-
-.plan-md {
-	border: 1px solid var(--border-soft);
-	border-radius: 10px;
-	padding: 12px 14px;
-	background: var(--bg-elev);
-}
-</style>

@@ -2,6 +2,9 @@
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import MemoryCard from '@/components/home/MemoryCard.vue'
 import SessionCard from '@/components/home/SessionCard.vue'
 import type { RootData } from '@/types'
@@ -57,169 +60,69 @@ const stats = computed(() => {
 </script>
 
 <template>
-	<div class="page home-page">
+	<div
+		class="home-page mx-auto w-full max-w-[1080px] px-9 pt-8 pb-24 max-[900px]:px-4 max-[900px]:pt-5 max-[900px]:pb-20"
+	>
 		<header class="home-head">
-			<h1>{{ data.root.name }}</h1>
-			<div class="path">{{ data.root.path }}</div>
-			<div v-if="period" class="home-period">
-				<span class="mchip"
-					><AppIcon name="clock" /><span>{{ period }}</span></span
-				>
+			<h1 class="text-2xl font-semibold tracking-tight">{{ data.root.name }}</h1>
+			<div class="mt-1 font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">
+				{{ data.root.path }}
 			</div>
-			<div v-if="sessions.length" class="meta-chips" style="margin-top: 12px">
-				<button
-					class="btn"
+			<div v-if="period" class="home-period mt-3">
+				<Badge variant="secondary" class="gap-1.5 font-normal">
+					<AppIcon name="clock" /><span>{{ period }}</span>
+				</Badge>
+			</div>
+			<div v-if="sessions.length" class="meta-chips mt-4 flex flex-wrap gap-2">
+				<Button
+					variant="outline"
 					type="button"
 					title="Добавить сессии этого хранилища в существующий проект OpenCode"
 					@click="openExportDialog('all')"
 				>
 					<AppIcon name="upload" /><span>Экспортировать все в OpenCode</span>
-				</button>
+				</Button>
 			</div>
 		</header>
-		<div class="stats-grid">
-			<div v-for="stat in stats" :key="stat.label" class="stat">
-				<div class="stat-val">{{ stat.value }}</div>
-				<div class="stat-label">{{ stat.label }}</div>
-			</div>
+		<div
+			class="stats-grid mt-6 grid grid-cols-[repeat(auto-fit,minmax(148px,1fr))] gap-4 max-[900px]:grid-cols-[repeat(auto-fit,minmax(132px,1fr))]"
+		>
+			<Card v-for="stat in stats" :key="stat.label" class="stat">
+				<CardHeader>
+					<CardTitle class="text-2xl font-semibold tabular-nums [overflow-wrap:anywhere]">{{
+						stat.value
+					}}</CardTitle>
+					<CardDescription class="text-xs font-medium tracking-wide uppercase">{{
+						stat.label
+					}}</CardDescription>
+				</CardHeader>
+			</Card>
 		</div>
-		<section>
-			<div class="section-head">
-				<h2>Сессии</h2>
-				<span class="dim">{{ sessions.length }}</span><span class="spacer"></span>
-				<button v-if="sessions.length" class="btn btn-sm" type="button" @click="selectionSelectAll">
+		<section class="mt-8">
+			<div class="section-head mb-4 flex items-center gap-2">
+				<h2 class="text-lg font-semibold tracking-tight">Сессии</h2>
+				<span class="text-sm text-muted-foreground">{{ sessions.length }}</span>
+				<span class="flex-1"></span>
+				<Button v-if="sessions.length" variant="outline" size="sm" type="button" @click="selectionSelectAll">
 					<AppIcon name="checkSquare" /><span>{{ allSelected ? 'Снять выбор' : 'Выбрать все' }}</span>
-				</button>
+				</Button>
 			</div>
-			<div v-if="sessions.length" class="cards">
+			<div
+				v-if="sessions.length"
+				class="cards grid grid-cols-[repeat(auto-fill,minmax(310px,1fr))] gap-4 max-[900px]:grid-cols-1"
+			>
 				<SessionCard v-for="s in sessions" :key="s.id" :session="s" :root-id="rootId" />
 			</div>
 			<EmptyState v-else icon="message" title="В этом хранилище пока нет сессий" />
 		</section>
-		<section v-if="memory.length">
-			<div class="section-head">
-				<h2>Память проекта</h2>
-				<span class="dim">{{ memory.length }}</span>
+		<section v-if="memory.length" class="mt-8">
+			<div class="section-head mb-4 flex items-center gap-2">
+				<h2 class="text-lg font-semibold tracking-tight">Память проекта</h2>
+				<span class="text-sm text-muted-foreground">{{ memory.length }}</span>
 			</div>
-			<div class="cards">
+			<div class="cards grid grid-cols-[repeat(auto-fill,minmax(310px,1fr))] gap-4 max-[900px]:grid-cols-1">
 				<MemoryCard v-for="m in memory" :key="m.name" :file="m" :root-id="rootId" />
 			</div>
 		</section>
 	</div>
 </template>
-
-<style scoped>
-.home-head {
-	margin-bottom: 6px;
-}
-
-.home-period {
-	margin-top: 11px;
-}
-
-.stats-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-	gap: 11px;
-	margin: 22px 0 6px;
-}
-
-.stat {
-	background: var(--bg-elev);
-	border: 1px solid var(--border);
-	border-radius: 13px;
-	padding: 13px 15px 12px;
-	min-width: 0;
-}
-
-.stat-val {
-	font-size: 21px;
-	font-weight: 700;
-	letter-spacing: -0.02em;
-	line-height: 1.25;
-	font-variant-numeric: tabular-nums;
-	overflow-wrap: anywhere;
-}
-
-.stat-val.stat-text {
-	font-size: 14.5px;
-	font-weight: 650;
-	letter-spacing: 0;
-	line-height: 1.35;
-	padding: 3px 0 2px;
-}
-
-.stat-label {
-	margin-top: 3px;
-	font-size: 10.5px;
-	font-weight: 650;
-	letter-spacing: 0.07em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
-.section-head {
-	display: flex;
-	align-items: baseline;
-	gap: 9px;
-	margin: 30px 0 12px;
-}
-
-.section-head h2 {
-	margin: 0;
-	font-size: 17px;
-	font-weight: 680;
-	letter-spacing: -0.01em;
-}
-
-.section-head .dim {
-	font-size: 12.5px;
-	color: var(--muted);
-}
-
-.section-head .spacer {
-	flex: 1;
-}
-
-.cards {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-	gap: 12px;
-}
-
-.meta-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px 7px;
-	margin: 13px 0 4px;
-}
-
-.mchip {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	padding: 4px 9px;
-	border-radius: 999px;
-	border: 1px solid var(--border);
-	background: var(--bg-elev);
-	color: var(--text-dim);
-	font-size: 12px;
-	line-height: 1.4;
-	max-width: 100%;
-	min-width: 0;
-}
-
-.mchip svg {
-	color: var(--muted);
-}
-
-@media (max-width: 900px) {
-	.cards {
-		grid-template-columns: 1fr;
-	}
-
-	.stats-grid {
-		grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-	}
-}
-</style>

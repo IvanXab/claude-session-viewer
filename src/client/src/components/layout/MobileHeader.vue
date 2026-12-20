@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '@/components/ui/AppIcon.vue'
 import BrandLogo from '@/components/ui/BrandLogo.vue'
+import { Button } from '@/components/ui/button'
 import { useSidebar } from '@/composables/useSidebar'
 import { useTheme } from '@/composables/useTheme'
 
@@ -9,74 +10,21 @@ const { isDark, toggleTheme } = useTheme()
 </script>
 
 <template>
-	<header class="mobile-header">
-		<button class="icon-btn" type="button" aria-label="Открыть меню" @click="openMobileSidebar">
+	<header class="hidden flex-none items-center gap-2.5 border-b bg-background px-4 py-2.5 max-[900px]:flex">
+		<Button variant="ghost" size="icon-sm" type="button" aria-label="Открыть меню" @click="openMobileSidebar">
 			<AppIcon name="menu" />
-		</button>
+		</Button>
 		<BrandLogo :size="24" />
-		<div id="mobile-title" class="mobile-title">Просмотр сессий</div>
-		<button
-			class="icon-btn"
+		<div id="mobile-title" class="flex-1 truncate text-sm font-semibold">Просмотр сессий</div>
+		<Button
+			variant="ghost"
+			size="icon-sm"
 			type="button"
 			:aria-label="isDark ? 'Включить светлую тему' : 'Включить тёмную тему'"
 			:title="isDark ? 'Светлая тема' : 'Тёмная тема'"
 			@click="toggleTheme"
 		>
-			<span class="theme-ico"><AppIcon :name="isDark ? 'sun' : 'moon'" /></span>
-		</button>
+			<AppIcon :name="isDark ? 'sun' : 'moon'" />
+		</Button>
 	</header>
 </template>
-
-<style scoped>
-.mobile-header {
-	display: none;
-	align-items: center;
-	gap: 10px;
-	padding: 10px 12px;
-	border-bottom: 1px solid var(--border);
-	background: var(--sidebar);
-	flex: none;
-}
-
-.mobile-title {
-	flex: 1;
-	font-size: 14px;
-	font-weight: 650;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.icon-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 26px;
-	height: 26px;
-	padding: 0;
-	border: 0;
-	border-radius: 7px;
-	background: transparent;
-	color: var(--muted);
-	cursor: pointer;
-	transition:
-		background 0.15s,
-		color 0.15s;
-}
-
-.icon-btn:hover {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.theme-ico {
-	display: inline-flex;
-	align-items: center;
-}
-
-@media (max-width: 900px) {
-	.mobile-header {
-		display: flex;
-	}
-}
-</style>

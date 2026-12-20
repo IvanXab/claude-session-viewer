@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { Button } from '@/components/ui/button'
 import type { MediaItem } from '@/types'
 import { useLightbox } from '@/composables/useLightbox'
 import { enc, fmtBytes, isHttpUrl } from '@/utils/format'
@@ -55,20 +56,22 @@ const entries = computed<MediaEntry[]>(() => {
 </script>
 
 <template>
-	<div v-if="entries.length" class="media-grid">
+	<div v-if="entries.length" class="media-grid mt-2.5 flex flex-wrap gap-2.5">
 		<template v-for="(entry, idx) in entries" :key="idx">
-			<a
+			<Button
 				v-if="entry.type === 'link'"
-				class="media-doc"
-				:href="entry.url"
-				target="_blank"
-				rel="noopener noreferrer"
+				as-child
+				variant="outline"
+				size="sm"
+				class="media-doc max-w-full justify-start gap-1.5 font-normal"
 			>
-				<AppIcon name="globe" /><span>{{ entry.name }}</span>
-			</a>
+				<a :href="entry.url" target="_blank" rel="noopener noreferrer">
+					<AppIcon name="globe" /><span class="truncate">{{ entry.name }}</span>
+				</a>
+			</Button>
 			<img
 				v-else-if="entry.type === 'image'"
-				class="media-thumb"
+				class="media-thumb block max-h-[220px] max-w-full cursor-zoom-in rounded-lg border bg-background"
 				:src="entry.url"
 				:alt="entry.name"
 				loading="lazy"
@@ -76,59 +79,20 @@ const entries = computed<MediaEntry[]>(() => {
 				title="Нажмите, чтобы увеличить"
 				@click="openLightbox(entry.url, entry.name)"
 			/>
-			<a v-else class="media-doc" :href="entry.url" target="_blank" rel="noopener">
-				<AppIcon name="fileText" /><span>{{ entry.name }}</span>
-				<span v-if="entry.size" class="dim">{{ fmtBytes(entry.size) }}</span>
-			</a>
+			<Button
+				v-else
+				as-child
+				variant="outline"
+				size="sm"
+				class="media-doc max-w-full justify-start gap-1.5 font-normal"
+			>
+				<a :href="entry.url" target="_blank" rel="noopener">
+					<AppIcon name="fileText" /><span class="truncate">{{ entry.name }}</span>
+					<span v-if="entry.size" class="flex-none text-xs text-muted-foreground">{{
+						fmtBytes(entry.size)
+					}}</span>
+				</a>
+			</Button>
 		</template>
 	</div>
 </template>
-
-<style scoped>
-.media-grid {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin-top: 9px;
-}
-
-.media-thumb {
-	max-height: 220px;
-	max-width: 100%;
-	border-radius: 9px;
-	border: 1px solid var(--border);
-	cursor: zoom-in;
-	display: block;
-	background: var(--bg);
-}
-
-.media-doc {
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	padding: 7px 11px;
-	border: 1px solid var(--border);
-	border-radius: 9px;
-	background: var(--bg-elev);
-	color: var(--text);
-	text-decoration: none;
-	font-size: 12.5px;
-	max-width: 100%;
-}
-
-.media-doc:hover {
-	border-color: var(--accent-border);
-}
-
-.media-doc span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.media-doc .dim {
-	color: var(--muted);
-	font-size: 11px;
-	flex: none;
-}
-</style>

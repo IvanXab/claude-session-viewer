@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { Badge } from '@/components/ui/badge'
 import MediaGrid from '@/components/ui/MediaGrid.vue'
 import type { UserItem } from '@/types'
 import { renderPlainText } from '@/markdown'
@@ -34,185 +35,72 @@ const stdoutHtml = computed(() => renderPlainText(stdoutBody.value))
 </script>
 
 <template>
-	<div v-if="item.subtype === 'interrupt'" class="item interrupt-line" :data-uuid="item.uuid ?? undefined">
-		<span class="interrupt">Запрос прерван пользователем</span>
+	<div
+		v-if="item.subtype === 'interrupt'"
+		class="item interrupt-line my-4 text-center"
+		:data-uuid="item.uuid ?? undefined"
+	>
+		<Badge variant="outline" class="interrupt">Запрос прерван пользователем</Badge>
 	</div>
 
-	<div v-else-if="item.subtype === 'command'" class="item sysline" :data-uuid="item.uuid ?? undefined">
-		<div class="sys-note">
-			<div class="sys-note-title">
-				<AppIcon name="terminal" /><span>Команда</span><code>{{ commandName }}</code>
-				<span v-if="commandArgs" class="cmd-args">{{ commandArgs }}</span>
+	<div v-else-if="item.subtype === 'command'" class="item sysline my-3" :data-uuid="item.uuid ?? undefined">
+		<div class="sys-note rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground">
+			<div
+				class="sys-note-title mb-1.5 flex flex-wrap items-center gap-1.5 text-xs font-medium text-muted-foreground"
+			>
+				<AppIcon name="terminal" /><span>Команда</span>
+				<code class="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">{{
+					commandName
+				}}</code>
+				<span
+					v-if="commandArgs"
+					class="cmd-args font-mono font-normal text-muted-foreground [overflow-wrap:anywhere]"
+					>{{ commandArgs }}</span
+				>
 			</div>
-			<div v-if="commandRest" class="sys-note-body" v-html="commandRestHtml"></div>
+			<div
+				v-if="commandRest"
+				class="sys-note-body max-h-60 overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline"
+				v-html="commandRestHtml"
+			></div>
 			<MediaGrid :media="item.media" :root-id="rootId" :session-id="sessionId" />
 		</div>
 	</div>
 
-	<div v-else-if="item.subtype === 'stdout'" class="item sysline" :data-uuid="item.uuid ?? undefined">
-		<div class="sys-note">
-			<div class="sys-note-title"><AppIcon name="terminal" /><span>Локальная команда</span></div>
-			<div class="sys-note-body" v-html="stdoutHtml"></div>
+	<div v-else-if="item.subtype === 'stdout'" class="item sysline my-3" :data-uuid="item.uuid ?? undefined">
+		<div class="sys-note rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground">
+			<div class="sys-note-title mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+				<AppIcon name="terminal" /><span>Локальная команда</span>
+			</div>
+			<div
+				class="sys-note-body max-h-60 overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline"
+				v-html="stdoutHtml"
+			></div>
 			<MediaGrid :media="item.media" :root-id="rootId" :session-id="sessionId" />
 		</div>
 	</div>
 
-	<div v-else class="item user" :data-uuid="item.uuid ?? undefined">
-		<div class="avatar avatar-user" aria-hidden="true">Вы</div>
-		<div class="user-card">
-			<div class="msg-head">
-				<span class="who">Вы</span><time>{{ time }}</time>
+	<div
+		v-else
+		class="item user my-4 flex items-start gap-3 max-[900px]:gap-2"
+		:data-uuid="item.uuid ?? undefined"
+	>
+		<div
+			class="avatar avatar-user mt-0.5 flex size-8 flex-none items-center justify-center rounded-lg bg-primary text-xs font-semibold text-primary-foreground select-none max-[900px]:size-7 max-[900px]:text-[10px]"
+			aria-hidden="true"
+		>
+			Вы
+		</div>
+		<div class="user-card min-w-0 flex-1 rounded-xl border bg-card px-4 py-3">
+			<div class="msg-head mb-1.5 flex min-h-5 items-center gap-2 text-xs text-muted-foreground">
+				<span class="who text-sm font-medium text-foreground">Вы</span><time>{{ time }}</time>
 			</div>
-			<div v-if="item.text" class="user-text" v-html="userText"></div>
+			<div
+				v-if="item.text"
+				class="user-text text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4"
+				v-html="userText"
+			></div>
 			<MediaGrid :media="item.media" :root-id="rootId" :session-id="sessionId" />
 		</div>
 	</div>
 </template>
-
-<style scoped>
-.item.user {
-	display: flex;
-	gap: 12px;
-	margin: 18px 0 10px;
-	align-items: flex-start;
-}
-
-.avatar {
-	width: 30px;
-	height: 30px;
-	border-radius: 9px;
-	flex: none;
-	display: grid;
-	place-items: center;
-	font-size: 10.5px;
-	font-weight: 750;
-	user-select: none;
-}
-
-.avatar-user {
-	background: var(--accent);
-	color: #fff;
-	margin-top: 2px;
-}
-
-.msg-head {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 11.5px;
-	color: var(--muted);
-	min-height: 18px;
-}
-
-.msg-head .who {
-	font-size: 12.5px;
-	font-weight: 680;
-	color: var(--text);
-}
-
-.user-card {
-	flex: 1;
-	min-width: 0;
-	background: var(--user-bg);
-	border: 1px solid var(--user-border);
-	border-radius: 4px 16px 16px 16px;
-	padding: 10px 15px 12px;
-}
-
-.user-card .msg-head {
-	margin-bottom: 4px;
-}
-
-.user-text {
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	font-size: 14.5px;
-	line-height: 1.58;
-	color: var(--text);
-}
-
-.user-text a {
-	color: var(--accent-text);
-}
-
-.item.interrupt-line {
-	text-align: center;
-	margin: 14px 0;
-}
-
-.interrupt {
-	display: inline-block;
-	font-size: 12px;
-	color: var(--muted);
-	border: 1px dashed var(--border);
-	padding: 3px 12px;
-	border-radius: 999px;
-}
-
-.item.sysline {
-	margin: 12px 0;
-}
-
-.sys-note {
-	border: 1px solid var(--border);
-	border-radius: 11px;
-	background: var(--bg-elev);
-	padding: 9px 12px;
-	font-size: 12.5px;
-	color: var(--text-dim);
-	max-width: 100%;
-}
-
-.sys-note-title {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	font-weight: 650;
-	color: var(--text-dim);
-	font-size: 12px;
-	margin-bottom: 3px;
-}
-
-.sys-note-title code {
-	font-family: var(--mono);
-	background: var(--chip-bg);
-	padding: 1px 6px;
-	border-radius: 5px;
-	color: var(--text);
-	font-size: 11.5px;
-}
-
-.sys-note-title .cmd-args {
-	font-family: var(--mono);
-	font-weight: 500;
-	color: var(--text-dim);
-	overflow-wrap: anywhere;
-}
-
-.sys-note-body {
-	font-family: var(--mono);
-	font-size: 12px;
-	line-height: 1.5;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	max-height: 240px;
-	overflow: auto;
-}
-
-@media (max-width: 900px) {
-	.item.user {
-		gap: 8px;
-	}
-
-	.avatar {
-		width: 25px;
-		height: 25px;
-		border-radius: 8px;
-		font-size: 9px;
-	}
-
-	.user-card {
-		padding: 9px 12px 11px;
-	}
-}
-</style>

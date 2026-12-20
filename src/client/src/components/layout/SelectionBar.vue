@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { useArchives } from '@/composables/useArchives'
 import { useExport } from '@/composables/useExport'
 import { useSelection } from '@/composables/useSelection'
@@ -9,111 +11,35 @@ const { openExportDialog } = useExport()
 </script>
 
 <template>
-	<div
+	<Card
 		id="selection-bar"
-		class="selection-bar"
+		class="fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex-row items-center justify-between gap-3 rounded-xl px-4 py-3 shadow-lg max-[900px]:flex-col max-[900px]:items-stretch"
 		:hidden="selectedCount === 0"
 		role="region"
 		aria-label="Выбранные сессии"
 	>
-		<div class="selection-info">
-			<span id="selection-count" class="selection-count">
+		<div class="flex min-w-0 flex-col gap-0.5">
+			<span id="selection-count" class="truncate text-sm font-medium">
 				Выбрано: {{ selectedCount }} из {{ currentRootSessions.length }}
 			</span>
-			<span id="selection-hint" class="selection-hint">{{ selectionHint }}</span>
+			<span id="selection-hint" class="truncate text-xs text-muted-foreground">{{ selectionHint }}</span>
 		</div>
-		<div class="selection-actions">
-			<button class="btn btn-sm" type="button" @click="selectionSelectAll">
-				<span>{{ allSelected ? 'Снять выбор' : 'Выбрать все' }}</span>
-			</button>
-			<button class="btn btn-sm" type="button" @click="clearSelection">Снять выбор</button>
-			<button
+		<div class="flex flex-wrap items-center justify-end gap-2 max-[900px]:justify-start">
+			<Button variant="outline" size="sm" type="button" @click="selectionSelectAll">
+				{{ allSelected ? 'Снять выбор' : 'Выбрать все' }}
+			</Button>
+			<Button v-if="!allSelected" variant="outline" size="sm" type="button" @click="clearSelection">
+				Снять выбор
+			</Button>
+			<Button
 				id="selection-export-btn"
-				class="btn btn-sm btn-accent"
+				size="sm"
 				type="button"
+				class="max-[900px]:flex-1"
 				@click="openExportDialog('selected')"
 			>
 				Экспортировать выбранные ({{ selectedCount }})
-			</button>
+			</Button>
 		</div>
-	</div>
+	</Card>
 </template>
-
-<style scoped>
-.selection-bar {
-	position: fixed;
-	left: 50%;
-	bottom: 20px;
-	transform: translateX(-50%);
-	z-index: 45;
-	display: flex;
-	align-items: center;
-	gap: 14px;
-	max-width: calc(100vw - 28px);
-	padding: 9px 11px 9px 15px;
-	background: var(--bg-elev);
-	border: 1px solid var(--accent-border);
-	border-radius: 13px;
-	box-shadow: var(--shadow);
-}
-
-.selection-info {
-	display: flex;
-	flex-direction: column;
-	gap: 1px;
-	min-width: 0;
-}
-
-.selection-count {
-	font-size: 12.5px;
-	font-weight: 650;
-	line-height: 1.3;
-	color: var(--text);
-	white-space: nowrap;
-}
-
-.selection-hint {
-	font-size: 11px;
-	line-height: 1.3;
-	color: var(--muted);
-	max-width: 210px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-.selection-actions {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-}
-
-@media (max-width: 900px) {
-	.selection-bar {
-		left: 10px;
-		right: 10px;
-		bottom: 10px;
-		transform: none;
-		max-width: none;
-		flex-direction: column;
-		align-items: stretch;
-		gap: 8px;
-		padding: 10px 11px;
-	}
-
-	.selection-hint {
-		max-width: 100%;
-	}
-
-	.selection-actions {
-		justify-content: flex-start;
-	}
-
-	.selection-actions .btn-accent {
-		flex: 1;
-		justify-content: center;
-	}
-}
-</style>

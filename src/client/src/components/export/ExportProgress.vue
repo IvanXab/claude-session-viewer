@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Progress } from '@/components/ui/progress'
+import { Spinner } from '@/components/ui/spinner'
 import type { ExportProgress } from '@/types'
 
 const props = defineProps<{
@@ -15,80 +17,18 @@ const pct = computed(() =>
 </script>
 
 <template>
-	<div class="export-note">
-		Импортируем в OpenCode: <code>{{ directory }}</code>
+	<div class="mt-4 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
+		Импортируем в OpenCode:
+		<code class="font-mono text-xs text-foreground [overflow-wrap:anywhere]">{{ directory }}</code>
 	</div>
-	<div class="export-progress-wrap">
-		<div class="export-progress-row">
-			<span class="spinner"></span>
-			<span id="export-progress-text"> Обработано {{ current.done }} из {{ current.total }} </span>
+	<div class="mt-3 rounded-lg border p-4">
+		<div class="flex items-center gap-3 text-sm text-muted-foreground">
+			<Spinner class="size-4" />
+			<span id="export-progress-text">Обработано {{ current.done }} из {{ current.total }}</span>
 		</div>
-		<div class="progress-track">
-			<div id="export-progress-fill" class="progress-fill" :style="{ width: pct + '%' }"></div>
-		</div>
-		<div id="export-progress-current" class="export-progress-current">
+		<Progress id="export-progress" class="mt-3" :model-value="pct" aria-label="Прогресс импорта" />
+		<div id="export-progress-current" class="mt-2 truncate text-xs text-muted-foreground">
 			{{ current.current ? `Текущая: ${current.current}` : '' }}
 		</div>
 	</div>
 </template>
-
-<style scoped>
-.export-note {
-	margin: 12px 0 2px;
-	padding: 9px 12px;
-	border: 1px solid var(--border-soft);
-	border-radius: 10px;
-	background: var(--bg-elev-2);
-	color: var(--text-dim);
-	font-size: 12.5px;
-	line-height: 1.5;
-}
-
-.export-note code {
-	font-family: var(--mono);
-	font-size: 11.5px;
-	color: var(--text);
-	overflow-wrap: anywhere;
-}
-
-.export-progress-wrap {
-	margin-top: 14px;
-	padding: 11px 13px;
-	border: 1px solid var(--border-soft);
-	border-radius: 11px;
-	background: var(--bg-elev-2);
-}
-
-.export-progress-row {
-	display: flex;
-	align-items: center;
-	gap: 9px;
-	font-size: 12.5px;
-	color: var(--text-dim);
-}
-
-.progress-track {
-	height: 6px;
-	margin-top: 9px;
-	border-radius: 999px;
-	background: var(--border-soft);
-	overflow: hidden;
-}
-
-.progress-fill {
-	height: 100%;
-	width: 0;
-	border-radius: inherit;
-	background: var(--accent);
-	transition: width 0.2s ease;
-}
-
-.export-progress-current {
-	margin-top: 6px;
-	font-size: 11.5px;
-	color: var(--muted);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-</style>

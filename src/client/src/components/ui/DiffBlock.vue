@@ -15,34 +15,19 @@ const copyText = computed(() => lines.value.map((line) => `${props.sign}${line |
 
 <template>
 	<CodeBlock :label="label" wrap :copy-text="copyText">
-		<span v-for="(line, idx) in lines" :key="idx" class="diff-line" :class="cls">
-			<span class="diff-sign">{{ sign }}</span>{{ line || ' ' }}
+		<span
+			v-for="(line, idx) in lines"
+			:key="idx"
+			class="diff-line -mx-1 block rounded px-1"
+			:class="
+				cls === 'del'
+					? 'del bg-destructive/10 text-destructive'
+					: cls === 'add'
+						? 'add bg-success/10 text-success'
+						: cls
+			"
+		>
+			<span class="diff-sign inline-block w-4 opacity-70 select-none">{{ sign }}</span>{{ line || ' ' }}
 		</span>
 	</CodeBlock>
 </template>
-
-<style scoped>
-.diff-line {
-	display: block;
-	padding: 0 4px;
-	margin: 0 -4px;
-	border-radius: 3px;
-}
-
-.diff-line.del {
-	background: var(--del-bg);
-	color: var(--del-text);
-}
-
-.diff-line.add {
-	background: var(--add-bg);
-	color: var(--add-text);
-}
-
-.diff-sign {
-	display: inline-block;
-	width: 16px;
-	user-select: none;
-	opacity: 0.75;
-}
-</style>

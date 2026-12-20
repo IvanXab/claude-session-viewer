@@ -20,58 +20,22 @@ const head = computed(() =>
 </script>
 
 <template>
-	<div v-if="isLocalCommand" class="item sysline" :data-uuid="item.uuid ?? undefined">
-		<div class="sys-note">
-			<div class="sys-note-title">
+	<div v-if="isLocalCommand" class="item sysline my-3" :data-uuid="item.uuid ?? undefined">
+		<div class="sys-note rounded-lg border bg-card px-4 py-3 text-sm text-card-foreground">
+			<div class="sys-note-title mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
 				<AppIcon name="terminal" /><span>{{ head }}</span>
 			</div>
-			<div v-if="text" class="sys-note-body" v-html="textHtml"></div>
+			<div
+				v-if="text"
+				class="sys-note-body max-h-60 overflow-auto font-mono text-xs leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline"
+				v-html="textHtml"
+			></div>
 		</div>
 	</div>
-	<div v-else class="item sysline" :data-uuid="item.uuid ?? undefined">
-		<div class="sys-note sys-note-plain" v-html="textHtml"></div>
+	<div v-else class="item sysline my-3" :data-uuid="item.uuid ?? undefined">
+		<div
+			class="sys-note sys-note-plain rounded-lg border bg-card px-4 py-3 text-sm whitespace-pre-wrap text-card-foreground [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline"
+			v-html="textHtml"
+		></div>
 	</div>
 </template>
-
-<style scoped>
-.item.sysline {
-	margin: 12px 0;
-}
-
-.sys-note {
-	border: 1px solid var(--border);
-	border-radius: 11px;
-	background: var(--bg-elev);
-	padding: 9px 12px;
-	font-size: 12.5px;
-	color: var(--text-dim);
-	max-width: 100%;
-}
-
-.sys-note-title {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	font-weight: 650;
-	color: var(--text-dim);
-	font-size: 12px;
-	margin-bottom: 3px;
-}
-
-.sys-note-body {
-	font-family: var(--mono);
-	font-size: 12px;
-	line-height: 1.5;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	max-height: 240px;
-	overflow: auto;
-}
-
-.sys-note-plain {
-	font-family: var(--font);
-	font-size: 12.5px;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-}
-</style>

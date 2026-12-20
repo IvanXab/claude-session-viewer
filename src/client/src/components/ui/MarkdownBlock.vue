@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import CodeBlock from '@/components/ui/CodeBlock.vue'
 import { renderMarkdown } from '@/markdown'
-import { copyFromButton } from '@/utils/clipboard'
 import { openMemoryLink } from '@/utils/memory'
-import { useToast } from '@/composables/useToast'
+
+interface MarkdownSegment {
+	type: 'html' | 'code'
+	html?: string
+	lang?: string
+	code?: string
+}
 
 const props = withDefaults(
 	defineProps<{
@@ -13,20 +19,47 @@ const props = withDefaults(
 	{ tag: 'div' },
 )
 
-const { showToast } = useToast()
+function splitMarkdown(source: unknown): MarkdownSegment[] {
+	const text = String(source ?? '').replace(/\r\n?/g, '\n')
+	const segments: MarkdownSegment[] = []
+	const fence = /```([^\n`]*)\n([\s\S]*?)```/g
+	let lastIndex = 0
+	let match: RegExpExecArray | null
 
-const html = computed(() => renderMarkdown(props.source))
+	while ((match = fence.exec(text))) {
+		const before = text.slice(lastIndex, match.index)
+		if (before.trim()) segments.push({ type: 'html', html: renderMarkdown(before) })
+		segments.push({
+			type: 'code',
+			lang: match[1].trim().split(/\s+/)[0] || '',
+			code: match[2].replace(/\n$/, ''),
+		})
+		lastIndex = fence.lastIndex
+	}
+
+	const rest = text.slice(lastIndex)
+	const open = rest.match(/```([^\n`]*)\n([\s\S]*)$/)
+	if (open && open.index !== undefined) {
+		const before = rest.slice(0, open.index)
+		if (before.trim()) segments.push({ type: 'html', html: renderMarkdown(before) })
+		segments.push({
+			type: 'code',
+			lang: open[1].trim().split(/\s+/)[0] || '',
+			code: open[2].replace(/\n$/, ''),
+		})
+	} else if (rest.trim()) {
+		segments.push({ type: 'html', html: renderMarkdown(rest) })
+	}
+
+	return segments
+}
+
+const segments = computed(() => splitMarkdown(props.source))
 const resolvedTag = computed(() => (props.tag === 'article' ? 'article' : 'div'))
 
 function onClick(event: MouseEvent): void {
 	const target = event.target
 	if (!(target instanceof Element)) return
-
-	const copyBtn = target.closest('.copy-btn')
-	if (copyBtn instanceof HTMLElement) {
-		void copyFromButton(copyBtn, () => showToast('Не удалось скопировать'))
-		return
-	}
 
 	const memLink = target.closest('[data-memory-link]')
 	if (memLink) {
@@ -37,26 +70,31 @@ function onClick(event: MouseEvent): void {
 </script>
 
 <template>
-	<component :is="resolvedTag" class="md" v-html="html" @click="onClick" />
+	<component :is="resolvedTag" class="md" @click="onClick">
+		<template v-for="(segment, idx) in segments" :key="idx">
+			<CodeBlock v-if="segment.type === 'code'" :label="segment.lang" :text="segment.code ?? ''" />
+			<div v-else class="contents" v-html="segment.html"></div>
+		</template>
+	</component>
 </template>
 
 <style scoped>
 .md {
-	font-size: 14.5px;
-	line-height: 1.66;
+	font-size: 0.875rem;
+	line-height: 1.7;
 	overflow-wrap: anywhere;
 }
 
-.md > :deep(:first-child) {
+.md :deep(.contents > :first-child) {
 	margin-top: 0;
 }
 
-.md > :deep(:last-child) {
+.md :deep(.contents > :last-child) {
 	margin-bottom: 0;
 }
 
 .md :deep(p) {
-	margin: 0 0 10px;
+	margin: 0 0 0.75rem;
 }
 
 .md :deep(h1),
@@ -65,225 +103,130 @@ function onClick(event: MouseEvent): void {
 .md :deep(h4),
 .md :deep(h5),
 .md :deep(h6) {
-	margin: 18px 0 7px;
-	line-height: 1.32;
+	margin: 1.25rem 0 0.5rem;
+	font-weight: 600;
+	line-height: 1.35;
 	letter-spacing: -0.01em;
-	font-weight: 680;
 }
 
 .md :deep(h1) {
-	font-size: 20px;
+	font-size: 1.5rem;
 }
 
 .md :deep(h2) {
-	font-size: 17.5px;
+	font-size: 1.25rem;
 }
 
 .md :deep(h3) {
-	font-size: 15.5px;
+	font-size: 1.125rem;
 }
 
 .md :deep(h4) {
-	font-size: 14.5px;
+	font-size: 1rem;
 }
 
 .md :deep(h5),
 .md :deep(h6) {
-	font-size: 13.5px;
-	color: var(--text-dim);
+	font-size: 0.875rem;
+	color: var(--muted-foreground);
 }
 
 .md :deep(ul),
 .md :deep(ol) {
-	margin: 6px 0 10px;
-	padding-left: 22px;
+	margin: 0.5rem 0 0.75rem;
+	padding-left: 1.5rem;
+}
+
+.md :deep(ul) {
+	list-style: disc;
+}
+
+.md :deep(ol) {
+	list-style: decimal;
 }
 
 .md :deep(li) {
-	margin: 3px 0;
+	margin: 0.25rem 0;
 }
 
 .md :deep(li > p) {
-	margin: 4px 0;
+	margin: 0.25rem 0;
 }
 
 .md :deep(code) {
-	font-family: var(--mono);
-	font-size: 0.87em;
-	background: var(--inline-code-bg);
-	padding: 1.5px 5px;
-	border-radius: 5px;
+	border-radius: calc(var(--radius) * 0.6);
+	background: var(--muted);
+	padding: 0.125rem 0.375rem;
+	font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+	font-size: 0.8125rem;
 }
 
-.md :deep(.codeblock code) {
+.md :deep(.tblock code) {
 	background: none;
 	padding: 0;
-	font-size: 12.5px;
 	border-radius: 0;
-}
-
-.md :deep(.tblock) {
-	margin: 10px 0;
+	font-size: inherit;
 }
 
 .md :deep(a) {
-	color: var(--accent-text);
-	text-decoration: none;
-	border-bottom: 1px solid var(--accent-border);
+	color: var(--primary);
+	text-decoration: underline;
+	text-underline-offset: 4px;
 }
 
 .md :deep(a:hover) {
-	border-bottom-color: var(--accent);
+	opacity: 0.8;
 }
 
 .md :deep(.link-plain) {
-	color: var(--accent-text);
+	color: var(--primary);
 }
 
 .md :deep(blockquote) {
-	margin: 10px 0;
-	padding: 1px 0 1px 12px;
-	border-left: 3px solid var(--border-strong, var(--border));
-	color: var(--text-dim);
+	margin: 0.75rem 0;
+	padding-left: 1rem;
+	border-left: 2px solid var(--border);
+	color: var(--muted-foreground);
 }
 
 .md :deep(hr) {
 	border: 0;
 	border-top: 1px solid var(--border);
-	margin: 16px 0;
+	margin: 1.25rem 0;
 }
 
 .md :deep(.table-wrap) {
 	overflow-x: auto;
-	margin: 10px 0;
+	margin: 0.75rem 0;
+	border: 1px solid var(--border);
+	border-radius: calc(var(--radius) * 0.8);
 }
 
 .md :deep(table) {
 	border-collapse: collapse;
-	font-size: 13px;
-	line-height: 1.45;
+	width: 100%;
+	font-size: 0.8125rem;
+	line-height: 1.5;
 }
 
 .md :deep(th),
 .md :deep(td) {
-	border: 1px solid var(--border);
-	padding: 5px 9px;
+	border-bottom: 1px solid var(--border);
+	padding: 0.5rem 0.75rem;
 	text-align: left;
 	vertical-align: top;
 }
 
+.md :deep(tr:last-child td) {
+	border-bottom: 0;
+}
+
 .md :deep(th) {
-	background: var(--bg-elev);
-	font-weight: 650;
+	background: var(--muted);
+	font-weight: 600;
 }
 
 .md :deep(del) {
 	opacity: 0.7;
-}
-
-.md :deep(.codeblock) {
-	border: 1px solid var(--border);
-	border-radius: 9px;
-	overflow: hidden;
-	background: var(--code-bg);
-	min-width: 0;
-}
-
-.md :deep(.code-head) {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-	padding: 4px 6px 4px 11px;
-	background: var(--code-head-bg);
-	border-bottom: 1px solid var(--border-soft);
-	min-height: 28px;
-}
-
-.md :deep(.code-lang) {
-	font-family: var(--mono);
-	font-size: 10.5px;
-	font-weight: 600;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--muted);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
-
-.md :deep(.code-actions) {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-}
-
-.md :deep(.copy-btn) {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 3px 7px;
-	border: 0;
-	border-radius: 6px;
-	background: transparent;
-	color: var(--muted);
-	font-size: 11px;
-	font-family: var(--font);
-	cursor: pointer;
-	transition:
-		background 0.12s,
-		color 0.12s;
-	white-space: nowrap;
-}
-
-.md :deep(.copy-btn:hover) {
-	background: var(--hover);
-	color: var(--text);
-}
-
-.md :deep(.copy-btn.copied) {
-	color: var(--ok);
-}
-
-.md :deep(.codeblock pre) {
-	margin: 0;
-	padding: 10px 12px;
-	overflow: auto;
-	max-height: 460px;
-	font-family: var(--mono);
-	font-size: 12.5px;
-	line-height: 1.55;
-	color: var(--code-text);
-	tab-size: 2;
-	white-space: pre;
-}
-
-.md :deep(.codeblock pre::-webkit-scrollbar) {
-	width: 10px;
-	height: 10px;
-}
-
-.md :deep(.codeblock pre::-webkit-scrollbar-thumb) {
-	background: var(--border);
-	border-radius: 6px;
-	border: 2px solid transparent;
-	background-clip: content-box;
-}
-
-.md :deep(.codeblock.wrap pre),
-.md :deep(.codeblock pre.wrap) {
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	word-break: break-word;
-}
-
-.md :deep(.codeblock.error) {
-	border-color: rgba(255, 128, 128, 0.4);
-}
-
-.md :deep(.codeblock.error pre) {
-	color: var(--err);
 }
 </style>

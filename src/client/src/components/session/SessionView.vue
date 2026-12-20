@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, ref, watch } from 'vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import { Badge } from '@/components/ui/badge'
+import {
+	Breadcrumb,
+	BreadcrumbItem,
+	BreadcrumbLink,
+	BreadcrumbList,
+	BreadcrumbPage,
+	BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
+import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
+import { Toggle } from '@/components/ui/toggle'
 import TimelineItem from '@/components/session/TimelineItem.vue'
 import type { SessionData, TimelineItem as TimelineItemType } from '@/types'
 import { dayKey, enc, fmtCost, fmtDayLong, fmtRange, plural } from '@/utils/format'
@@ -78,264 +90,115 @@ watch(
 </script>
 
 <template>
-	<div class="page session-page">
-		<div class="session-top">
-			<a class="crumb" :href="`#/root/${enc(rootId)}`">
-				<AppIcon name="arrowLeft" /><span>{{ rootName }}</span>
-			</a>
-			<span class="crumb-sep">/</span>
-			<span>Сессия</span>
-		</div>
-		<header class="session-head">
-			<h1>{{ meta.title }}</h1>
-			<div v-if="altTitle" class="alt-title">{{ altTitle }}</div>
-			<div class="meta-chips">
-				<span v-if="range" class="mchip"
-					><AppIcon name="clock" /><span>{{ range }}</span></span
-				>
-				<span class="mchip">
+	<div
+		class="session-page mx-auto w-full max-w-5xl px-9 pt-8 pb-24 max-[900px]:px-4 max-[900px]:pt-5 max-[900px]:pb-20"
+	>
+		<Breadcrumb>
+			<BreadcrumbList>
+				<BreadcrumbItem>
+					<BreadcrumbLink :href="`#/root/${enc(rootId)}`" class="inline-flex items-center gap-1.5">
+						<AppIcon name="arrowLeft" /><span>{{ rootName }}</span>
+					</BreadcrumbLink>
+				</BreadcrumbItem>
+				<BreadcrumbSeparator />
+				<BreadcrumbItem>
+					<BreadcrumbPage>Сессия</BreadcrumbPage>
+				</BreadcrumbItem>
+			</BreadcrumbList>
+		</Breadcrumb>
+		<header class="session-head mt-4">
+			<h1 class="text-2xl font-semibold tracking-tight">{{ meta.title }}</h1>
+			<div v-if="altTitle" class="alt-title mt-1 text-sm text-muted-foreground">{{ altTitle }}</div>
+			<div class="meta-chips mt-4 flex flex-wrap items-center gap-2">
+				<Badge v-if="range" variant="outline" class="gap-1.5 font-normal">
+					<AppIcon name="clock" /><span>{{ range }}</span>
+				</Badge>
+				<Badge variant="outline" class="gap-1.5 font-normal">
 					<AppIcon name="message" />
 					<span>{{ meta.userTurns }} {{ plural(meta.userTurns, 'запрос', 'запроса', 'запросов') }}</span>
-				</span>
-				<span class="mchip">
+				</Badge>
+				<Badge variant="outline" class="gap-1.5 font-normal">
 					<AppIcon name="sparkles" />
 					<span>
 						{{ meta.assistantMessages }}
 						{{ plural(meta.assistantMessages, 'ответ', 'ответа', 'ответов') }}
 					</span>
-				</span>
-				<span v-if="meta.toolCalls" class="mchip">
+				</Badge>
+				<Badge v-if="meta.toolCalls" variant="outline" class="gap-1.5 font-normal">
 					<AppIcon name="wrench" />
 					<span>
 						{{ meta.toolCalls }}
 						{{ plural(meta.toolCalls, 'инструмент', 'инструмента', 'инструментов') }}
 					</span>
-				</span>
-				<span v-if="meta.costUSD != null" class="mchip mchip-cost">
+				</Badge>
+				<Badge v-if="meta.costUSD != null" variant="secondary" class="gap-1.5 font-normal">
 					<AppIcon name="dollar" /><span>{{ fmtCost(meta.costUSD) }}</span>
-				</span>
-				<span v-if="meta.models && meta.models.length" class="mchip mchip-mono" title="Модель">
+				</Badge>
+				<Badge
+					v-if="meta.models && meta.models.length"
+					variant="outline"
+					class="font-mono text-xs font-normal"
+					title="Модель"
+				>
 					{{ meta.models.join(', ') }}
-				</span>
-				<span v-if="meta.gitBranch" class="mchip">
+				</Badge>
+				<Badge v-if="meta.gitBranch" variant="outline" class="gap-1.5 font-normal">
 					<AppIcon name="gitBranch" /><span>{{ meta.gitBranch }}</span>
-				</span>
-				<span v-if="meta.cwd" class="mchip mchip-path" :title="meta.cwd">
-					<AppIcon name="folder" /><span>{{ meta.cwd }}</span>
-				</span>
+				</Badge>
+				<Badge v-if="meta.cwd" variant="outline" class="max-w-full gap-1.5 font-normal" :title="meta.cwd">
+					<AppIcon name="folder" /><span class="max-w-[320px] truncate max-[900px]:max-w-[200px]">{{
+						meta.cwd
+					}}</span>
+				</Badge>
 			</div>
 		</header>
-		<div class="toolbar" id="session-toolbar">
-			<button class="btn" type="button" :hidden="!toolItems.length" @click="toggleAllTools">
+		<div
+			id="session-toolbar"
+			class="toolbar sticky top-0 z-20 -mx-3 mb-3 mt-6 flex flex-wrap items-center gap-2 border-b bg-background/95 px-3 py-2.5 backdrop-blur max-[900px]:static max-[900px]:mx-0 max-[900px]:mt-4 max-[900px]:border-b-0 max-[900px]:bg-transparent max-[900px]:px-0 max-[900px]:backdrop-blur-none"
+		>
+			<Button variant="outline" size="sm" type="button" :hidden="!toolItems.length" @click="toggleAllTools">
 				<AppIcon :name="anyClosed ? 'chevronsDown' : 'chevronsUp'" />
 				<span>{{ anyClosed ? 'Развернуть инструменты' : 'Свернуть инструменты' }}</span>
-			</button>
-			<button
-				class="btn"
-				:class="{ active: thinkingVisible }"
-				type="button"
+			</Button>
+			<Toggle
+				v-model="thinkingVisible"
+				variant="outline"
+				size="sm"
 				:aria-pressed="thinkingVisible ? 'true' : 'false'"
-				@click="thinkingVisible = !thinkingVisible"
 			>
 				<AppIcon name="brain" /><span>Размышления</span>
-			</button>
-			<span class="spacer"></span>
-			<button
-				class="btn"
+			</Toggle>
+			<span class="flex-1"></span>
+			<Button
+				variant="outline"
+				size="sm"
 				type="button"
 				title="Импортировать сессию в проект OpenCode"
 				@click="openExportDialog('session')"
 			>
 				<AppIcon name="upload" /><span>В OpenCode</span>
-			</button>
-			<a class="btn" :href="rawUrl" target="_blank" rel="noopener" title="Открыть исходный файл .jsonl">
-				<AppIcon name="fileCode" /><span>.jsonl</span>
-			</a>
+			</Button>
+			<Button as-child variant="outline" size="sm">
+				<a :href="rawUrl" target="_blank" rel="noopener" title="Открыть исходный файл .jsonl">
+					<AppIcon name="fileCode" /><span>.jsonl</span>
+				</a>
+			</Button>
 		</div>
-		<div ref="timelineRef" class="timeline" :class="{ 'hide-thinking': !thinkingVisible }">
+		<div ref="timelineRef" class="timeline pt-1.5" :class="thinkingVisible ? '' : '[&_.thinking]:hidden'">
 			<template v-for="row in rows" :key="row.key">
-				<div v-if="row.kind === 'day'" class="day-sep">
+				<div
+					v-if="row.kind === 'day'"
+					class="day-sep my-6 flex items-center gap-3 text-xs font-medium text-muted-foreground"
+				>
+					<Separator class="flex-1" />
 					<span>{{ fmtDayLong(row.ts) }}</span>
+					<Separator class="flex-1" />
 				</div>
 				<TimelineItem v-else :item="row.item" :root-id="rootId" :session-id="meta.id" />
 			</template>
 		</div>
-		<div class="timeline-end">Конец сессии</div>
+		<div class="timeline-end mt-8 text-center text-xs tracking-wide text-muted-foreground uppercase">
+			Конец сессии
+		</div>
 	</div>
 </template>
-
-<style scoped>
-.page.session-page {
-	max-width: 980px;
-}
-
-.session-top {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	font-size: 12.5px;
-	color: var(--muted);
-	margin-bottom: 10px;
-}
-
-.crumb {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	color: var(--text-dim);
-	text-decoration: none;
-	font-weight: 550;
-}
-
-.crumb:hover {
-	color: var(--accent-text);
-}
-
-.crumb-sep {
-	opacity: 0.5;
-}
-
-.session-head h1 {
-	margin: 0 0 2px;
-	font-size: 25px;
-}
-
-.alt-title {
-	font-size: 13px;
-	color: var(--muted);
-	margin-top: 3px;
-}
-
-.meta-chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px 7px;
-	margin: 13px 0 4px;
-}
-
-.mchip {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	padding: 4px 9px;
-	border-radius: 999px;
-	border: 1px solid var(--border);
-	background: var(--bg-elev);
-	color: var(--text-dim);
-	font-size: 12px;
-	line-height: 1.4;
-	max-width: 100%;
-	min-width: 0;
-}
-
-.mchip svg {
-	color: var(--muted);
-}
-
-.mchip-mono {
-	font-family: var(--mono);
-	font-size: 11.5px;
-}
-
-.mchip-path span {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	max-width: 300px;
-}
-
-.mchip-cost {
-	color: var(--ok);
-	border-color: transparent;
-	background: var(--ok-soft);
-}
-
-.toolbar {
-	position: sticky;
-	top: 0;
-	z-index: 20;
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 7px;
-	margin: 16px -10px 8px;
-	padding: 10px 10px;
-	background: color-mix(in srgb, var(--bg) 86%, transparent);
-	backdrop-filter: blur(10px);
-	-webkit-backdrop-filter: blur(10px);
-	border-bottom: 1px solid var(--border-soft);
-}
-
-@supports not (background: color-mix(in srgb, red 50%, blue)) {
-	.toolbar {
-		background: var(--bg);
-	}
-}
-
-.toolbar .spacer {
-	flex: 1;
-}
-
-.timeline {
-	padding-top: 6px;
-}
-
-.timeline.hide-thinking :deep(.item.thinking) {
-	display: none;
-}
-
-.day-sep {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	margin: 26px 0 10px;
-	color: var(--muted);
-	font-size: 11.5px;
-	font-weight: 650;
-	letter-spacing: 0.02em;
-}
-
-.day-sep::before,
-.day-sep::after {
-	content: '';
-	height: 1px;
-	flex: 1;
-	background: var(--border-soft);
-}
-
-.timeline-end {
-	text-align: center;
-	color: var(--muted);
-	font-size: 11.5px;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	margin-top: 34px;
-	opacity: 0.7;
-}
-
-@media (max-width: 900px) {
-	.page.session-page {
-		padding-top: 14px;
-	}
-
-	.session-head h1 {
-		font-size: 21px;
-	}
-
-	.toolbar {
-		position: static;
-		margin-left: -6px;
-		margin-right: -6px;
-		padding-left: 6px;
-		padding-right: 6px;
-		background: transparent;
-		backdrop-filter: none;
-		-webkit-backdrop-filter: none;
-		border-bottom: 0;
-	}
-
-	.mchip-path span {
-		max-width: 190px;
-	}
-}
-</style>
