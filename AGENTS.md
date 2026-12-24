@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Локальный веб-просмотрщик архивов сессий Claude Code (`.jsonl`) в режиме только для чтения с экспортом в формат OpenCode V2. Сервер — Node 20.19+ ESM (`node:http`) без runtime-зависимостей; клиент — Vue 3 + Vite + TypeScript (только Composition API, `<script setup>`, общая логика в composables), сборка в `public/`. Тесты — Vitest. Текст интерфейса, справка/ошибки CLI и `README.ru.md` — на русском; новые пользовательские строки пишите по-русски. Основной `README.md` — на английском.
+Локальный веб-просмотрщик архивов сессий Claude Code (`.jsonl`) в режиме только для чтения с экспортом в формат OpenCode V2. Сервер — ESM (`node:http`) без runtime-зависимостей, проект требует Node.js 22.22.2+, 24.15+ или 26+; клиент — Vue 3 + Vite + TypeScript (только Composition API, `<script setup>`, общая логика в composables), сборка в `public/`. Тесты — Vitest. Текст интерфейса, справка/ошибки CLI и `README.ru.md` — на русском; новые пользовательские строки пишите по-русски. Основной `README.md` — на английском.
 
 ## Команды
 

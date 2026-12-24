@@ -18,7 +18,7 @@ By default the viewer opens `~/Downloads/claude-backup-1` and `~/Downloads/claud
 
 ## Quick start
 
-Requires Node.js 20.19+.
+Requires Node.js 22.22.2+, 24.15+ or 26+.
 
 ```bash
 npm install
